@@ -195,6 +195,7 @@ function simulate(run){
   run(c);return steps;
 }
 function fmt(v){if(v&&v.T==='pair')return `(${fmt(v.f)}, ${fmt(v.s)})`;return typeof v==='string'?`"${v}"`:typeof v==='boolean'?(v?'true':'false'):String(v);}
+const isHi=(hi,k,i)=>!!hi&&(Array.isArray(hi[k])?hi[k].includes(i):hi[k]===i);
 function renderVars(v,prev,hi){
   const ks=Object.keys(v);
   if(!ks.length) return '<span class="muted">(chưa có biến nào)</span>';
@@ -203,12 +204,12 @@ function renderVars(v,prev,hi){
     if(val&&val.T){
       const box=(inner,tag)=>`<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)} <span class="tag">${tag}</span></b><div class="arr">${inner||'<span class="muted" style="font-size:13px">(rỗng)</span>'}</div></div>`;
       const H=hi&&hi[k];
-      if(val.T==='vector') return box(val.a.map((x,i)=>`<div class="cell${H===i?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join(''),`vector · size ${val.a.length}`);
+      if(val.T==='vector') return box(val.a.map((x,i)=>`<div class="cell${isHi(hi,k,i)?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join(''),`vector · size ${val.a.length}`);
       if(val.T==='set') return box(val.a.map(x=>`<div class="cell${H===x?' on':''}"><span>${esc(fmt(x))}</span></div>`).join(''),`set · size ${val.a.length}`);
       if(val.T==='map') return box(val.m.map(([a,b])=>`<div class="cell${H===a?' on':''}"><i>${esc(fmt(a))}</i><span>${esc(fmt(b))}</span></div>`).join(''),`map · size ${val.m.length}`);
       if(val.T==='pair') return box(`<div class="cell"><span>${esc(fmt(val.f))}</span><i>.first</i></div><div class="cell"><span>${esc(fmt(val.s))}</span><i>.second</i></div>`,'pair');
     }
-    if(Array.isArray(val)) return `<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)}[]</b><div class="arr">`+val.map((x,i)=>`<div class="cell${hi&&hi[k]===i?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join('')+'</div></div>';
+    if(Array.isArray(val)) return `<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)}[]</b><div class="arr">`+val.map((x,i)=>`<div class="cell${isHi(hi,k,i)?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join('')+'</div></div>';
     return `<div class="var${changed?' ch':''}"><b>${esc(k)}</b><span>${esc(fmt(val))}</span></div>`;
   }).join('')+'</div>';
 }
@@ -220,7 +221,8 @@ function mountTracer(el,card,onEnd){
       <span class="cnt"></span></div></div>
     <div style="display:grid;gap:10px;align-content:start"><div class="note"></div>
       <div class="panel"><h4>🧠 Bộ nhớ (biến)</h4><div class="mem"></div></div>
-      <div class="panel"><h4>🖥️ Màn hình (cout)</h4><div class="console"></div></div></div></div>`;
+      ${card.inp!=null?`<div class="panel"><h4>📄 ${esc(card.inpName||'BAI.INP')} (file vào)</h4><div class="console" style="color:#FDE68A">${esc(card.inp)}</div></div>`:''}
+      <div class="panel"><h4>${card.outName?'📝 '+esc(card.outName)+' (file ra)':'🖥️ Màn hình (cout)'}</h4><div class="console outc"></div></div></div></div>`;
   const lines=el.querySelectorAll('.ln');
   function draw(){
     const s=steps[i],p=steps[i-1];
@@ -231,7 +233,7 @@ function mountTracer(el,card,onEnd){
       mem=s.stack.map((f,k)=>`<div class="frame${k===s.stack.length-1?' top':''}"><b>📦 ${esc(f.fn)}()</b>${renderVars(f.v,p&&p.stack&&p.stack[k]&&p.stack[k].fn===f.fn?p.stack[k].v:null,s.hi)}</div>`).reverse().join('');
     } else mem=renderVars(s.v,p?p.v:null,s.hi);
     el.querySelector('.mem').innerHTML=mem;
-    el.querySelector('.console').textContent=s.out;
+    el.querySelector('.outc').textContent=s.out;
     el.querySelector('.cnt').textContent=`Bước ${i+1}/${steps.length}`;
     el.querySelector('[data-a=next]').disabled=i===steps.length-1;
     el.querySelector('[data-a=prev]').disabled=i===0;
@@ -485,6 +487,169 @@ cout << m.size() << m["an"];`,q:'In ra gì?',opts:['28','38','25','35'],a:0,why:
  {t:'mcq',h:'Duyệt map',code:R`map<char,int> m = {{'c',1},{'a',2},{'b',3}};
 for (auto p : m) cout << p.first << p.second;`,q:'In ra gì?',opts:['a2b3c1','c1a2b3','1a2b3c','a1b2c3'],a:0,mono:1,why:'map duyệt theo khoá tăng dần; mỗi phần tử là một <b>pair</b> (first = khoá, second = giá trị).'},
  {t:'fill',h:'Kiểm tra khoá có tồn tại',code:R`if (m.___("Lan")) cout << "Co";`,q:'Điền hàm kiểm tra mà không tự tạo khoá mới:',ans:['count','find'],why:'<code>m.count(k)</code> trả 1 nếu có, 0 nếu không, và <b>không</b> tạo khoá mới như <code>m[k]</code>.'}
+]},
+{id:'l13',ic:'🔢',title:'Hàm kiểm tra số',sub:'Số nguyên tố, chính phương, hoàn hảo',cards:[
+ {t:'text',h:'Viết hàm trả về đúng / sai',html:`<p>Đề thi HSG rất hay hỏi “đếm / in / xoá các số nguyên tố, số chính phương, số hoàn hảo…”. Cách làm chuẩn: viết <b>một hàm <code>bool</code></b> kiểm tra một số, rồi gọi hàm đó trong vòng lặp.</p><table class="tbl"><tr><th>Loại số</th><th>Định nghĩa</th><th>Ví dụ</th></tr><tr><td>Nguyên tố</td><td>&gt; 1, chỉ chia hết cho 1 và chính nó</td><td>2, 3, 5, 7, 11</td></tr><tr><td>Chính phương</td><td>Bằng bình phương một số nguyên</td><td>0, 1, 4, 9, 16</td></tr><tr><td>Hoàn hảo</td><td>Bằng tổng các ước nhỏ hơn nó</td><td>6 = 1+2+3, 28</td></tr></table>`},
+ {t:'trace',h:'Kiểm tra số nguyên tố — chỉ cần thử đến √n',p:'Nếu n có ước thì luôn có một ước ≤ √n. Nhờ vậy kiểm tra n = 1 000 000 007 chỉ mất khoảng 31 623 phép thử thay vì 1 tỉ.',code:R`
+bool laNT(int n) {
+    if (n < 2) return false;
+    for (int i = 2; i * i <= n; i++)
+        if (n % i == 0) return false;
+    return true;
+}
+// gọi: laNT(91)`,run(c){const n=91;c.v.n=n;c.step(0,'Kiểm tra n = 91.');c.step(1,'91 &lt; 2? Sai → đi tiếp.');for(let i=2;;i++){c.v.i=i;const go=i*i<=n;c.step(2,`i = ${i}: ${i}×${i} = ${i*i} &lt;= 91? <b>${go?'ĐÚNG':'SAI'}</b>.`);if(!go)break;const d=n%i===0;c.step(3,`91 % ${i} = ${n%i}${d?' → <b>chia hết!</b> 91 = 7 × 13, trả về false.':' → không chia hết.'}`);if(d){c.out('false');c.step(3,'Kết luận: 91 <b>không</b> phải số nguyên tố (laNT trả về false).');break;}}}},
+ {t:'mcq',h:'Vì sao i * i <= n?',code:R`for (int i = 2; i * i <= n; i++)`,q:'Với n = 100, vòng lặp thử nhiều nhất bao nhiêu giá trị i?',opts:['9','99','50','100'],a:0,why:'i chạy 2..10 (10×10 = 100 ≤ 100): 9 giá trị. Nhanh hơn rất nhiều so với thử đến n − 1.'},
+ {t:'trace',h:'Số chính phương & số hoàn hảo',code:R`
+bool chinhPhuong(int n) {
+    int k = sqrt(n);
+    return k * k == n;
+}
+bool hoanHao(int n) {
+    int s = 0;
+    for (int i = 1; i < n; i++)
+        if (n % i == 0) s += i;
+    return s == n;
+}`,run(c){c.stack=[{fn:'chinhPhuong',v:{n:50}}];c.step(0,'chinhPhuong(50).');c.stack[0].v.k=7;c.step(1,'sqrt(50) ≈ 7.07, gán vào int → k = 7 (bỏ phần lẻ).');c.step(2,'7 × 7 = 49 ≠ 50 → <b>false</b>. Còn với 49 thì 7×7 = 49 → true.');c.stack=[{fn:'hoanHao',v:{n:6}}];c.step(4,'hoanHao(6).');c.stack[0].v.s=0;c.step(5,'s = 0.');for(let i=1;i<6;i++){c.stack[0].v.i=i;const d=6%i===0;if(d)c.stack[0].v.s+=i;c.step(7,`6 % ${i} = ${6%i}${d?` → ${i} là ước, s = ${c.stack[0].v.s}`:''}.`);}delete c.stack[0].v.i;c.out('6 la so hoan hao');c.step(8,'s = 1+2+3 = 6 = n → <b>true</b>.');}},
+ {t:'mcq',h:'Đếm số chính phương',code:R`int a[6] = {1, 8, 16, 20, 25, 0};
+int d = 0;
+for (int i = 0; i < 6; i++)
+    if (chinhPhuong(a[i])) d++;
+cout << d;`,q:'In ra gì?',opts:['4','3','2','5'],a:0,why:'1, 16, 25, 0 đều là số chính phương (0 = 0²).'},
+ {t:'mcq',h:'Bẫy số nguyên tố',code:R`cout << laNT(1) << laNT(2) << laNT(9);`,q:'In ra gì?',opts:['010','110','011','111'],a:0,why:'1 <b>không</b> là số nguyên tố, 2 là số nguyên tố chẵn duy nhất, 9 = 3×3.'}
+]},
+{id:'l14',ic:'🔟',title:'Xử lý chữ số',sub:'Tổng chữ số, đảo số, đối xứng, xoá chữ số',cards:[
+ {t:'text',h:'Hai “phép thần”: % 10 và / 10',html:`<p>Mọi bài chữ số đều dùng vòng lặp:</p><p><code>while (n &gt; 0) { d = n % 10; … ; n /= 10; }</code></p><p><code>d = n % 10</code> lấy chữ số cuối, <code>n /= 10</code> bỏ chữ số cuối. Dùng <code>long long</code> nếu số có thể lớn.</p>`},
+ {t:'trace',h:'Đảo số & kiểm tra số đối xứng',code:R`
+int n = 1221, x = n, dao = 0;
+while (x > 0) {
+    dao = dao * 10 + x % 10;
+    x /= 10;
+}
+if (dao == n) cout << "Doi xung";
+else cout << "Khong";`,run(c){c.v={n:1221,x:1221,dao:0};c.step(0,'Chép n sang x để <b>giữ nguyên n</b> mà so sánh lúc sau.');let x=1221;while(true){c.step(1,`x = ${x} &gt; 0? <b>${x>0?'ĐÚNG':'SAI'}</b>.`);if(!x)break;c.v.dao=c.v.dao*10+x%10;c.step(2,`Đẩy chữ số ${x%10} vào cuối dao: dao = <b>${c.v.dao}</b>.`);x=Math.floor(x/10);c.v.x=x;c.step(3,`x = ${x}.`);}c.step(5,'dao = 1221 = n.');c.out('Doi xung');c.step(5,'Số đọc xuôi ngược như nhau → đối xứng.');}},
+ {t:'trace',h:'Xoá chữ số 3 khỏi số 13532',p:'Ghép lại các chữ số được giữ, nhân với hàng (1, 10, 100…).',code:R`
+int n = 13532, kq = 0, hang = 1;
+while (n > 0) {
+    int d = n % 10;
+    if (d != 3) {
+        kq += d * hang;
+        hang *= 10;
+    }
+    n /= 10;
+}
+cout << kq;`,run(c){c.v={n:13532,kq:0,hang:1};c.step(0,'Cần xoá mọi chữ số 3.');let n=13532;while(n>0){c.step(1,`n = ${n} &gt; 0 → tiếp tục.`);const d=n%10;c.v.d=d;c.step(2,`d = ${d}.`);c.step(3,`${d} != 3? <b>${d!==3?'ĐÚNG → giữ':'SAI → bỏ qua (xoá)'}</b>.`);if(d!==3){c.v.kq+=d*c.v.hang;c.step(4,`kq += ${d} × ${c.v.hang} → kq = <b>${c.v.kq}</b>.`);c.v.hang*=10;c.step(5,`hang = ${c.v.hang}.`);}n=Math.floor(n/10);c.v.n=n;delete c.v.d;c.step(7,`n = ${n}.`);}c.out(String(c.v.kq));c.step(9,'13532 → bỏ hai số 3 → <b>152</b>.');}},
+ {t:'mcq',h:'Tổng chữ số',code:R`int n = 9078, s = 0;
+while (n > 0) { s += n % 10; n /= 10; }
+cout << s;`,q:'In ra gì?',opts:['24','9078','15','17'],a:0,why:'9 + 0 + 7 + 8 = 24.'},
+ {t:'mcq',h:'Bẫy n = 0',code:R`int n = 0, dem = 0;
+while (n > 0) { dem++; n /= 10; }
+cout << dem;`,q:'Số 0 có mấy chữ số theo đoạn code này?',opts:['0 — sai, thực tế là 1','1','Lặp vô hạn','Báo lỗi'],a:0,why:'Với n = 0 vòng while không chạy lần nào. Đề có n = 0 thì phải xử lý riêng — lỗi rất hay mất điểm!'},
+ {t:'fill',h:'Đảo số',code:R`while (x > 0) {
+    dao = ___;
+    x /= 10;
+}`,q:'Điền biểu thức cập nhật dao:',ans:['dao*10+x%10','dao * 10 + x % 10'],why:'Dịch dao sang trái một hàng rồi thêm chữ số cuối của x.'}
+]},
+{id:'l15',ic:'📶',title:'Sắp xếp',sub:'Hai số, nổi bọt, sort tăng / giảm',cards:[
+ {t:'trace',h:'Sắp xếp hai số',code:R`
+int a = 8, b = 3;
+if (a > b) {
+    int t = a;
+    a = b;
+    b = t;
+}
+cout << a << " " << b;`,run(c){c.v={a:8,b:3};c.step(0,'a = 8, b = 3.');c.step(1,'8 &gt; 3 → cần đổi chỗ.');c.v.t=8;c.step(2,'Cất a vào hộp tạm t.');c.v.a=3;c.step(3,'a = b.');c.v.b=8;c.step(4,'b = t. (Có thể viết gọn <code>swap(a, b);</code>)');delete c.v.t;c.out('3 8');c.step(6,'Đã tăng dần.');}},
+ {t:'trace',h:'Sắp xếp nổi bọt (bubble sort)',p:'Hai ô đang so sánh được tô sáng. Mỗi lượt, số lớn nhất “nổi” về cuối.',code:R`
+int a[5] = {5, 1, 4, 2, 8};
+for (int i = 0; i < 4; i++)
+    for (int j = 0; j < 4 - i; j++)
+        if (a[j] > a[j+1])
+            swap(a[j], a[j+1]);`,run(c){const a=[5,1,4,2,8];c.v.a=a;c.step(0,'Mảng ban đầu.');for(let i=0;i<4;i++){c.v.i=i;c.step(1,`Lượt i = ${i}.`);let sw=false;for(let j=0;j<4-i;j++){c.v.j=j;const g=a[j]>a[j+1];c.step(3,`a[${j}] = ${a[j]} &gt; a[${j+1}] = ${a[j+1]}? <b>${g?'ĐÚNG':'SAI'}</b>`,{hi:{a:[j,j+1]}});if(g){[a[j],a[j+1]]=[a[j+1],a[j]];sw=true;c.step(4,'Đổi chỗ.',{hi:{a:[j,j+1]}});}}delete c.v.j;c.step(1,`Hết lượt ${i}: ${a[4-i]} đã về đúng vị trí cuối.${sw?'':' Không có lần đổi nào → mảng đã xếp xong!'}`);}delete c.v.i;c.step(1,'Xong: 1 2 4 5 8. Bubble sort chậm (O(n²)) — khi thi hãy dùng <code>sort</code>.');}},
+ {t:'text',h:'Hàm sort — vũ khí khi đi thi',html:`<p>Cần <code>#include &lt;algorithm&gt;</code> (hoặc <code>&lt;bits/stdc++.h&gt;</code>).</p>${codeBlock(`int a[100]; int n;          // mảng có n phần tử
+sort(a, a + n);                        // tăng dần
+sort(a, a + n, greater<int>());        // giảm dần
+vector<int> v;
+sort(v.begin(), v.end());              // tăng dần
+sort(v.rbegin(), v.rend());            // giảm dần`)}<p>Chú ý: mảng đếm từ 0 thì dùng <code>a, a + n</code>; nếu em lưu từ chỉ số 1 thì phải là <code>a + 1, a + n + 1</code>.</p>`},
+ {t:'mcq',h:'Sắp xếp giảm dần',code:R`int a[5] = {3, 9, 1, 7, 5};
+sort(a, a + 5, greater<int>());
+cout << a[1];`,q:'In ra gì?',opts:['7','9','3','1'],a:0,why:'Sau khi xếp giảm: 9 7 5 3 1 → a[1] = 7.'},
+ {t:'mcq',h:'Sắp xếp một phần',code:R`int a[6] = {6, 5, 4, 3, 2, 1};
+sort(a, a + 3);
+for (int i = 0; i < 6; i++) cout << a[i];`,q:'In ra gì?',opts:['456321','123456','654321','123654'],a:0,why:'<code>sort(a, a + 3)</code> chỉ xếp 3 phần tử đầu (a[0], a[1], a[2]).'},
+ {t:'fill',h:'Giảm dần',code:R`sort(a, a + n, ___);`,q:'Điền tham số để xếp giảm dần:',ans:['greater<int>()'],why:'<code>greater&lt;int&gt;()</code> đảo chiều so sánh.'},
+ {t:'mcq',h:'Tự viết luật so sánh',code:R`bool cmp(int x, int y) { return x % 10 < y % 10; }
+int a[4] = {25, 31, 47, 12};
+sort(a, a + 4, cmp);
+cout << a[0] << " " << a[3];`,q:'Xếp theo chữ số hàng đơn vị tăng dần. In ra gì?',opts:['31 47','12 47','31 25','25 12'],a:0,why:'Chữ số cuối: 31→1, 12→2, 25→5, 47→7. Đầu là 31, cuối là 47.'}
+]},
+{id:'l16',ic:'📂',title:'Đọc / ghi file khi đi thi',sub:'freopen, ifstream — bắt buộc phải thuộc',cards:[
+ {t:'text',h:'Vì sao phải đọc file?',html:`<p>Ở kỳ thi HSG, máy chấm <b>không gõ bàn phím</b>. Nó tạo file vào (ví dụ <code>BAI1.INP</code>), chạy chương trình của em, rồi đọc file ra (<code>BAI1.OUT</code>) để so đáp án.</p><p>Sai tên file, sai đuôi, quên đọc file → <b>0 điểm cả bài</b> dù thuật toán đúng! Luôn đọc kỹ đề: tên file, viết hoa hay thường.</p>`},
+ {t:'text',h:'Khung chương trình chuẩn (thuộc lòng!)',html:`${codeBlock(`#include <bits/stdc++.h>
+using namespace std;
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    freopen("BAI1.INP", "r", stdin);   // r = read: đọc
+    freopen("BAI1.OUT", "w", stdout);  // w = write: ghi
+    int n;
+    cin >> n;          // giờ cin đọc từ file
+    cout << n * 2;     // giờ cout ghi vào file
+    return 0;
+}`)}<p><code>freopen</code> “nối” <code>cin</code> vào file vào và <code>cout</code> vào file ra. Phần còn lại viết y như bình thường. Hai dòng <code>ios_base…</code> giúp đọc nhanh khi dữ liệu lớn.</p>`},
+ {t:'order',h:'Ghép khung đọc file',p:'Xếp lại cho đúng: đọc từ <code>DAYSO.INP</code>, ghi ra <code>DAYSO.OUT</code>.',lines:['#include <bits/stdc++.h>','using namespace std;','int main() {','    freopen("DAYSO.INP", "r", stdin);','    freopen("DAYSO.OUT", "w", stdout);','    int n; cin >> n;','    return 0;','}']},
+ {t:'trace',h:'Chạy thử: tổng dãy số từ file',inp:'4\n3 8 -2 5',inpName:'TONG.INP',outName:'TONG.OUT',code:R`
+freopen("TONG.INP", "r", stdin);
+freopen("TONG.OUT", "w", stdout);
+int n; cin >> n;
+long long s = 0;
+for (int i = 1; i <= n; i++) {
+    int x; cin >> x;
+    s += x;
+}
+cout << s;`,run(c){c.step(0,'Mở TONG.INP để <b>đọc</b>.');c.step(1,'Mở TONG.OUT để <b>ghi</b> — mọi cout sẽ vào file này.');c.v.n=4;c.step(2,'cin đọc số đầu tiên trong file: n = 4. (cin tự bỏ qua dấu cách và xuống dòng.)');c.v.s=0;c.step(3,'s = 0.');[3,8,-2,5].forEach((x,k)=>{c.v.i=k+1;c.v.x=x;c.step(5,`Đọc số tiếp theo: x = ${x}.`);c.v.s+=x;c.step(6,`s = ${c.v.s}.`);});delete c.v.i;delete c.v.x;c.out('14');c.step(8,'Ghi 14 vào TONG.OUT. Không cần đọc hết từng dòng — cin cứ đọc lần lượt từng số.');}},
+ {t:'lab',h:'🧪 Thí nghiệm: em là máy chấm',lab:'file'},
+ {t:'mcq',h:'Lỗi mất điểm',code:R`// Đề yêu cầu: đọc file SNT.INP, ghi file SNT.OUT
+freopen("SNT.inp", "r", stdin);
+freopen("SNT.OUT", "r", stdout);`,q:'Đoạn code có mấy lỗi?',opts:['2: sai hoa/thường ở tên file vào, và file ra phải là "w"','Không có lỗi','1: chỉ sai "r"','1: chỉ sai tên file'],a:0,why:'Máy chấm chạy Linux phân biệt <code>SNT.INP</code> và <code>SNT.inp</code>. File ra phải mở chế độ <code>"w"</code>.'},
+ {t:'text',h:'Cách thứ hai: ifstream / ofstream',html:`${codeBlock(`#include <fstream>
+ifstream fin("BAI1.INP");
+ofstream fout("BAI1.OUT");
+int n;
+fin >> n;          // dùng fin thay cho cin
+fout << n * 2;     // dùng fout thay cho cout`)}<p>Cách này cũng đúng, nhưng phải đổi <b>mọi</b> <code>cin/cout</code> thành <code>fin/fout</code> — dễ sót. Vì vậy học sinh thường dùng <code>freopen</code>.</p><p>💡 Mẹo luyện tập: khi chạy thử trên máy, tạm thêm <code>//</code> trước 2 dòng freopen để gõ bàn phím; <b>nhớ bỏ <code>//</code> trước khi nộp bài</b>!</p>`},
+ {t:'trace',h:'Bài tổng hợp: xoá số nguyên tố khỏi dãy',p:'Đọc dãy từ file, giữ lại các số <b>không</b> nguyên tố, ghi ra file.',inp:'6\n4 7 9 11 15 2',inpName:'XOANT.INP',outName:'XOANT.OUT',code:R`
+freopen("XOANT.INP", "r", stdin);
+freopen("XOANT.OUT", "w", stdout);
+int n; cin >> n;
+vector<int> kq;
+for (int i = 0; i < n; i++) {
+    int x; cin >> x;
+    if (!laNT(x)) kq.push_back(x);
+}
+for (int x : kq) cout << x << " ";`,run(c){c.step(1,'Mở file vào / ra.');c.v.n=6;c.step(2,'n = 6.');c.v.kq={T:'vector',a:[]};c.step(3,'vector kq chứa các số được giữ lại.');const P=x=>{if(x<2)return false;for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true;};[4,7,9,11,15,2].forEach(x=>{c.v.x=x;c.step(5,`Đọc x = ${x}.`);const nt=P(x);if(!nt)c.v.kq.a.push(x);c.step(6,`${x} ${nt?'là số nguyên tố → <b>xoá</b> (không cho vào kq)':'không nguyên tố → <b>giữ</b>'}.`,{hi:nt?null:{kq:c.v.kq.a.length-1}});});delete c.v.x;c.out('4 9 15 ');c.step(8,'Ghi kết quả: 4 9 15. “Xoá” trong đề thường làm bằng cách <b>chép những phần tử được giữ</b> sang dãy mới.');}}
+]},
+{id:'l17',ic:'⏱️',title:'Độ phức tạp thuật toán',sub:'O(1), O(log n), O(n), O(n²) — chọn thuật toán kịp giờ',cards:[
+ {t:'text',h:'Chương trình chạy có kịp không?',html:`<p>Máy chấm thường cho mỗi test <b>1 giây</b>. Một máy tính làm được khoảng <b>10⁸ (100 triệu) phép tính mỗi giây</b>.</p><p><b>Độ phức tạp</b> cho biết số phép tính tăng thế nào khi dữ liệu n lớn lên. Ta chỉ quan tâm phần tăng nhanh nhất và bỏ hằng số: 3n + 5 → <b>O(n)</b>.</p><table class="tbl"><tr><th>Kiểu</th><th>Thường gặp ở</th></tr><tr><td>O(1)</td><td>Công thức tính thẳng: tổng 1..n = n(n+1)/2</td></tr><tr><td>O(log n)</td><td>Chia đôi: tìm kiếm nhị phân, đếm chữ số</td></tr><tr><td>O(√n)</td><td>Kiểm tra nguyên tố đến √n</td></tr><tr><td>O(n)</td><td>Một vòng lặp duyệt mảng</td></tr><tr><td>O(n log n)</td><td>sort</td></tr><tr><td>O(n²)</td><td>Hai vòng lặp lồng nhau, bubble sort</td></tr></table>`},
+ {t:'lab',h:'🧪 Thí nghiệm: đua các độ phức tạp',lab:'bigO'},
+ {t:'trace',h:'Tìm kiếm tuần tự vs nhị phân',p:'Tìm số 23 trong mảng đã sắp xếp. Đếm xem mỗi cách cần bao nhiêu bước.',code:R`
+int a[8] = {2, 5, 8, 12, 16, 23, 38, 56};
+// Tuần tự O(n): thử từng ô
+for (int i = 0; i < 8; i++)
+    if (a[i] == 23) break;
+// Nhị phân O(log n): mỗi lần bỏ một nửa
+int l = 0, r = 7;
+while (l <= r) {
+    int m = (l + r) / 2;
+    if (a[m] == 23) break;
+    if (a[m] < 23) l = m + 1; else r = m - 1;
+}`,run(c){const a=[2,5,8,12,16,23,38,56];c.v.a=a;c.step(0,'Mảng đã sắp xếp tăng dần.');for(let i=0;i<8;i++){c.v.i=i;const f=a[i]===23;c.step(3,`Tuần tự bước ${i+1}: a[${i}] = ${a[i]}${f?' → <b>tìm thấy!</b>':''}`,{hi:{a:i}});if(f)break;}delete c.v.i;c.out('Tuan tu: 6 buoc\n');c.step(3,'Tuần tự mất <b>6 bước</b>.');let l=0,r=7,k=0;c.v.l=l;c.v.r=r;c.step(6,'Nhị phân: xét đoạn [0, 7].');while(l<=r){const m=(l+r)>>1;k++;c.v.m=m;c.step(8,`Bước ${k}: giữa m = ${m}, a[${m}] = ${a[m]}.`,{hi:{a:m}});if(a[m]===23){c.out(`Nhi phan: ${k} buoc`);c.step(9,`<b>Tìm thấy</b> chỉ sau ${k} bước! Với 1 tỉ phần tử, nhị phân chỉ cần khoảng 30 bước.`,{hi:{a:m}});break;}if(a[m]<23){l=m+1;c.v.l=l;c.step(10,`${a[m]} &lt; 23 → bỏ nửa trái, l = ${l}.`);}else{r=m-1;c.v.r=r;c.step(10,`${a[m]} &gt; 23 → bỏ nửa phải, r = ${r}.`);}}}},
+ {t:'mcq',h:'Đoán độ phức tạp',code:R`for (int i = 1; i <= n; i++)
+    for (int j = 1; j <= n; j++)
+        dem++;`,q:'Độ phức tạp là?',opts:['O(n²)','O(n)','O(2n)','O(log n)'],a:0,why:'Vòng ngoài n lần, mỗi lần vòng trong n lần → n × n.'},
+ {t:'mcq',h:'Vòng lặp nhân đôi',code:R`for (int i = 1; i <= n; i *= 2)
+    dem++;`,q:'Độ phức tạp là?',opts:['O(log n)','O(n)','O(n/2)','O(n²)'],a:0,why:'i = 1, 2, 4, 8… chỉ cần khoảng log₂n bước để vượt n. n = 10⁹ chỉ khoảng 30 vòng.'},
+ {t:'mcq',h:'Chọn thuật toán kịp giờ',q:'Đề cho n ≤ 10⁶, giới hạn 1 giây. Thuật toán nào <b>không</b> kịp?',opts:['O(n²)','O(n log n)','O(n)','O(√n)'],a:0,why:'(10⁶)² = 10¹² phép tính ≈ 10 000 giây! O(n log n) ≈ 2×10⁷ là kịp.'},
+ {t:'text',h:'Bảng tra nhanh khi đọc đề',html:`<table class="tbl"><tr><th>n tối đa</th><th>Độ phức tạp nên dùng</th></tr><tr><td>n ≤ 10</td><td>O(n!) — thử mọi hoán vị</td></tr><tr><td>n ≤ 20</td><td>O(2ⁿ) — thử mọi tập con</td></tr><tr><td>n ≤ 500</td><td>O(n³)</td></tr><tr><td>n ≤ 5 000</td><td>O(n²)</td></tr><tr><td>n ≤ 10⁶</td><td>O(n log n) hoặc O(n)</td></tr><tr><td>n ≤ 10¹⁸</td><td>O(log n) hoặc O(1) — công thức, chia đôi</td></tr></table><p>💡 Đọc giới hạn n trong đề <b>trước khi</b> nghĩ thuật toán — nó tiết lộ đề muốn em làm cách nào!</p>`}
 ]}
 
 ];
@@ -603,6 +768,40 @@ const LABS={
    el.querySelector('#cd').innerHTML=`<div class="panel">${renderVars({dem:{T:'map',m:arr}})}</div><p class="muted">Để ý: khoá được xếp theo <b>thứ tự từ điển</b>, không theo thứ tự gõ.</p>`;
    if(arr.some(p=>p[1]>=3)&&T.value!=='hoc hoc nua hoc mai'){const G=el.querySelector('#g');G.classList.add('won');G.innerHTML='✅ Tuyệt! Đếm tần suất bằng map là kỹ thuật gặp rất nhiều trong đề thi.';win();}};
   T.oninput=draw;draw();
+ },
+ file(el,win){
+  el.innerHTML=`<p>Chương trình dưới đây đọc file <code>DEM.INP</code> gồm n rồi n số, ghi ra <code>DEM.OUT</code> số lượng số chẵn. Hãy sửa nội dung file vào và xem file ra thay đổi.</p>
+  <div class="goal" id="g">🎯 Nhiệm vụ: sửa file vào sao cho file ra là <b>3</b> (và n phải khớp với số lượng số).</div>
+  ${codeBlock('freopen("DEM.INP", "r", stdin);\nfreopen("DEM.OUT", "w", stdout);\nint n, x, d = 0;\ncin >> n;\nfor (int i = 0; i < n; i++) {\n    cin >> x;\n    if (x % 2 == 0) d++;\n}\ncout << d;')}
+  <div class="tracer"><div class="panel"><h4>📄 DEM.INP</h4><textarea id="t" rows="4" style="width:100%;font:inherit;font-family:'JetBrains Mono',monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--code);color:#FDE68A">5\n1 4 7 9 10</textarea></div>
+  <div class="panel"><h4>📝 DEM.OUT</h4><div class="console" id="o"></div><p id="w" class="muted" style="font-size:14px"></p></div></div>`;
+  const T=el.querySelector('#t');
+  const draw=()=>{const tok=T.value.trim().split(/\s+/).filter(Boolean),w=el.querySelector('#w');let out='',ok=false;
+   const n=parseInt(tok[0]);
+   if(isNaN(n)){out='';w.innerHTML='⚠️ File rỗng hoặc dòng đầu không phải số → n nhận giá trị rác.';}
+   else{const xs=tok.slice(1);let d=0;for(let i=0;i<n;i++){const x=parseInt(xs[i]);if(isNaN(x))break;if(x%2===0)d++;}out=String(d);
+    if(xs.length<n){w.innerHTML=`⚠️ n = ${n} nhưng file chỉ có ${xs.length} số → cin đọc thất bại ở các số thiếu.`;}
+    else if(xs.length>n){w.innerHTML=`ℹ️ File có ${xs.length} số nhưng chương trình chỉ đọc ${n} số đầu — các số sau bị <b>bỏ qua</b>.`;}
+    else{w.innerHTML='✔ n khớp với số lượng số.';ok=d===3;}}
+   el.querySelector('#o').textContent=out;
+   if(ok){const G=el.querySelector('#g');G.classList.add('won');G.innerHTML='✅ Chuẩn! Đây đúng là cách máy chấm làm: thay file vào, chạy, so file ra với đáp án.';win();}};
+  T.oninput=draw;draw();
+ },
+ bigO(el,win){
+  const F=[['O(1)',n=>1,'#16A34A'],['O(log n)',n=>Math.max(1,Math.log2(n)),'#0EA5E9'],['O(√n)',n=>Math.sqrt(n),'#6366F1'],['O(n)',n=>n,'#A855F7'],['O(n log n)',n=>n*Math.max(1,Math.log2(n)),'#F59E0B'],['O(n²)',n=>n*n,'#DC2626']];
+  let seen=new Set();
+  el.innerHTML=`<p>Kéo thanh để tăng kích thước dữ liệu n. Thanh dài là số phép tính (thang <b>logarit</b>: mỗi vạch gấp 10 lần), kèm thời gian ước tính nếu máy làm 10⁸ phép/giây.</p>
+  <div class="goal" id="g">🎯 Nhiệm vụ: tìm giá trị n nhỏ nhất (trên thanh) mà O(n²) bắt đầu <b>quá 1 giây</b>.</div>
+  <div class="row"><label>n = <b id="nv"></b></label><input type="range" min="1" max="18" step="0.5" value="3" id="n"></div><div id="bars"></div>`;
+  const N=el.querySelector('#n');
+  const fmtN=x=>x>=1e15?x.toExponential(1).replace('e+',' × 10^'):Math.round(x).toLocaleString('vi-VN');
+  const tm=ops=>{const s=ops/1e8;if(s<1e-3)return'< 1 ms';if(s<1)return Math.round(s*1000)+' ms';if(s<120)return s.toFixed(1)+' giây';if(s<7200)return Math.round(s/60)+' phút';if(s<86400*365)return Math.round(s/3600)+' giờ';return fmtN(s/86400/365)+' năm';};
+  const draw=()=>{const e=+N.value,n=Math.round(Math.pow(10,e));el.querySelector('#nv').textContent=fmtN(n)+` (10^${e})`;
+   el.querySelector('#bars').innerHTML=F.map(([nm,f,col])=>{const ops=f(n),w=Math.min(100,Math.log10(ops+1)/36*100*1.8),slow=ops/1e8>1;
+    return `<div style="margin:10px 0"><div class="row" style="margin:0;justify-content:space-between"><b class="mono">${nm}</b><span class="mono" style="font-size:14px;${slow?'color:var(--bad);font-weight:700':''}">${fmtN(ops)} phép · ${tm(ops)}${slow?' ❌ quá giờ':' ✅'}</span></div><div class="prog" style="height:14px"><i style="width:${Math.max(1,w)}%;background:${col}"></i></div></div>`;}).join('');
+   if(e===4.5){const G=el.querySelector('#g');G.classList.add('won');G.innerHTML='✅ Đúng! Khoảng n ≈ 30 000 thì n² ≈ 10⁹ phép ≈ 10 giây. Vì thế đề cho n ≤ 10⁵ trở lên là em phải tránh O(n²).';win();}
+   else if(e===4){el.querySelector('#g').innerHTML='🎯 n = 10 000 → n² = 10⁸ ≈ 1 giây: vừa sát giới hạn. Tăng thêm một nấc nữa xem!';}};
+  N.oninput=draw;draw();
  }
 };
 
@@ -678,6 +877,18 @@ function renderHome(){
    <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
    <div class="path">${LESSONS.map((l,i)=>`<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
    <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
+   <details class="card" style="margin-top:22px"><summary style="font-weight:800;font-size:18px;cursor:pointer">🗺️ Lộ trình ôn thi HSG Tin học THCS (cấp tỉnh / thành phố)</summary>
+   <p class="muted">Kiến thức nền tảng cần vững trước khi đi thi, xếp theo thứ tự học:</p>
+   <table class="tbl"><tr><th>Nhóm</th><th>Nội dung cần nắm</th><th>Bài</th></tr>
+   <tr><td>1. Nền tảng</td><td>Biến, kiểu <code>int / long long / double</code>, tràn số, phép <code>/ %</code>, if/else, for, while, hàm</td><td>1–8</td></tr>
+   <tr><td>2. Đọc / ghi file</td><td><code>freopen</code> .INP/.OUT, đọc nhanh, đúng tên file</td><td>16</td></tr>
+   <tr><td>3. Số học</td><td>Nguyên tố, chính phương, hoàn hảo, ước / bội, ƯCLN – BCNN (Euclid), sàng Eratosthenes</td><td>6, 13</td></tr>
+   <tr><td>4. Chữ số</td><td>Tổng chữ số, đảo số, đối xứng, xoá / chèn chữ số</td><td>3, 14</td></tr>
+   <tr><td>5. Mảng & sắp xếp</td><td>Max/min, đếm, lọc / xoá phần tử, sort tăng / giảm, sort theo luật riêng</td><td>7, 15</td></tr>
+   <tr><td>6. Cấu trúc dữ liệu</td><td><code>vector, pair, set, map</code>, đếm tần suất</td><td>9–12</td></tr>
+   <tr><td>7. Độ phức tạp</td><td>Ước lượng O(...) từ giới hạn n để chọn thuật toán kịp 1 giây</td><td>17</td></tr>
+   <tr><td>8. Nâng cao (học tiếp)</td><td>Xâu ký tự (string), mảng cộng dồn (prefix sum), tìm kiếm nhị phân, hai con trỏ, quy hoạch động cơ bản</td><td>—</td></tr></table>
+   <p>💡 Mỗi ngày luyện 1–2 bài có file .INP/.OUT, tự tạo test nhỏ và test biên (n = 0, n = 1, số âm, số rất lớn).</p></details>
    <footer>Giáo viên: Mr. Lương · Zalo hỗ trợ: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></footer>`;
   $('#app').querySelectorAll('.lcard').forEach(b=>b.onclick=()=>go(b.dataset.id));
   window.scrollTo(0,0);
@@ -698,7 +909,10 @@ const GEN=[
  ()=>{const a=Array.from({length:rnd(5,7)},()=>rnd(1,5)),r=new Set(a).size;return {code:`set<int> s = {${a.join(', ')}};\ncout << s.size();`,...uniqOpts(r,[a.length,r-1,r+1])};},
  ()=>{const n=rnd(2,4),k=rnd(1,3);return {code:`vector<int> v;\nfor (int i = 0; i < ${n+k}; i++) v.push_back(i);\nfor (int i = 0; i < ${k}; i++) v.pop_back();\ncout << v.size() << v.back();`,...uniqOpts(`${n}${n-1}`,[`${n}${n}`,`${n+k}${n+k-1}`,`${n-1}${n-1}`])};},
  ()=>{const w=['a','b','c'],a=Array.from({length:rnd(5,7)},()=>w[rnd(0,2)]),t=w[rnd(0,2)],r=a.filter(x=>x===t).length;return {code:`map<char,int> d;\nstring s = "${a.join('')}";\nfor (char ch : s) d[ch]++;\ncout << d['${t}'];`,...uniqOpts(r,[r+1,a.length,r?r-1:2])};},
- ()=>{const a=rnd(1,9),b=rnd(1,9),c=rnd(1,9);return {code:`pair<int,int> p = {${a}, ${b}};\np.first += ${c};\ncout << p.first << p.second;`,...uniqOpts(`${a+c}${b}`,[`${a}${b+c}`,`${a}${b}`,`${b}${a+c}`])};}
+ ()=>{const a=rnd(1,9),b=rnd(1,9),c=rnd(1,9);return {code:`pair<int,int> p = {${a}, ${b}};\np.first += ${c};\ncout << p.first << p.second;`,...uniqOpts(`${a+c}${b}`,[`${a}${b+c}`,`${a}${b}`,`${b}${a+c}`])};},
+ ()=>{const n=rnd(10,99),P=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return x>1;};return {code:`cout << laNT(${n});   // hàm kiểm tra nguyên tố`,...uniqOpts(P(n)?1:0,[P(n)?0:1,'true1','Báo lỗi'])};},
+ ()=>{const n=rnd(100,999),d=String(n),r=+d.split('').reverse().join('');return {q:'Kết quả đảo số?',code:`int x = ${n}, dao = 0;\nwhile (x > 0) { dao = dao * 10 + x % 10; x /= 10; }\ncout << dao;`,...uniqOpts(r,[n,+(d[1]+d[0]+d[2]),+(d[2]+d[0]+d[1])])};},
+ ()=>{const opts=[['for (int i = 0; i < n; i++) dem++;','O(n)'],['for (int i = 1; i <= n; i *= 2) dem++;','O(log n)'],['for (int i = 0; i < n; i++)\n  for (int j = 0; j < n; j++) dem++;','O(n²)'],['sort(a, a + n);','O(n log n)'],['dem = n * (n + 1) / 2;','O(1)'],['for (int i = 2; i * i <= n; i++) dem++;','O(√n)']];const [cd,r]=opts[rnd(0,opts.length-1)];return {q:'Độ phức tạp là?',code:cd,...uniqOpts(r,shuffle(['O(1)','O(log n)','O(√n)','O(n)','O(n log n)','O(n²)'].filter(x=>x!==r)))};}
 ];
 function renderArcade(){
   cur=null;$('#bottom').hidden=true;
