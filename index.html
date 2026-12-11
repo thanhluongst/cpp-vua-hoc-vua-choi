@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="author" content="Nguyễn Thanh Lương - GV Trường THCS Nhân Mỹ">
 <title>C++ Vừa học vừa chơi</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,7 +130,30 @@ input[type=number]{width:80px}
 .tbl{border-collapse:collapse;margin:8px 0;font-size:15px}
 .tbl td,.tbl th{border:1px solid var(--line);padding:6px 10px;text-align:left}
 .tbl th{background:var(--pri-bg)}
-footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px}
+footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-height:1.7}
+.copy{max-width:860px;margin:10px auto 0;padding:14px 16px 110px;text-align:center;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line)}
+.copy b{color:var(--ink)}
+.wrap{padding-bottom:30px!important}
+.ed{width:100%;min-height:260px;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.55;background:var(--code);color:var(--code-ink);border:2px solid var(--line);border-radius:14px;padding:12px;tab-size:4;resize:vertical;white-space:pre;overflow:auto}
+.ed:focus{outline:none;border-color:var(--pri)}
+.stdin{width:100%;min-height:60px;font-family:"JetBrains Mono",monospace;background:var(--code);color:#FDE68A;border:2px solid var(--line);border-radius:10px;padding:8px}
+.res{margin-top:12px;display:grid;gap:8px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.err code{background:rgba(0,0,0,.08);padding:1px 5px;border-radius:5px}
+.err .vi{color:var(--ink);font-weight:600;margin-top:4px}
+.tst{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tst span{border-radius:10px;padding:4px 10px;font-weight:700;font-size:14px}
+.tst .p{background:var(--ok-bg);color:var(--ok)}.tst .x{background:var(--bad-bg);color:var(--bad)}
+.spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.mascot{position:fixed;right:14px;bottom:96px;z-index:60;display:flex;align-items:flex-end;gap:8px;pointer-events:none;opacity:0;transform:translateY(20px) scale(.8);transition:all .25s}
+.mascot.show{opacity:1;transform:none}
+.mascot .face{font-size:54px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));animation:bob .6s ease}
+.mascot .say{background:var(--card);border:2px solid var(--pri);color:var(--ink);border-radius:16px 16px 4px 16px;padding:8px 12px;font-weight:700;max-width:220px;box-shadow:var(--sh)}
+@keyframes bob{0%{transform:scale(.5) rotate(-20deg)}60%{transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.snd{min-height:38px;padding:4px 10px;font-size:18px}
+.badge14{font-size:12px;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:2px 10px;white-space:nowrap}
+@media (max-width:480px){.badge14{display:none}}
 </style>
 </head>
 <body>
@@ -139,9 +163,12 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px}
 </div>
 <header class="top"><div class="top-in">
   <div class="brand" id="home">🧩 <span>C++ Vừa học vừa chơi</span></div>
-  <span class="pill" id="xp">⭐ 0 XP</span>
+  <span class="badge14" title="Mọi code chuẩn C++14 / C++17">C++14/17</span><button type="button" class="snd" id="snd" aria-label="Bật/tắt âm thanh">🔊</button><span class="pill" id="xp">⭐ 0 XP</span>
 </div></header>
 <main class="wrap" id="app"></main>
+<div class="copy" id="copy">© 2026 <b>Nguyễn Thanh Lương</b> — Giáo viên Trường THCS Nhân Mỹ · ĐT/Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a><br>Bản quyền nội dung thuộc tác giả. Vui lòng ghi rõ nguồn khi chia sẻ.</div>
+<div class="mascot" id="mascot"><div class="say" id="say"></div><div class="face" id="face">🤖</div></div>
+<canvas id="confetti"></canvas>
 <div class="bottom" id="bottom" hidden><div class="bottom-in">
   <button type="button" id="back" aria-label="Quay lại">←</button>
   <span class="hint" id="hint"></span>
@@ -183,7 +210,40 @@ const KEY='cpp-vhvc-v1';
 let S={xp:0,done:{},best:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} $('#xp').textContent=`⭐ ${S.xp} XP`;}
-function addXP(n){S.xp+=n;save();const d=document.createElement('div');d.className='xp-pop';d.textContent=`+${n} XP`;document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
+/* ===== ÂM THANH + HIỆU ỨNG + LINH VẬT ===== */
+const FX={ctx:null,
+  on(){return S.sound!==0;},
+  tone(notes,type='sine',vol=.18){if(!this.on())return;try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();const c=this.ctx;let t=c.currentTime;
+    notes.forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d);t+=d*.75;});}catch(e){}},
+  ok(){this.tone([[660,.12],[880,.2]]);},
+  bad(){this.tone([[220,.15],[165,.25]],'square',.07);},
+  win(){this.tone([[523,.12],[659,.12],[784,.12],[1047,.35]],'triangle',.2);},
+  soft(){this.tone([[740,.1]],'sine',.08);}
+};
+let combo=0,mTimer=null;
+const MSG={ok:['Chính xác! 🎉','Giỏi quá!','Chuẩn luôn!','Đầu óc lập trình viên đây rồi!','Tuyệt vời!','Máy tính cũng phải nể em!'],
+  bad:['Gần đúng rồi, thử lại nhé!','Sai là cách học nhanh nhất 💪','Bình tĩnh đọc lại code nào!','Đừng nản, lần sau sẽ đúng!','Soi kỹ từng dòng xem!'],
+  win:['Nhiệm vụ hoàn thành! 🚀','Em làm chủ được máy rồi!','Xuất sắc!'],
+  done:['Hoàn thành bài học! 🏆','Lên level rồi!','Quá đỉnh!'],
+  code:['Code chạy đúng hết test! 🥳','AC — Accepted! ✅','Lập trình viên thực thụ!']};
+const FACE={ok:['😄','😎','🤓','😁'],bad:['😅','🤔','🙃'],win:['🤩','🥳'],done:['🥳','🏆'],code:['🤖','🥳','😎'],combo:['🔥','🤩']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function mascot(kind,text){const m=$('#mascot'),f=$('#face');f.textContent=pick(FACE[kind]||FACE.ok);$('#say').textContent=text||pick(MSG[kind]||MSG.ok);
+  m.classList.remove('show');f.style.animation='none';void m.offsetWidth;f.style.animation='';m.classList.add('show');
+  clearTimeout(mTimer);mTimer=setTimeout(()=>m.classList.remove('show'),2300);}
+function confetti(n=80){const cv=$('#confetti'),ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#F43F5E','#F59E0B','#10B981','#3B82F6','#8B5CF6','#EC4899','#FACC15'];
+  const ps=Array.from({length:n},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let f=0;(function loop(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore();});
+   if(++f<110)requestAnimationFrame(loop);else ctx.clearRect(0,0,cv.width,cv.height);})();}
+function react(kind){
+  if(kind==='ok'){combo++;if(combo>=3&&combo%3===0){FX.win();mascot('combo',`🔥 Chuỗi ${combo} câu đúng liên tiếp!`);confetti(60);return;}FX.ok();mascot('ok');confetti(35);}
+  else if(kind==='bad'){combo=0;FX.bad();mascot('bad');}
+  else if(kind==='soft'){FX.soft();}
+  else if(kind==='win'){FX.win();mascot('win');confetti(70);}
+  else if(kind==='code'){FX.win();mascot('code');confetti(120);}
+  else if(kind==='done'){FX.win();mascot('done');confetti(160);}
+}function addXP(n){S.xp+=n;save();const d=document.createElement('div');d.className='xp-pop';d.textContent=`+${n} XP`;document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
 
 /* ================= BỘ CHẠY TỪNG BƯỚC ================= */
 /* run(c): c.v = biến hiện tại; c.step(dòng, ghi chú, {hi}) chụp lại trạng thái; c.out(x) in ra */
@@ -654,6 +714,161 @@ while (l <= r) {
 
 ];
 
+/* ================= BÀI TẬP TỰ VIẾT CODE ================= */
+const SOL=b=>`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+${b}
+    return 0;
+}`;
+const EX={
+ l1:[{id:'e1',h:'✍️ Bài tập: Lời chào',desc:'<p>Viết chương trình in ra <b>hai dòng</b>: dòng 1 là <code>Xin chao</code>, dòng 2 là <code>Toi hoc C++</code>.</p>',tests:[['','Xin chao\nToi hoc C++']],hint:'Dùng <code>cout &lt;&lt; "..." &lt;&lt; endl;</code> để xuống dòng.',sol:SOL(`    cout << "Xin chao" << endl;
+    cout << "Toi hoc C++" << endl;`)}],
+ l2:[{id:'e2',h:'✍️ Bài tập: Tích hai số',desc:'<p>Đọc hai số nguyên a, b (|a|, |b| ≤ 10⁹). In ra <code>a * b</code>.</p>',show:2,tests:[['3 4','12'],['-5 6','-30'],['1000000000 1000000000','1000000000000000000']],hint:'10⁹ × 10⁹ = 10¹⁸ vượt quá <code>int</code>! Dùng <code>long long</code>.',sol:SOL(`    long long a, b;
+    cin >> a >> b;
+    cout << a * b;`)}],
+ l3:[{id:'e3',h:'✍️ Bài tập: Đổi giây',desc:'<p>Đọc n giây (0 ≤ n &lt; 86400). In ra số <b>giờ, phút, giây</b> tương ứng, cách nhau dấu cách.</p>',show:2,tests:[['3725','1 2 5'],['59','0 0 59'],['86399','23 59 59'],['0','0 0 0']],hint:'giờ = n / 3600; phút = n % 3600 / 60; giây = n % 60.',sol:SOL(`    int n;
+    cin >> n;
+    cout << n / 3600 << " " << n % 3600 / 60 << " " << n % 60;`)}],
+ l4:[{id:'e4a',h:'✍️ Bài tập: Số lớn nhất',desc:'<p>Đọc ba số nguyên a, b, c. In ra số lớn nhất.</p>',show:2,tests:[['3 9 5','9'],['-1 -7 -3','-1'],['4 4 2','4'],['1 2 8','8']],hint:'Gán <code>mx = a</code>, rồi <code>if (b &gt; mx) mx = b;</code> tương tự với c.',sol:SOL(`    int a, b, c;
+    cin >> a >> b >> c;
+    int mx = a;
+    if (b > mx) mx = b;
+    if (c > mx) mx = c;
+    cout << mx;`)},
+  {id:'e4b',h:'✍️ Bài tập: Năm nhuận',desc:'<p>Đọc năm n. In <code>YES</code> nếu là năm nhuận, ngược lại in <code>NO</code>.</p><p>Năm nhuận: chia hết cho 400, <b>hoặc</b> chia hết cho 4 nhưng không chia hết cho 100.</p>',show:2,tests:[['2024','YES'],['1900','NO'],['2000','YES'],['2023','NO']],hint:'<code>if (n % 400 == 0 || (n % 4 == 0 &amp;&amp; n % 100 != 0))</code>',sol:SOL(`    int n;
+    cin >> n;
+    if (n % 400 == 0 || (n % 4 == 0 && n % 100 != 0)) cout << "YES";
+    else cout << "NO";`)}],
+ l5:[{id:'e5',h:'✍️ Bài tập: Tổng số lẻ',desc:'<p>Đọc n (1 ≤ n ≤ 10⁶). In tổng các số <b>lẻ</b> từ 1 đến n.</p>',show:2,tests:[['5','9'],['1','1'],['10','25'],['1000000','250000000000']],hint:'Tổng có thể rất lớn → dùng <code>long long</code>. Vòng lặp <code>for (int i = 1; i &lt;= n; i += 2)</code>.',sol:SOL(`    int n;
+    cin >> n;
+    long long s = 0;
+    for (int i = 1; i <= n; i += 2) s += i;
+    cout << s;`)}],
+ l6:[{id:'e6a',h:'✍️ Bài tập: ƯCLN và BCNN',desc:'<p>Đọc a, b (1 ≤ a, b ≤ 10⁹). In ƯCLN và BCNN cách nhau dấu cách.</p>',show:2,tests:[['12 18','6 36'],['7 5','1 35'],['1000000000 999999999','1 999999999000000000']],hint:'BCNN = a / ƯCLN * b (chia trước để tránh tràn), dùng <code>long long</code>.',sol:SOL(`    long long a, b;
+    cin >> a >> b;
+    long long x = a, y = b;
+    while (y != 0) { long long r = x % y; x = y; y = r; }
+    cout << x << " " << a / x * b;`)},
+  {id:'e6b',h:'✍️ Bài tập: Đếm chữ số',desc:'<p>Đọc số nguyên n (0 ≤ n ≤ 10¹⁸). In số chữ số của n.</p>',show:1,tests:[['12345','5'],['0','1'],['7','1'],['1000000000000000000','19']],hint:'Nhớ trường hợp n = 0 có 1 chữ số!',sol:SOL(`    long long n;
+    cin >> n;
+    int d = 0;
+    do { d++; n /= 10; } while (n > 0);
+    cout << d;`)}],
+ l7:[{id:'e7',h:'✍️ Bài tập: Lớn nhất và vị trí',desc:'<p>Dòng 1: n (1 ≤ n ≤ 1000). Dòng 2: n số nguyên. In giá trị lớn nhất và <b>vị trí đầu tiên</b> của nó (đánh số từ 1).</p>',show:2,tests:[['5\n3 9 2 9 1','9 2'],['1\n-4','-4 1'],['4\n-5 -2 -9 -2','-2 2']],hint:'Chỉ cập nhật khi <code>a[i] &gt; mx</code> (lớn hơn hẳn), không dùng &gt;=.',sol:SOL(`    int n, a[1005];
+    cin >> n;
+    for (int i = 1; i <= n; i++) cin >> a[i];
+    int mx = a[1], vt = 1;
+    for (int i = 2; i <= n; i++)
+        if (a[i] > mx) { mx = a[i]; vt = i; }
+    cout << mx << " " << vt;`)}],
+ l8:[{id:'e8',h:'✍️ Bài tập: Hàm tổng chữ số',desc:'<p>Viết hàm <code>int tongChuSo(long long n)</code>. Đọc n (0 ≤ n ≤ 10¹⁸), in tổng các chữ số.</p>',show:2,tests:[['1234','10'],['0','0'],['999999999999999999','162']],hint:'Số lớn tới 10¹⁸ nên tham số phải là <code>long long</code>.',sol:`#include <bits/stdc++.h>
+using namespace std;
+
+int tongChuSo(long long n) {
+    int s = 0;
+    while (n > 0) { s += n % 10; n /= 10; }
+    return s;
+}
+int main() {
+    long long n;
+    cin >> n;
+    cout << tongChuSo(n);
+    return 0;
+}`}],
+ l9:[{id:'e9',h:'✍️ Bài tập: Số chẵn đảo ngược',desc:'<p>Đọc n và n số nguyên. In các số <b>chẵn</b> theo thứ tự <b>ngược</b> với lúc nhập. Nếu không có số chẵn, in <code>-1</code>.</p>',show:2,tests:[['6\n1 2 3 4 5 6','6 4 2'],['3\n1 3 5','-1'],['4\n8 0 -2 7','-2 0 8']],hint:'Số âm chẵn: <code>x % 2 == 0</code> vẫn đúng. Lưu vào vector rồi in từ cuối về đầu.',sol:SOL(`    int n;
+    cin >> n;
+    vector<int> v;
+    for (int i = 0; i < n; i++) {
+        int x; cin >> x;
+        if (x % 2 == 0) v.push_back(x);
+    }
+    if (v.empty()) cout << -1;
+    for (int i = (int)v.size() - 1; i >= 0; i--) cout << v[i] << " ";`)}],
+ l10:[{id:'e10',h:'✍️ Bài tập: Thủ khoa',desc:'<p>Dòng 1: n. n dòng tiếp: tên (không dấu cách) và điểm (số nguyên). In tên bạn điểm cao nhất; nếu bằng điểm thì lấy bạn nhập trước.</p>',show:1,tests:[['3\nAn 8\nBinh 9\nChi 9','Binh'],['1\nDung 5','Dung'],['4\nE 3\nF 7\nG 2\nH 7','F']],hint:'Lưu <code>pair&lt;string,int&gt; best</code>, chỉ thay khi điểm lớn hơn hẳn.',sol:SOL(`    int n;
+    cin >> n;
+    pair<string, int> best = make_pair("", -1);
+    for (int i = 0; i < n; i++) {
+        string ten; int d;
+        cin >> ten >> d;
+        if (d > best.second) best = make_pair(ten, d);
+    }
+    cout << best.first;`)}],
+ l11:[{id:'e11',h:'✍️ Bài tập: Giá trị khác nhau',desc:'<p>Đọc n và n số nguyên. Dòng 1 in số lượng giá trị khác nhau; dòng 2 in các giá trị đó tăng dần.</p>',show:2,tests:[['6\n3 1 3 2 1 3','3\n1 2 3'],['1\n5','1\n5'],['5\n-1 -1 -1 -1 -1','1\n-1']],hint:'Bỏ hết vào <code>set&lt;int&gt;</code>.',sol:SOL(`    int n;
+    cin >> n;
+    set<int> s;
+    for (int i = 0; i < n; i++) { int x; cin >> x; s.insert(x); }
+    cout << s.size() << endl;
+    for (int x : s) cout << x << " ";`)}],
+ l12:[{id:'e12',h:'✍️ Bài tập: Xuất hiện nhiều nhất',desc:'<p>Đọc n và n số nguyên. In số xuất hiện nhiều lần nhất và số lần xuất hiện. Nếu nhiều số cùng số lần, in số <b>nhỏ nhất</b>.</p>',show:2,tests:[['7\n4 1 4 4 1 2 2','4 3'],['4\n5 3 5 3','3 2'],['1\n9','9 1']],hint:'Đếm bằng <code>map&lt;int,int&gt;</code>. Duyệt map theo thứ tự tăng, chỉ cập nhật khi số lần lớn hơn hẳn → tự lấy số nhỏ nhất.',sol:SOL(`    int n;
+    cin >> n;
+    map<int, int> d;
+    for (int i = 0; i < n; i++) { int x; cin >> x; d[x]++; }
+    int gt = 0, sl = 0;
+    for (auto p : d)
+        if (p.second > sl) { gt = p.first; sl = p.second; }
+    cout << gt << " " << sl;`)}],
+ l13:[{id:'e13a',h:'✍️ Bài tập: Đếm số nguyên tố',desc:'<p>Đọc n và n số nguyên (0 ≤ aᵢ ≤ 2·10⁹). In số lượng số nguyên tố.</p>',show:2,tests:[['6\n2 3 4 5 9 1','3'],['3\n1 0 1','0'],['3\n1000000007 997 1000000000','2'],['1\n2147483647','1']],hint:'Viết hàm <code>bool laNT(long long n)</code>, lặp <code>i * i &lt;= n</code> với i kiểu <code>long long</code> để không bị tràn.',sol:`#include <bits/stdc++.h>
+using namespace std;
+
+bool laNT(long long n) {
+    if (n < 2) return false;
+    for (long long i = 2; i * i <= n; i++)
+        if (n % i == 0) return false;
+    return true;
+}
+int main() {
+    int n, d = 0;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        long long x; cin >> x;
+        if (laNT(x)) d++;
+    }
+    cout << d;
+    return 0;
+}`},
+  {id:'e13b',h:'✍️ Bài tập: Số hoàn hảo',desc:'<p>Đọc n (1 ≤ n ≤ 10⁶). In <code>YES</code> nếu n là số hoàn hảo, ngược lại <code>NO</code>.</p>',show:2,tests:[['6','YES'],['12','NO'],['28','YES'],['1','NO'],['496','YES']],hint:'Cộng các ước <b>nhỏ hơn n</b>. Cẩn thận n = 1: tổng ước = 0.',sol:SOL(`    int n;
+    cin >> n;
+    long long s = 0;
+    for (int i = 1; i < n; i++)
+        if (n % i == 0) s += i;
+    if (s == n) cout << "YES"; else cout << "NO";`)}],
+ l14:[{id:'e14a',h:'✍️ Bài tập: Số đối xứng',desc:'<p>Đọc n (0 ≤ n ≤ 10⁹). In <code>YES</code> nếu n là số đối xứng, ngược lại <code>NO</code>.</p>',show:2,tests:[['1221','YES'],['123','NO'],['7','YES'],['10','NO'],['0','YES']],hint:'Đảo số rồi so với số ban đầu. Dùng <code>long long</code> cho số đảo.',sol:SOL(`    long long n;
+    cin >> n;
+    long long x = n, dao = 0;
+    while (x > 0) { dao = dao * 10 + x % 10; x /= 10; }
+    if (dao == n) cout << "YES"; else cout << "NO";`)},
+  {id:'e14b',h:'✍️ Bài tập: Xoá chữ số',desc:'<p>Đọc n (1 ≤ n ≤ 10⁹) và chữ số k. Xoá mọi chữ số k khỏi n rồi in số còn lại. Nếu xoá hết thì in <code>0</code>.</p>',show:2,tests:[['13532 3','152'],['333 3','0'],['1020 1','20'],['987 5','987']],hint:'Dùng biến <code>hang</code> = 1, 10, 100… như bài mô phỏng.',sol:SOL(`    long long n; int k;
+    cin >> n >> k;
+    long long kq = 0, hang = 1;
+    while (n > 0) {
+        int d = n % 10;
+        if (d != k) { kq += d * hang; hang *= 10; }
+        n /= 10;
+    }
+    cout << kq;`)}],
+ l15:[{id:'e15',h:'✍️ Bài tập: Sắp xếp hai chiều',desc:'<p>Đọc n và n số nguyên. Dòng 1 in dãy tăng dần, dòng 2 in dãy giảm dần.</p>',show:1,tests:[['5\n3 1 4 1 5','1 1 3 4 5\n5 4 3 1 1'],['1\n7','7\n7'],['4\n-2 10 0 -8','-8 -2 0 10\n10 0 -2 -8']],hint:'<code>sort(a, a + n)</code> rồi in xuôi; sau đó in ngược (hoặc dùng <code>greater&lt;int&gt;()</code>).',sol:SOL(`    int n, a[1005];
+    cin >> n;
+    for (int i = 0; i < n; i++) cin >> a[i];
+    sort(a, a + n);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    cout << endl;
+    sort(a, a + n, greater<int>());
+    for (int i = 0; i < n; i++) cout << a[i] << " ";`)}],
+ l16:[{id:'e16',h:'✍️ Bài tập thi thử: TONG',needFile:'TONG',desc:'<p>Đọc từ file <code>TONG.INP</code>: dòng 1 là n, dòng 2 là n số nguyên (|aᵢ| ≤ 10⁹). Ghi ra file <code>TONG.OUT</code> tổng của n số.</p><p class="muted">Trên web, trang tự tạm tắt freopen để chạy; nhưng khi <b>nộp</b> trang sẽ kiểm tra em đã viết freopen đúng tên file chưa — giống máy chấm thật.</p>',show:1,tests:[['3\n1 2 3','6'],['2\n1000000000 1000000000','2000000000'],['4\n-5 5 -7 3','-4']],hint:'Tổng có thể vượt <code>int</code> → <code>long long</code>.',sol:SOL(`    freopen("TONG.INP", "r", stdin);
+    freopen("TONG.OUT", "w", stdout);
+    int n;
+    cin >> n;
+    long long s = 0;
+    for (int i = 0; i < n; i++) { long long x; cin >> x; s += x; }
+    cout << s;`)}],
+ l17:[{id:'e17',h:'✍️ Bài tập: Đếm bội số — O(1)',desc:'<p>Đọc n, k (1 ≤ n, k ≤ 10¹⁸). Đếm số các số từ 1 đến n chia hết cho k.</p><p>⚠️ Dùng vòng lặp sẽ <b>quá thời gian</b> với n = 10¹⁸ — hãy tìm công thức!</p>',show:2,tests:[['10 3','3'],['5 10','0'],['1000000000000000000 7','142857142857142857'],['1000000000000000000 1','1000000000000000000']],hint:'Các bội của k là k, 2k, 3k… ≤ n. Có đúng <code>n / k</code> số!',sol:SOL(`    long long n, k;
+    cin >> n >> k;
+    cout << n / k;`)}]
+};
+Object.keys(EX).forEach(id=>{const L=LESSONS.find(l=>l.id===id);EX[id].forEach(e=>L.cards.push(Object.assign({t:'code'},e)));});
+
 /* ================= THÍ NGHIỆM ================= */
 const LABS={
  overflow(el,win){
@@ -805,6 +1020,114 @@ const LABS={
  }
 };
 
+/* ================= CHẠY CODE C++ THẬT (Compiler Explorer, g++ 13) ================= */
+async function runCpp(src,stdin,std){
+  const body={source:src,options:{userArguments:`-std=${std} -O2 -Wall -fdiagnostics-color=never`,executeParameters:{args:[],stdin},compilerOptions:{executorRequest:true},filters:{execute:true},tools:[],libraries:[]},lang:'c++',allowStoreCodeDebug:true};
+  const r=await fetch('https://godbolt.org/api/compiler/g132/compile',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json(),br=d.buildResult||{};
+  const diags=(br.stderr||[]).filter(x=>x.tag).map(x=>({line:x.tag.line,sev:x.tag.severity,text:x.tag.text}));
+  return {compiled:br.code===0,diags,stdout:(d.stdout||[]).map(x=>x.text).join('\n'),code:d.code,timedOut:!!(d.timedOut||(d.execResult&&d.execResult.timedOut)),raw:(br.stderr||[]).map(x=>x.text).join('\n')};
+}
+function viHint(t){
+  let x;
+  if(/stray '/.test(t))return 'Có <b>ký tự lạ</b> trong code — thường do gõ tiếng Việt có dấu, dấu nháy cong “ ” hoặc dấu cách đặc biệt khi chép từ Word/Zalo. Hãy tắt bộ gõ tiếng Việt (Unikey) và gõ lại dòng đó.';
+  if(/expected ';'|expected initializer before|expected ',' or ';'|expected unqualified-id/.test(t))return '<b>Thiếu dấu chấm phẩy <code>;</code></b> ở cuối lệnh. Lỗi thường nằm ở <b>cuối dòng ngay phía trên</b> dòng được báo.';
+  if((x=t.match(/'(\w+)' was not declared in this scope/))){const n=x[1];
+    if(/^(cout|cin|endl|string|vector|sort|max|min|swap|map|set|pair)$/.test(n))return `<code>${n}</code> chưa được nhận ra: kiểm tra đã có <code>#include &lt;bits/stdc++.h&gt;</code> và <code>using namespace std;</code> chưa.`;
+    return `Tên <code>${n}</code> chưa được khai báo. Em đã tạo biến/hàm <code>${n}</code> chưa? Có gõ sai chính tả không (C++ <b>phân biệt hoa thường</b>: <code>Cout</code> ≠ <code>cout</code>)? Hay biến được khai báo bên trong một khối <code>{ }</code> khác?`;}
+  if(/expected '}' at end of input/.test(t))return '<b>Thiếu dấu <code>}</code></b> đóng khối. Đếm lại: mỗi <code>{</code> phải có một <code>}</code> tương ứng.';
+  if(/expected '\)'/.test(t)||/before '\)'/.test(t))return 'Lỗi <b>dấu ngoặc tròn</b>: thiếu <code>)</code> hoặc trong ngoặc bị thiếu biểu thức.';
+  if(/expected primary-expression/.test(t))return 'Biểu thức bị <b>thiếu một vế</b> (ví dụ <code>a + ;</code>) hoặc dùng sai ký hiệu.';
+  if(/missing terminating/.test(t))return '<b>Thiếu dấu nháy đóng</b> <code>"</code> của chuỗi.';
+  if(/no match for 'operator>>'/.test(t))return 'Sai chiều mũi tên: <code>cin &gt;&gt; x</code> (đọc vào), <code>cout &lt;&lt; x</code> (in ra).';
+  if(/no match for 'operator<<'/.test(t))return 'Không in được kiểu dữ liệu này bằng <code>cout &lt;&lt;</code> (ví dụ in cả vector/pair) — hãy in từng phần tử. Cũng kiểm tra có viết nhầm <code>cin &lt;&lt;</code> không.';
+  if(/redeclaration of|conflicting declaration|redefinition of/.test(t))return 'Một tên được <b>khai báo hai lần</b>. Đổi tên hoặc bỏ chữ kiểu (<code>int</code>) ở lần dùng sau.';
+  if(/suggest parentheses around assignment/.test(t))return 'Có lẽ em viết <code>=</code> (gán) trong điều kiện. So sánh bằng phải dùng <b><code>==</code></b>.';
+  if(/invalid conversion|cannot convert/.test(t))return '<b>Sai kiểu dữ liệu</b>: đang gán/so sánh hai kiểu không hợp nhau (ví dụ string với int).';
+  if(/undefined reference to `?main/.test(t))return 'Chương trình <b>thiếu hàm <code>int main()</code></b>.';
+  if(/unused variable/.test(t))return 'Chỉ là cảnh báo: có biến khai báo nhưng không dùng. Không sao.';
+  if(/control reaches end of non-void function/.test(t))return 'Hàm có kiểu trả về nhưng có nhánh <b>không có <code>return</code></b>.';
+  if(/different signedness/.test(t))return 'Cảnh báo nhẹ: so sánh <code>int</code> với <code>v.size()</code>. Không sao.';
+  if(/uninitialized/.test(t))return 'Biến được dùng khi <b>chưa có giá trị ban đầu</b> → giá trị rác! Hãy gán (ví dụ <code>= 0</code>).';
+  if(/variable length array/.test(t))return 'Khai báo mảng với kích thước là biến. Nên khai báo mảng cố định lớn (ví dụ <code>int a[100005];</code>) hoặc dùng <code>vector</code>.';
+  if(/request for member/.test(t))return 'Gọi hàm thành viên (<code>.size()</code>, <code>.push_back</code>…) trên một biến không phải vector/string/set…';
+  if(/ignoring return value of .*freopen|ignoring return value/.test(t))return 'Cảnh báo vô hại, bỏ qua được.';
+  return '';
+}
+const stripFile=src=>src.replace(/^[ \t]*freopen\s*\([^;]*\)\s*;[ \t]*$/gm,'    // (freopen tạm tắt khi chạy trên web)');
+const toks=s=>String(s).trim().split(/\s+/).filter(Boolean);
+function showDiags(r){
+  const errs=r.diags.filter(d=>d.sev>=3),warns=r.diags.filter(d=>d.sev<3);
+  let h='';
+  errs.slice(0,3).forEach(d=>{const v=viHint(d.text);h+=`<div class="err">❌ <b>Dòng ${d.line}:</b> <code>${esc(d.text)}</code>${v?`<div class="vi">💡 ${v}</div>`:''}</div>`;});
+  if(!errs.length&&!r.compiled)h+=`<div class="err">❌ Lỗi biên dịch:<pre style="white-space:pre-wrap;margin:6px 0 0">${esc(r.raw.slice(0,800))}</pre></div>`;
+  warns.slice(0,2).forEach(d=>{const v=viHint(d.text);h+=`<div class="fb info" style="margin:0">⚠️ <b>Dòng ${d.line}:</b> <code>${esc(d.text)}</code>${v?`<br>💡 ${v}`:''}</div>`;});
+  return h;
+}
+const STARTER=`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+
+    return 0;
+}`;
+function mountCode(el,c,pass){
+  S.code=S.code||{};let subs=0;
+  const tests=c.tests,sample=tests[0];
+  el.innerHTML=`<div>${c.desc}</div>
+   <table class="tbl" style="width:100%"><tr><th>Ví dụ vào</th><th>Ví dụ ra</th></tr>${tests.slice(0,c.show||1).map(t=>`<tr><td><pre style="margin:0">${esc(t[0])||'(không có)'}</pre></td><td><pre style="margin:0">${esc(t[1])}</pre></td></tr>`).join('')}</table>
+   <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="row"><label style="min-width:0">Chuẩn:</label><select id="std"><option value="c++14">C++14</option><option value="c++17">C++17</option></select>
+    <button type="button" id="run">▶ Chạy thử</button><button type="button" class="btn-pri" id="sub">✅ Nộp bài (${tests.length} test)</button>
+    <button type="button" id="rs" title="Viết lại từ đầu">↺</button></div>
+   <details><summary class="muted" style="cursor:pointer;font-weight:600">⌨️ Dữ liệu vào khi chạy thử (sửa được)</summary><textarea class="stdin" id="in"></textarea></details>
+   <div class="res" id="res"></div>
+   <div class="row" id="help"></div>`;
+  const ed=el.querySelector('#ed'),res=el.querySelector('#res'),help=el.querySelector('#help');
+  ed.value=S.code[c.id]||c.start||STARTER;el.querySelector('#in').value=sample[0];
+  el.querySelector('#std').value=S.std||'c++14';el.querySelector('#std').onchange=e=>{S.std=e.target.value;save();};
+  const keep=()=>{S.code[c.id]=ed.value;save();};
+  ed.addEventListener('input',keep);
+  ed.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){e.preventDefault();ed.setRangeText('    ',ed.selectionStart,ed.selectionEnd,'end');keep();}
+    else if(e.key==='Enter'){const st=ed.selectionStart,line=ed.value.slice(0,st).split('\n').pop();let ind=line.match(/^\s*/)[0];if(/\{\s*$/.test(line))ind+='    ';e.preventDefault();ed.setRangeText('\n'+ind,st,ed.selectionEnd,'end');keep();}
+    else if(e.key==='}'){const st=ed.selectionStart,line=ed.value.slice(0,st).split('\n').pop();if(/^ {4,}$/.test(line)){e.preventDefault();ed.setRangeText(line.slice(4)+'}',st-line.length,ed.selectionEnd,'end');keep();}}});
+  el.querySelector('#rs').onclick=()=>{if(confirm('Xoá code hiện tại và viết lại từ đầu?')){ed.value=c.start||STARTER;keep();}};
+  const busy=b=>{el.querySelectorAll('#run,#sub').forEach(x=>x.disabled=b);};
+  const netErr=()=>{res.innerHTML='<div class="err">📡 Không kết nối được máy chủ biên dịch. Kiểm tra mạng (Wi-Fi/4G) rồi bấm lại nhé.</div>';setNext(true,'Có thể bỏ qua bài này');};
+  el.querySelector('#run').onclick=async()=>{busy(true);res.innerHTML='<div class="muted"><span class="spin">⚙️</span> Đang biên dịch và chạy…</div>';
+    try{const r=await runCpp(stripFile(ed.value),el.querySelector('#in').value,S.std||'c++14');let h=showDiags(r);
+      if(r.compiled){h+=`<div class="panel"><h4>🖥️ Kết quả chạy</h4><div class="console">${esc(r.stdout)}</div></div>`;
+        if(r.timedOut)h+='<div class="err">⏱️ Chạy <b>quá lâu</b> — có thể bị lặp vô hạn hoặc thuật toán quá chậm.</div>';
+        else if(r.code!==0)h+=`<div class="err">💥 Chương trình bị lỗi khi chạy (mã ${r.code}). Thường do <b>chia cho 0</b>, <b>truy cập ngoài mảng</b> hoặc mảng quá lớn khai báo trong main.</div>`;
+        else h+='<div class="muted" style="font-size:14px">Chạy xong. Bấm <b>Nộp bài</b> để chấm với tất cả test.</div>';}
+      else react('bad');
+      res.innerHTML=h;}catch(e){netErr();}busy(false);};
+  el.querySelector('#sub').onclick=async()=>{busy(true);subs++;
+    const src=ed.value;
+    if(c.needFile){const f=c.needFile;const okIn=new RegExp('freopen\\s*\\(\\s*"'+f+'\\.INP"\\s*,\\s*"r"\\s*,\\s*stdin\\s*\\)').test(src),okOut=new RegExp('freopen\\s*\\(\\s*"'+f+'\\.OUT"\\s*,\\s*"w"\\s*,\\s*stdout\\s*\\)').test(src);
+      if(!okIn||!okOut){res.innerHTML=`<div class="err">📂 Máy chấm không tìm thấy lệnh đọc/ghi file đúng chuẩn. Cần có đủ:<br><code>freopen("${f}.INP", "r", stdin);</code><br><code>freopen("${f}.OUT", "w", stdout);</code><br>Kiểm tra tên file viết HOA, đúng đuôi, đúng "r"/"w". Thi thật mà sai chỗ này là 0 điểm!</div>`;react('bad');busy(false);return;}}
+    let line='<div class="tst">',fail=null,okAll=true;res.innerHTML='<div class="muted"><span class="spin">⚙️</span> Đang chấm…</div>';
+    for(let i=0;i<tests.length;i++){let r;
+      try{r=await runCpp(stripFile(src),tests[i][0],S.std||'c++14');}catch(e){netErr();busy(false);return;}
+      if(!r.compiled){res.innerHTML=showDiags(r);react('bad');busy(false);return;}
+      let st='p',why='';
+      if(r.timedOut){st='x';why='⏱️ Quá thời gian';}
+      else if(r.code!==0){st='x';why='💥 Lỗi khi chạy';}
+      else if(toks(r.stdout).join(' ')!==toks(tests[i][1]).join(' ')){st='x';why='Sai kết quả';}
+      line+=`<span class="${st}">Test ${i+1} ${st==='p'?'✔':'✘'}</span>`;
+      if(st==='x'){okAll=false;if(!fail)fail={i,why,inp:tests[i][0],exp:tests[i][1],got:r.stdout};}
+      res.innerHTML=line+'</div><div class="muted"><span class="spin">⚙️</span> Đang chấm…</div>';}
+    line+='</div>';
+    if(okAll){res.innerHTML=line+`<div class="fb ok">🎉 Đúng hết ${tests.length}/${tests.length} test! Code của em đã sẵn sàng đi thi.</div>`;pass(subs===1?30:20,'code');}
+    else{react('bad');res.innerHTML=line+`<div class="err"><b>Test ${fail.i+1}: ${fail.why}</b>${fail.i<(c.show||1)||subs>=2?`<br>Vào: <pre style="margin:4px 0">${esc(fail.inp)}</pre>Đáp án đúng: <pre style="margin:4px 0">${esc(fail.exp)}</pre>Em in ra: <pre style="margin:4px 0">${esc(fail.got)||'(không in gì)'}</pre>`:'<br>Đây là test ẩn — hãy nghĩ thêm các trường hợp đặc biệt (số 0, số âm, số rất lớn…). Nộp lần nữa sẽ hiện chi tiết test.'}</div>`;
+      help.innerHTML=c.hint?`<div class="fb info" style="display:block;width:100%">💡 Gợi ý: ${c.hint}</div>`:'';
+      if(subs>=3)help.innerHTML+=`<button type="button" id="sol">👀 Xem lời giải mẫu</button>`;
+      const sb=el.querySelector('#sol');if(sb)sb.onclick=()=>{help.innerHTML=`<div style="width:100%"><p class="muted">Lời giải mẫu (hãy đọc hiểu rồi tự gõ lại):</p>${codeBlock(c.sol)}</div>`;setNext(true,'');};}
+    busy(false);};
+  setNext(false,'Viết code và nộp bài đúng hết test');
+}
 /* ================= HIỂN THỊ THẺ ================= */
 let cur=null; // {lesson, idx, unlocked, firstTry}
 function setNext(ok,hint){$('#next').disabled=!ok;$('#hint').innerHTML=hint||'';}
@@ -813,7 +1136,7 @@ function renderCard(){
   const app=$('#app');
   app.innerHTML=`<div class="row" style="margin:6px 0 16px"><div class="prog"><i style="width:${cur.idx/n*100}%"></i></div><span class="muted" style="font-size:14px;font-weight:600">${cur.idx+1}/${n}</span></div><div class="card" id="cd"><div class="kicker">${L.ic} ${esc(L.title)}</div><h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}<div id="body"></div></div>`;
   const body=$('#body');cur.tries=0;
-  const pass=(xp)=>{if(!cur.unlocked){cur.unlocked=true;if(xp)addXP(xp);}setNext(true,'');};
+  const pass=(xp,kind)=>{if(!cur.unlocked){cur.unlocked=true;if(xp)addXP(xp);if(kind)react(kind);else if(xp>=15)react('win');else if(xp>=10)react('ok');else if(xp>0)react('soft');}setNext(true,'');};
   setNext(false,'');cur.unlocked=false;
   if(c.t==='text'){body.innerHTML=c.html;pass(0);}
   else if(c.t==='trace'){setNext(false,'Chạy hết chương trình để tiếp tục');mountTracer(body,c,()=>pass(5));}
@@ -825,14 +1148,14 @@ function renderCard(){
     body.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||cur.unlocked)return;cur.tries++;
       const fb=$('#fb');
       if(+b.dataset.i===c.a){b.classList.add('right');fb.className='fb ok';fb.innerHTML='🎉 Chính xác! '+c.why;pass(cur.tries===1?10:4);}
-      else{b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.innerHTML='Chưa đúng — thử lại nhé! '+(cur.tries>=2?'<br>💡 '+c.why:'');}};
+      else{react('bad');b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.innerHTML='Chưa đúng — thử lại nhé! '+(cur.tries>=2?'<br>💡 '+c.why:'');}};
   }
   else if(c.t==='fill'){
     body.innerHTML=codeBlock(c.code)+`<p><b>${c.q}</b></p><div class="row"><input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gõ vào đây…" style="flex:1"><button type="button" class="btn-pri" id="ck">Kiểm tra</button></div><div class="fb" id="fb"></div>`;
     setNext(false,'Điền vào chỗ trống');
     const chk=()=>{if(cur.unlocked)return;const v=$('#in').value.replace(/\s+/g,'').replace(/;$/,'');if(!v)return;cur.tries++;const fb=$('#fb');
       if(c.ans.some(a=>a.replace(/\s+/g,'')===v)){fb.className='fb ok';fb.innerHTML='🎉 Chính xác! '+c.why;pass(cur.tries===1?10:4);}
-      else{fb.className='fb no';fb.innerHTML='Chưa đúng.'+(cur.tries>=2?` 💡 Đáp án: <code>${esc(c.ans[0])}</code>. `+c.why:' Thử lại nhé!');if(cur.tries>=2)pass(0);}};
+      else{react('bad');fb.className='fb no';fb.innerHTML='Chưa đúng.'+(cur.tries>=2?` 💡 Đáp án: <code>${esc(c.ans[0])}</code>. `+c.why:' Thử lại nhé!');if(cur.tries>=2)pass(0);}};
     $('#ck').onclick=chk;$('#in').onkeydown=e=>{if(e.key==='Enter')chk();};
   }
   else if(c.t==='order'){
@@ -843,11 +1166,12 @@ function renderCard(){
       $('#po').innerHTML=pool.map((i,k)=>`<button type="button" class="blk" data-p="${k}" style="white-space:pre">${hl(c.lines[i])}</button>`).join('');
       if(!pool.length&&!cur.unlocked){cur.tries++;const fb=$('#fb');const bad=ans.findIndex((v,i)=>v!==i);
         if(bad<0){fb.className='fb ok';fb.innerHTML='🎉 Chương trình chạy được rồi!';pass(cur.tries===1?15:5);}
-        else{fb.className='fb no';fb.innerHTML=`Chưa đúng thứ tự — khối thứ ${bad+1} chưa đúng chỗ. Chạm khối để gỡ ra và xếp lại.`;$('#an').children[bad].classList.add('bad');}}};
+        else{react('bad');fb.className='fb no';fb.innerHTML=`Chưa đúng thứ tự — khối thứ ${bad+1} chưa đúng chỗ. Chạm khối để gỡ ra và xếp lại.`;$('#an').children[bad].classList.add('bad');}}};
     body.onclick=e=>{const b=e.target.closest('.blk');if(!b||cur.unlocked)return;
       if(b.dataset.p!==undefined){ans.push(pool.splice(+b.dataset.p,1)[0]);}else{pool.push(ans.splice(+b.dataset.k,1)[0]);$('#fb').className='fb';}draw();};
     draw();
   }
+  else if(c.t==='code'){mountCode(body,c,pass);}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function openLesson(id){
@@ -858,7 +1182,7 @@ $('#next').onclick=()=>{
   if(!cur)return;
   if(cur.finished){go('');return;}
   if(cur.idx<cur.lesson.cards.length-1){cur.idx++;renderCard();return;}
-  const first=!S.done[cur.lesson.id];S.done[cur.lesson.id]=1;save();if(first)addXP(20);
+  const first=!S.done[cur.lesson.id];S.done[cur.lesson.id]=1;save();if(first)addXP(20);react('done');
   cur.finished=true;
   const nx=LESSONS[LESSONS.indexOf(cur.lesson)+1];
   $('#app').innerHTML=`<div class="card done-screen"><div class="em">🏆</div><h2>Hoàn thành “${esc(cur.lesson.title)}”!</h2><p class="muted">Tổng điểm của em: <b>${S.xp} XP</b></p>
@@ -873,7 +1197,7 @@ function renderHome(){
   cur=null;$('#bottom').hidden=true;
   const nd=LESSONS.filter(l=>S.done[l.id]).length;
   $('#app').innerHTML=`<section class="hero"><h1>Học C++ bằng cách <span style="color:var(--pri)">nhìn máy chạy</span> từng dòng</h1>
-   <p>Mỗi bài là chuỗi thẻ ngắn: xem mô phỏng bộ nhớ, làm thí nghiệm, đoán kết quả và ghép code. Tiến độ tự lưu trên máy em.</p>
+   <p>Mỗi bài là chuỗi thẻ ngắn: xem mô phỏng bộ nhớ, làm thí nghiệm, đoán kết quả, ghép code và <b>tự viết code chạy ngay trên trang</b>. Mọi code đều chuẩn <b>C++14 / C++17</b> — chạy được trên Code::Blocks, Dev-C++ và phần mềm chấm Themis. Tiến độ tự lưu trên máy em.</p>
    <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
    <div class="path">${LESSONS.map((l,i)=>`<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
    <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
@@ -889,7 +1213,7 @@ function renderHome(){
    <tr><td>7. Độ phức tạp</td><td>Ước lượng O(...) từ giới hạn n để chọn thuật toán kịp 1 giây</td><td>17</td></tr>
    <tr><td>8. Nâng cao (học tiếp)</td><td>Xâu ký tự (string), mảng cộng dồn (prefix sum), tìm kiếm nhị phân, hai con trỏ, quy hoạch động cơ bản</td><td>—</td></tr></table>
    <p>💡 Mỗi ngày luyện 1–2 bài có file .INP/.OUT, tự tạo test nhỏ và test biên (n = 0, n = 1, số âm, số rất lớn).</p></details>
-   <footer>Giáo viên: Mr. Lương · Zalo hỗ trợ: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></footer>`;
+`;
   $('#app').querySelectorAll('.lcard').forEach(b=>b.onclick=()=>go(b.dataset.id));
   window.scrollTo(0,0);
 }
@@ -927,10 +1251,10 @@ function playArcade(){
   function next(){lock=false;const g=GEN[rnd(0,GEN.length-1)]();const order=shuffle([0,1,2,3]);
     $('#qa').innerHTML=`<p><b>${g.q||'Màn hình in ra gì?'}</b>${streak>=2?` <span class="pill">🔥 chuỗi ${streak}</span>`:''}</p>${codeBlock(g.code)}<div class="opts two">${order.map(i=>`<button type="button" class="opt mono" data-i="${i}">${esc(g.opts[i])}</button>`).join('')}</div>`;
     $('#qa .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||lock)return;lock=true;
-      if(+b.dataset.i===g.a){b.classList.add('right');score++;streak++;if(streak%3===0)t+=3;}
-      else{b.classList.add('wrong');streak=0;t-=3;$('#qa').querySelector(`[data-i="0"]`).classList.add('right');}
+      if(+b.dataset.i===g.a){b.classList.add('right');score++;streak++;FX.ok();if(streak%3===0){t+=3;mascot('combo',`🔥 Chuỗi ${streak}! +3 giây`);}}
+      else{FX.bad();b.classList.add('wrong');streak=0;t-=3;$('#qa').querySelector(`[data-i="0"]`).classList.add('right');}
       $('#sc').textContent=score+' điểm';tick();if(t>0)setTimeout(next,+b.dataset.i===g.a?350:1300);};}
-  function end(){const rec=score>(S.best||0);if(rec){S.best=score;}if(score)addXP(score*2);save();
+  function end(){const rec=score>(S.best||0);if(rec){S.best=score;react('done');}if(score)addXP(score*2);save();
     $('#app').innerHTML=`<div class="card done-screen"><div class="em">${rec?'🥇':'⏱️'}</div><h2>Hết giờ! ${score} điểm</h2><p>${rec?'Kỷ lục mới!':'Kỷ lục: '+S.best}</p><div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="ag">Chơi lại</button><button type="button" id="hm">Trang chủ</button></div></div>`;
     $('#ag').onclick=playArcade;$('#hm').onclick=()=>go('');}
   next();
@@ -948,6 +1272,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 $('#home').onclick=()=>go('');
+$('#snd').onclick=()=>{S.sound=FX.on()?0:1;save();$('#snd').textContent=FX.on()?'🔊':'🔇';if(FX.on())FX.ok();};$('#snd').textContent=FX.on()?'🔊':'🔇';
 save();route();
 
 /* ===== Mở từ Zalo/Facebook: gợi ý mở bằng trình duyệt thật ===== */
