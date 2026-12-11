@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>C++ Vừa học vừa chơi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4EF; --card:#FFFFFF; --ink:#1B1F2A; --muted:#5E6675; --line:#E3DED2;
+  --pri:#4F46E5; --pri2:#6366F1; --pri-bg:#EEF0FF; --ok:#15803D; --ok-bg:#DCFCE7; --bad:#B91C1C; --bad-bg:#FEE2E2;
+  --warn:#B45309; --warn-bg:#FEF3C7; --code:#14171F; --code-ink:#E6E8EE; --hl:#2B3550;
+  --r:18px; --sh:0 8px 28px rgba(27,31,42,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0F1218; --card:#181C25; --ink:#ECEFF5; --muted:#A3ABBA; --line:#2A3040;
+    --pri:#818CF8; --pri2:#A5B4FC; --pri-bg:#1E2240; --ok:#4ADE80; --ok-bg:#12291B; --bad:#F87171; --bad-bg:#2E1515;
+    --warn:#FBBF24; --warn-bg:#2A2110; --code:#0B0D12; --hl:#262F4A; --sh:0 8px 28px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-pri{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (prefers-color-scheme: dark){ .btn-pri{color:#0F1218} }
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 120px}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:18px;flex:1;display:flex;gap:8px;align-items:center;cursor:pointer}
+.pill{background:var(--pri-bg);color:var(--pri);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.hero{padding:22px 0 8px}
+.hero h1{font-size:clamp(26px,5vw,38px);line-height:1.2;margin:0 0 8px}
+.hero p{color:var(--muted);margin:0;max-width:60ch}
+.path{display:grid;gap:14px;margin-top:22px}
+.lcard{display:flex;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);cursor:pointer;text-align:left;width:100%;transition:transform .12s}
+.lcard:hover{transform:translateY(-2px);border-color:var(--pri)}
+.lcard .ic{font-size:30px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--pri-bg);flex:none}
+.lcard.done .ic{background:var(--ok-bg)}
+.lcard h3{margin:0;font-size:17px}
+.lcard p{margin:2px 0 0;color:var(--muted);font-size:14px;font-weight:500}
+.lcard .st{margin-left:auto;font-size:22px}
+.lcard.arcade{background:linear-gradient(135deg,var(--pri),#9333EA);color:#fff;border:none}
+.lcard.arcade p{color:#E9E7FF}.lcard.arcade .ic{background:rgba(255,255,255,.18)}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;flex:1}
+.prog>i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .35s}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 10px;font-size:22px;line-height:1.3}
+.card p{margin:8px 0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri)}
+.code{background:var(--code);color:var(--code-ink);border-radius:14px;padding:12px 0;font-family:"JetBrains Mono",monospace;font-size:14.5px;overflow-x:auto;margin:12px 0}
+.code .ln{display:flex;padding:1px 14px 1px 0;white-space:pre;border-left:4px solid transparent;transition:background .2s}
+.code .ln .no{width:34px;text-align:right;padding-right:12px;color:#5B6478;flex:none;user-select:none}
+.code .ln.on{background:var(--hl);border-left-color:#FACC15}
+.code .ln.t{background:rgba(74,222,128,.14);border-left-color:#4ADE80}
+.code .ln.f{opacity:.45}
+.k{color:#C792EA}.s{color:#C3E88D}.n{color:#F78C6C}.c{color:#6A7591;font-style:italic}.p{color:#89DDFF}.f2{color:#82AAFF}
+.tracer{display:grid;gap:12px}
+@media (min-width:760px){.tracer{grid-template-columns:1.25fr 1fr}}
+.panel{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.panel h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.vars{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid var(--line);border-radius:12px;padding:6px 10px;min-width:64px;text-align:center;background:var(--card);transition:all .25s}
+.var b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.var span{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700}
+.var.ch{border-color:#FACC15;background:var(--warn-bg);transform:scale(1.06)}
+.arr{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.cell{border:2px solid var(--line);border-radius:8px;min-width:42px;text-align:center;background:var(--card);padding:2px 4px}
+.cell span{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px}
+.cell i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.cell.on{border-color:var(--pri);background:var(--pri-bg)}
+.frame{border:1.5px dashed var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+.frame.top{border-color:var(--pri);border-style:solid}
+.frame>b{font-size:13px;color:var(--pri)}
+.console{background:var(--code);color:#A7F3D0;font-family:"JetBrains Mono",monospace;border-radius:12px;padding:10px 12px;min-height:46px;white-space:pre-wrap;word-break:break-all}
+.console:empty::before{content:"(chưa in gì)";color:#5B6478}
+.note{background:var(--pri-bg);border-radius:12px;padding:10px 12px;font-weight:500;min-height:48px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrls .cnt{color:var(--muted);font-size:14px;margin-left:auto}
+.opts{display:grid;gap:10px;margin-top:12px}
+@media (min-width:600px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{text-align:left;font-weight:600;padding:12px 16px;border-width:2px}
+.opt.mono{font-family:"JetBrains Mono",monospace}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:500;display:none}
+.fb.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.fb.no{display:block;background:var(--bad-bg);color:var(--bad)}
+.fb.info{display:block;background:var(--warn-bg);color:var(--warn)}
+.pool,.answer{display:grid;gap:8px;margin:10px 0}
+.answer{min-height:60px;border:2px dashed var(--line);border-radius:14px;padding:8px}
+.blk{font-family:"JetBrains Mono",monospace;text-align:left;font-size:14px;font-weight:600;background:var(--code);color:var(--code-ink);border-color:var(--code)}
+.blk.bad{border-color:var(--bad);animation:shake .35s}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;font-weight:600;margin:12px 0}
+.goal.won{background:var(--ok-bg);color:var(--ok)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{font-weight:600;min-width:80px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--pri);height:30px}
+input[type=text],input[type=number],select{font:inherit;font-family:"JetBrains Mono",monospace;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);min-height:44px}
+input[type=number]{width:80px}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,6vw,36px);font-weight:700}
+.dots{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.dots .grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--pri)}
+.dot.r{background:#F59E0B}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-family:"JetBrains Mono",monospace;font-weight:700;background:var(--pri-bg);color:var(--pri);border-radius:10px;padding:4px 10px;animation:pop .25s}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bottom-in{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bottom-in .hint{flex:1;color:var(--muted);font-size:14px;font-weight:500}
+.bottom-in .btn-pri{min-width:150px;font-size:17px;min-height:50px}
+.xp-pop{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;border-radius:99px;padding:6px 16px;z-index:50;animation:xp 1.2s forwards;pointer-events:none}
+@keyframes xp{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+.done-screen{text-align:center;padding:30px 10px}
+.done-screen .em{font-size:72px}
+.arcade-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timer{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:24px}
+.inapp{background:var(--warn-bg);color:var(--warn);padding:10px 16px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center}
+.inapp button{min-height:38px;padding:4px 14px;border-color:var(--warn);color:var(--warn);background:transparent}
+.muted{color:var(--muted)}
+.tbl{border-collapse:collapse;margin:8px 0;font-size:15px}
+.tbl td,.tbl th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.tbl th{background:var(--pri-bg)}
+footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="inapp" id="inapp" hidden>
+  <span>Em đang mở trong Zalo/Facebook — học trên trình duyệt sẽ mượt hơn.</span>
+  <button type="button" id="openExt">Mở bằng trình duyệt</button>
+</div>
+<header class="top"><div class="top-in">
+  <div class="brand" id="home">🧩 <span>C++ Vừa học vừa chơi</span></div>
+  <span class="pill" id="xp">⭐ 0 XP</span>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="bottom" id="bottom" hidden><div class="bottom-in">
+  <button type="button" id="back" aria-label="Quay lại">←</button>
+  <span class="hint" id="hint"></span>
+  <button type="button" class="btn-pri" id="next">Tiếp tục</button>
+</div></div>
+
+<script>
+"use strict";
+/* ================= TIỆN ÍCH ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KW=/^(int|long|double|float|char|bool|string|void|return|if|else|for|while|do|break|continue|using|namespace|const|true|false|auto|include)$/;
+const FN=/^(cout|cin|endl|main|std|max|min|swap|sqrt|iostream)$/;
+function hl(line){
+  const re=/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|(#\w+)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(<<|>>|\+\+|--|[-+*/%=<>!&|]=?)/g;
+  let out='',last=0,m;
+  while((m=re.exec(line))){
+    out+=esc(line.slice(last,m.index));
+    const t=esc(m[0]);
+    if(m[1]) out+=`<span class="c">${t}</span>`;
+    else if(m[2]||m[3]) out+=`<span class="s">${t}</span>`;
+    else if(m[4]) out+=`<span class="k">${t}</span>`;
+    else if(m[5]) out+=KW.test(m[5])?`<span class="k">${t}</span>`:FN.test(m[5])?`<span class="f2">${t}</span>`:t;
+    else if(m[6]) out+=`<span class="n">${t}</span>`;
+    else out+=`<span class="p">${t}</span>`;
+    last=re.lastIndex;
+  }
+  return out+esc(line.slice(last));
+}
+function codeBlock(src,id){
+  const lines=src.replace(/^\n|\n\s*$/g,'').split('\n');
+  return `<div class="code"${id?` id="${id}"`:''}>`+lines.map((l,i)=>`<div class="ln" data-i="${i}"><span class="no">${i+1}</span><span>${hl(l)||' '}</span></div>`).join('')+`</div>`;
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+/* ================= LƯU TIẾN ĐỘ ================= */
+const KEY='cpp-vhvc-v1';
+let S={xp:0,done:{},best:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} $('#xp').textContent=`⭐ ${S.xp} XP`;}
+function addXP(n){S.xp+=n;save();const d=document.createElement('div');d.className='xp-pop';d.textContent=`+${n} XP`;document.body.appendChild(d);setTimeout(()=>d.remove(),1300);}
+
+/* ================= BỘ CHẠY TỪNG BƯỚC ================= */
+/* run(c): c.v = biến hiện tại; c.step(dòng, ghi chú, {hi}) chụp lại trạng thái; c.out(x) in ra */
+function simulate(run){
+  const steps=[];let out='';
+  const c={v:{},stack:null,
+    out(x){out+=x;},
+    step(ln,note,extra={}){steps.push({ln,note,out,v:JSON.parse(JSON.stringify(c.v)),stack:c.stack?JSON.parse(JSON.stringify(c.stack)):null,hi:extra.hi||null,tf:extra.tf||null});}};
+  run(c);return steps;
+}
+function fmt(v){return typeof v==='string'?`"${v}"`:typeof v==='boolean'?(v?'true':'false'):String(v);}
+function renderVars(v,prev,hi){
+  const ks=Object.keys(v);
+  if(!ks.length) return '<span class="muted">(chưa có biến nào)</span>';
+  return '<div class="vars">'+ks.map(k=>{
+    const val=v[k],changed=prev&&JSON.stringify(prev[k])!==JSON.stringify(val);
+    if(Array.isArray(val)) return `<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)}[]</b><div class="arr">`+val.map((x,i)=>`<div class="cell${hi&&hi[k]===i?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join('')+'</div></div>';
+    return `<div class="var${changed?' ch':''}"><b>${esc(k)}</b><span>${esc(fmt(val))}</span></div>`;
+  }).join('')+'</div>';
+}
+function mountTracer(el,card,onEnd){
+  const steps=simulate(card.run);let i=0,timer=null;
+  el.innerHTML=`<div class="tracer"><div>${codeBlock(card.code,'')}<div class="ctrls">
+      <button type="button" data-a="first" aria-label="Về đầu">⏮</button><button type="button" data-a="prev">◀ Lùi</button>
+      <button type="button" class="btn-pri" data-a="next">Chạy dòng tiếp ▶</button><button type="button" data-a="auto">⏯ Tự chạy</button>
+      <span class="cnt"></span></div></div>
+    <div style="display:grid;gap:10px;align-content:start"><div class="note"></div>
+      <div class="panel"><h4>🧠 Bộ nhớ (biến)</h4><div class="mem"></div></div>
+      <div class="panel"><h4>🖥️ Màn hình (cout)</h4><div class="console"></div></div></div></div>`;
+  const lines=el.querySelectorAll('.ln');
+  function draw(){
+    const s=steps[i],p=steps[i-1];
+    lines.forEach((l,j)=>{l.classList.toggle('on',j===s.ln);});
+    el.querySelector('.note').innerHTML=s.note;
+    let mem;
+    if(s.stack){
+      mem=s.stack.map((f,k)=>`<div class="frame${k===s.stack.length-1?' top':''}"><b>📦 ${esc(f.fn)}()</b>${renderVars(f.v,p&&p.stack&&p.stack[k]&&p.stack[k].fn===f.fn?p.stack[k].v:null,s.hi)}</div>`).reverse().join('');
+    } else mem=renderVars(s.v,p?p.v:null,s.hi);
+    el.querySelector('.mem').innerHTML=mem;
+    el.querySelector('.console').textContent=s.out;
+    el.querySelector('.cnt').textContent=`Bước ${i+1}/${steps.length}`;
+    el.querySelector('[data-a=next]').disabled=i===steps.length-1;
+    el.querySelector('[data-a=prev]').disabled=i===0;
+    if(i===steps.length-1){stop();onEnd&&onEnd();}
+    const on=el.querySelector('.ln.on');if(on&&on.parentElement.scrollHeight>on.parentElement.clientHeight) on.scrollIntoView({block:'nearest'});
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('[data-a=auto]').textContent='⏯ Tự chạy';}}
+  el.querySelector('.ctrls').addEventListener('click',e=>{
+    const a=e.target.closest('button')?.dataset.a;if(!a)return;
+    if(a==='next'&&i<steps.length-1)i++;
+    if(a==='prev'&&i>0)i--;
+    if(a==='first')i=0;
+    if(a==='auto'){ if(timer){stop();return;} if(i===steps.length-1)i=0; e.target.textContent='⏸ Dừng'; timer=setInterval(()=>{if(i<steps.length-1){i++;draw();}else stop();},900); }
+    if(a!=='auto')stop();
+    draw();
+  });
+  draw();
+}
+
+/* ================= NỘI DUNG BÀI HỌC ================= */
+const R=String.raw;
+const LESSONS=[
+{id:'l1',ic:'👋',title:'Chương trình đầu tiên',sub:'cout, endl và thứ tự chạy lệnh',cards:[
+ {t:'text',h:'Máy tính làm việc như một người rất… nghe lời',html:`<p>Chương trình C++ là một <b>danh sách lệnh</b>. Máy chạy <b>từ trên xuống dưới</b>, mỗi lần một lệnh, bắt đầu ở trong <code>main()</code>.</p><p>Lệnh <code>cout &lt;&lt;</code> nghĩa là “đẩy thứ này ra màn hình”. Hãy xem máy chạy từng dòng ở thẻ tiếp theo.</p>`},
+ {t:'trace',h:'Chạy thử từng dòng',p:'Bấm <b>Chạy dòng tiếp ▶</b> và quan sát màn hình bên phải.',code:R`
+#include <iostream>
+using namespace std;
+int main() {
+    cout << "Xin chao";
+    cout << " C++!" << endl;
+    cout << 2 + 3;
+    return 0;
+}`,run(c){c.step(2,'Chương trình luôn <b>bắt đầu</b> ở hàm <code>main()</code>. Hai dòng trên chỉ là “chuẩn bị đồ nghề”.');c.out('Xin chao');c.step(3,'In chữ <code>Xin chao</code>. Dấu nháy kép <b>không</b> được in ra.');c.out(' C++!\n');c.step(4,'In tiếp <code> C++!</code> ngay sau đó, rồi <code>endl</code> <b>xuống dòng</b>.');c.out('5');c.step(5,'Không có nháy kép → máy <b>tính</b> 2 + 3 rồi in <b>5</b>.');c.step(6,'<code>return 0;</code> báo “chạy xong, không lỗi”. Hết chương trình!');}},
+ {t:'mcq',h:'Đoán màn hình',code:R`cout << "2 + 3";`,q:'Dòng lệnh trên in ra gì?',opts:['2 + 3','5','"2 + 3"','Báo lỗi'],a:0,why:'Thứ nằm trong nháy kép là <b>chữ</b> — in y nguyên, không tính toán.'},
+ {t:'mcq',h:'Xuống dòng',code:R`cout << "A" << endl;
+cout << "B";
+cout << "C";`,q:'Màn hình trông như thế nào?',opts:['A\nBC','ABC','A\nB\nC','AB\nC'],a:0,mono:1,why:'Chỉ có <code>endl</code> sau A mới xuống dòng; B và C in liền nhau.'},
+ {t:'order',h:'Ghép chương trình',p:'Chạm các khối theo đúng thứ tự để tạo chương trình in ra <code>Hello</code>.',lines:['#include <iostream>','using namespace std;','int main() {','    cout << "Hello";','    return 0;','}']}
+]},
+{id:'l2',ic:'📦',title:'Biến — chiếc hộp nhớ',sub:'Khai báo, gán, kiểu int có giới hạn',cards:[
+ {t:'text',h:'Biến là một chiếc hộp có tên',html:`<p><code>int a = 5;</code> nghĩa là: tạo một hộp tên <b>a</b>, chỉ đựng <b>số nguyên</b> (int), bỏ số <b>5</b> vào.</p><p>Dấu <code>=</code> trong C++ <b>không</b> phải “bằng nhau” mà là <b>“lấy giá trị bên phải bỏ vào hộp bên trái”</b>. Vì vậy <code>a = a + 2</code> hoàn toàn hợp lệ!</p>`},
+ {t:'trace',h:'Theo dõi các chiếc hộp',p:'Hộp nào vừa đổi giá trị sẽ <b>sáng vàng</b>.',code:R`
+int a = 5;
+int b = a;
+a = a + 2;
+b = b * a;
+cout << a << " " << b;`,run(c){c.v.a=5;c.step(0,'Tạo hộp <b>a</b>, bỏ 5 vào.');c.v.b=5;c.step(1,'Tạo hộp <b>b</b>, <b>chép</b> giá trị của a (5) vào. Hai hộp độc lập nhau!');c.v.a=7;c.step(2,'Bên phải tính trước: a + 2 = 5 + 2 = 7, rồi bỏ 7 vào a. <b>b vẫn là 5</b>.');c.v.b=35;c.step(3,'b * a = 5 * 7 = 35 → bỏ vào b.');c.out('7 35');c.step(4,'In a, một dấu cách, rồi b.');}},
+ {t:'mcq',h:'Đoán giá trị',code:R`int x = 7;
+x = x * 2;
+x = x - 3;
+cout << x;`,q:'Màn hình in ra số mấy?',opts:['11','7','14','4'],a:0,why:'x: 7 → 14 → 11. Mỗi lệnh gán làm <b>đè</b> giá trị cũ.'},
+ {t:'lab',h:'🧪 Thí nghiệm: hộp int bị tràn',lab:'overflow'},
+ {t:'fill',h:'Chọn kiểu dữ liệu',code:R`___ ten = "Lan";`,q:'Điền kiểu dữ liệu đúng cho biến chứa chữ:',ans:['string','std::string'],why:'Dãy ký tự trong nháy kép là <code>string</code>.'},
+ {t:'mcq',h:'Đổi chỗ hai hộp',code:R`int a = 3, b = 8;
+a = b;
+b = a;
+cout << a << " " << b;`,q:'Kết quả là gì?',opts:['8 8','8 3','3 8','3 3'],a:0,why:'Sau <code>a = b</code>, a đã là 8 — giá trị 3 bị mất! Muốn đổi chỗ cần hộp tạm: <code>t = a; a = b; b = t;</code>'}
+]},
+{id:'l3',ic:'➗',title:'Phép chia & chia lấy dư',sub:'/ và % — bí kíp số 1 của học sinh giỏi',cards:[
+ {t:'text',h:'Chia trong C++ có “mẹo”',html:`<p>Với hai số nguyên, <code>a / b</code> cho <b>phần nguyên</b> (bỏ phần thập phân), còn <code>a % b</code> cho <b>số dư</b>.</p><table class="tbl"><tr><th>Biểu thức</th><th>Kết quả</th></tr><tr><td><code>17 / 5</code></td><td>3</td></tr><tr><td><code>17 % 5</code></td><td>2</td></tr><tr><td><code>17.0 / 5</code></td><td>3.4</td></tr></table>`},
+ {t:'lab',h:'🧪 Thí nghiệm: chia kẹo',lab:'div'},
+ {t:'mcq',h:'Thử nhanh',code:R`cout << 29 / 4 << " " << 29 % 4;`,q:'In ra gì?',opts:['7 1','7.25 1','7 4','1 7'],a:0,why:'29 = 4 × 7 + 1.'},
+ {t:'trace',h:'Bóc tách chữ số',p:'Dùng <code>% 10</code> và <code>/ 10</code> để lấy từng chữ số — kỹ thuật dùng rất nhiều trong đề thi.',code:R`
+int n = 345;
+int dv = n % 10;
+int ch = n / 10 % 10;
+int tr = n / 100;
+cout << tr << ch << dv;`,run(c){c.v.n=345;c.step(0,'n = 345.');c.v.dv=5;c.step(1,'345 % 10 = <b>5</b> — chia lấy dư cho 10 luôn ra <b>chữ số cuối</b>.');c.v.ch=4;c.step(2,'345 / 10 = 34 (bỏ số cuối), rồi 34 % 10 = <b>4</b>.');c.v.tr=3;c.step(3,'345 / 100 = <b>3</b>.');c.out('345');c.step(4,'Ghép lại: 3, 4, 5.');}},
+ {t:'mcq',h:'Chữ số cuối',code:R`int n = 2026;
+cout << n % 100;`,q:'In ra gì?',opts:['26','6','20','2026'],a:0,why:'% 100 lấy <b>hai</b> chữ số cuối.'},
+ {t:'mcq',h:'Bẫy kinh điển',code:R`int a = 7, b = 2;
+double x = a / b;
+cout << x;`,q:'x bằng bao nhiêu?',opts:['3','3.5','4','Báo lỗi'],a:0,why:'<code>a / b</code> là chia <b>hai số nguyên</b> nên ra 3 trước, rồi mới bỏ vào x. Muốn 3.5 phải viết <code>(double)a / b</code>.'}
+]},
+{id:'l4',ic:'🔀',title:'Rẽ nhánh if / else',sub:'Cho máy biết “nếu… thì…”',cards:[
+ {t:'text',h:'Ngã ba đường',html:`<p><code>if (điều kiện)</code> kiểm tra điều kiện đúng hay sai. Đúng thì làm khối lệnh của nó, sai thì nhảy sang <code>else</code>.</p><p>Trong chuỗi <code>if … else if … else</code>, máy kiểm tra <b>lần lượt từ trên xuống</b> và <b>dừng ở điều kiện đúng đầu tiên</b>.</p><p>So sánh bằng phải dùng <code>==</code> (hai dấu bằng)!</p>`},
+ {t:'lab',h:'🧪 Thí nghiệm: xếp loại học lực',lab:'if'},
+ {t:'trace',h:'Số chẵn hay lẻ?',code:R`
+int x = 7;
+if (x % 2 == 0)
+    cout << "Chan";
+else
+    cout << "Le";
+cout << "!";`,run(c){c.v.x=7;c.step(0,'x = 7.');c.step(1,'Kiểm tra 7 % 2 == 0 → 1 == 0 → <b>SAI</b>.');c.step(3,'Điều kiện sai nên nhảy xuống <code>else</code>.');c.out('Le');c.step(4,'In <b>Le</b>. Dòng 3 bị bỏ qua hoàn toàn.');c.out('!');c.step(5,'Dòng 6 nằm ngoài if/else nên <b>luôn</b> chạy.');}},
+ {t:'mcq',h:'Đi đường nào?',code:R`int t = 15;
+if (t > 10) cout << "A";
+else if (t > 5) cout << "B";
+else cout << "C";`,q:'In ra gì?',opts:['A','AB','B','ABC'],a:0,why:'t > 10 đúng → in A rồi <b>dừng cả chuỗi</b>, không xét t > 5 nữa.'},
+ {t:'mcq',h:'Hai if riêng biệt',code:R`int t = 15;
+if (t > 10) cout << "A";
+if (t > 5) cout << "B";`,q:'Còn bây giờ?',opts:['AB','A','B','BA'],a:0,why:'Hai lệnh <code>if</code> độc lập (không có else) → cả hai đều được kiểm tra.'},
+ {t:'order',h:'Ghép lệnh tìm số lớn hơn',p:'Ghép để in ra số lớn hơn trong a và b.',lines:['int a = 4, b = 9;','if (a > b)','    cout << a;','else','    cout << b;']}
+]},
+{id:'l5',ic:'🔁',title:'Vòng lặp for',sub:'Lặp lại mà không cần chép code',cards:[
+ {t:'text',h:'Ba phần của for',html:`<p><code>for (int i = 1; i &lt;= 5; i++)</code> gồm 3 phần:</p><p>① <b>Khởi tạo</b> <code>i = 1</code> (chạy 1 lần) → ② <b>Kiểm tra</b> <code>i &lt;= 5</code>, đúng thì chạy thân vòng lặp → ③ <b>Bước nhảy</b> <code>i++</code>, rồi quay lại ②.</p><p>Khi điều kiện sai, vòng lặp kết thúc.</p>`},
+ {t:'trace',h:'Tính tổng 1 + 2 + … + 4',p:'Để ý thứ tự: kiểm tra → thân → tăng i → kiểm tra…',code:R`
+int s = 0;
+for (int i = 1; i <= 4; i++)
+    s = s + i;
+cout << s;`,run(c){c.v.s=0;c.step(0,'s = 0: hộp chứa tổng, ban đầu rỗng.');c.v.i=1;c.step(1,'Khởi tạo i = 1.');for(let i=1;;){c.step(1,`Kiểm tra ${i} &lt;= 4 → <b>${i<=4?'ĐÚNG':'SAI'}</b>${i<=4?'':' → thoát vòng lặp'}.`);if(i>4)break;c.v.s+=i;c.step(2,`s = ${c.v.s-i} + ${i} = <b>${c.v.s}</b>.`);i++;c.v.i=i;c.step(1,`i++ → i = ${i}.`);}delete c.v.i;c.out(String(c.v.s));c.step(3,'Biến i chỉ sống trong vòng for nên đã biến mất. In s = 10.');}},
+ {t:'lab',h:'🧪 Thí nghiệm: điều khiển vòng lặp',lab:'for'},
+ {t:'mcq',h:'Đếm số lần lặp',code:R`for (int i = 0; i < 10; i += 3)
+    cout << i << " ";`,q:'In ra gì?',opts:['0 3 6 9 ','0 3 6 ','3 6 9 ','0 3 6 9 12 '],a:0,mono:1,why:'i = 0, 3, 6, 9. Đến 12 thì 12 < 10 sai → dừng.'},
+ {t:'mcq',h:'Vòng lặp đếm ngược',code:R`int dem = 0;
+for (int i = 10; i >= 1; i--)
+    dem++;
+cout << dem;`,q:'dem bằng bao nhiêu?',opts:['10','9','11','0'],a:0,why:'i chạy 10, 9, …, 1: đúng 10 lần.'},
+ {t:'fill',h:'Hoàn thành vòng lặp',code:R`// in ra: 2 4 6 8 10
+for (int i = 2; i <= 10; ___)
+    cout << i << " ";`,q:'Điền bước nhảy:',ans:['i+=2','i=i+2','i = i + 2','i += 2'],why:'Mỗi lần tăng 2: <code>i += 2</code>.'}
+]},
+{id:'l6',ic:'⏳',title:'Vòng lặp while',sub:'Lặp khi chưa biết trước số lần',cards:[
+ {t:'text',h:'Lặp “chừng nào còn…”',html:`<p><code>while (điều kiện) { … }</code> lặp lại <b>chừng nào điều kiện còn đúng</b>. Dùng khi không biết trước phải lặp bao nhiêu lần — ví dụ tách từng chữ số của một số.</p><p>Cẩn thận: nếu điều kiện không bao giờ sai, chương trình <b>lặp vô hạn</b>!</p>`},
+ {t:'trace',h:'Tổng các chữ số',code:R`
+int n = 1234, tong = 0;
+while (n > 0) {
+    tong += n % 10;
+    n /= 10;
+}
+cout << tong;`,run(c){c.v.n=1234;c.v.tong=0;c.step(0,'n = 1234, tong = 0.');let n=1234;while(true){c.step(1,`n = ${n}: ${n} &gt; 0 → <b>${n>0?'ĐÚNG':'SAI'}</b>${n>0?'':' → thoát'}.`);if(n<=0)break;c.v.tong+=n%10;c.step(2,`Lấy chữ số cuối ${n} % 10 = ${n%10}, cộng vào tong = <b>${c.v.tong}</b>.`);n=Math.floor(n/10);c.v.n=n;c.step(3,`Bỏ chữ số cuối: n = ${n}.`);}c.out(String(c.v.tong));c.step(5,'1 + 2 + 3 + 4 = 10.');}},
+ {t:'mcq',h:'Đếm chữ số',code:R`int n = 50071, d = 0;
+while (n > 0) { d++; n /= 10; }
+cout << d;`,q:'In ra gì?',opts:['5','4','3','50071'],a:0,why:'Mỗi lần chia 10 bỏ đi một chữ số: 50071 → 5007 → 500 → 50 → 5 → 0: 5 lần.'},
+ {t:'trace',h:'Thuật toán Euclid tìm ƯCLN',p:'Một thuật toán hơn 2000 tuổi vẫn đang được dùng!',code:R`
+int a = 48, b = 18;
+while (b != 0) {
+    int r = a % b;
+    a = b;
+    b = r;
+}
+cout << a;`,run(c){let a=48,b=18;c.v={a,b};c.step(0,'a = 48, b = 18.');while(true){c.step(1,`b = ${b}: ${b} != 0 → <b>${b!==0?'ĐÚNG':'SAI'}</b>.`);if(b===0)break;const r=a%b;c.v.r=r;c.step(2,`r = ${a} % ${b} = <b>${r}</b>.`);a=b;c.v.a=a;c.step(3,`a nhận giá trị b: a = ${a}.`);b=r;c.v.b=b;c.step(4,`b nhận giá trị r: b = ${b}.`);delete c.v.r;}c.out(String(a));c.step(6,`ƯCLN(48, 18) = <b>${a}</b>.`);}},
+ {t:'mcq',h:'Lặp vô hạn?',code:R`int i = 1;
+while (i != 10) i += 2;`,q:'Vòng lặp này chạy bao nhiêu lần?',opts:['Vô hạn','5 lần','4 lần','10 lần'],a:0,why:'i = 1, 3, 5, 7, 9, 11, … luôn lẻ, <b>không bao giờ</b> bằng 10. Dùng <code>i &lt; 10</code> sẽ an toàn hơn.'}
+]},
+{id:'l7',ic:'🗄️',title:'Mảng',sub:'Một dãy hộp đánh số từ 0',cards:[
+ {t:'text',h:'Dãy hộp liền nhau',html:`<p><code>int a[5];</code> tạo <b>5 hộp</b> liền nhau tên a, đánh số <b>từ 0 đến 4</b> (không phải 1 đến 5!).</p><p><code>a[2]</code> là hộp thứ <b>ba</b>. Truy cập <code>a[5]</code> là đi ra ngoài mảng — lỗi rất nguy hiểm vì máy <b>không báo</b>!</p>`},
+ {t:'lab',h:'🧪 Thí nghiệm: con trỏ chỉ số',lab:'arr'},
+ {t:'trace',h:'Tìm số lớn nhất',code:R`
+int a[5] = {4, 9, 2, 9, 7};
+int mx = a[0];
+for (int i = 1; i < 5; i++)
+    if (a[i] > mx)
+        mx = a[i];
+cout << mx;`,run(c){const a=[4,9,2,9,7];c.v.a=a;c.step(0,'Tạo mảng 5 phần tử.');c.v.mx=4;c.step(1,'Tạm coi phần tử đầu là lớn nhất: mx = 4.',{hi:{a:0}});for(let i=1;i<=5;i++){c.v.i=i;c.step(2,`i = ${i}: ${i} &lt; 5 → <b>${i<5?'ĐÚNG':'SAI'}</b>.`,{hi:i<5?{a:i}:null});if(i>=5)break;const big=a[i]>c.v.mx;c.step(3,`a[${i}] = ${a[i]} &gt; mx = ${c.v.mx}? <b>${big?'ĐÚNG':'SAI'}</b>.`,{hi:{a:i}});if(big){c.v.mx=a[i];c.step(4,`Cập nhật mx = ${a[i]}.`,{hi:{a:i}});}}delete c.v.i;c.out(String(c.v.mx));c.step(5,'Số lớn nhất là 9. Để ý: a[3] = 9 <b>không</b> lớn hơn 9 nên không cập nhật.');}},
+ {t:'mcq',h:'Tổng mảng',code:R`int a[4] = {3, 1, 4, 1};
+int s = 0;
+for (int i = 0; i < 4; i++) s += a[i];
+cout << s;`,q:'In ra gì?',opts:['9','8','4','3141'],a:0,why:'3 + 1 + 4 + 1 = 9.'},
+ {t:'mcq',h:'Lỗi tinh vi',code:R`int a[5] = {1, 2, 3, 4, 5};
+for (int i = 1; i <= 5; i++)
+    cout << a[i] << " ";`,q:'Đoạn code có vấn đề gì?',opts:['Bỏ sót a[0] và đọc ra ngoài a[5]','In ngược mảng','Không có lỗi gì','Thiếu dấu chấm phẩy'],a:0,why:'Mảng 5 phần tử có chỉ số 0..4. Đúng phải là <code>for (int i = 0; i &lt; 5; i++)</code>.'}
+]},
+{id:'l8',ic:'🧰',title:'Hàm',sub:'Đóng gói lệnh, gọi lại nhiều lần',cards:[
+ {t:'text',h:'Hàm như một cỗ máy nhỏ',html:`<p>Hàm nhận <b>đầu vào</b> (tham số), xử lý, rồi <code>return</code> <b>kết quả</b>.</p><p>Mỗi lần gọi hàm, máy mở một <b>“phòng làm việc” riêng</b> (khung bộ nhớ). Biến trong phòng đó biến mất khi hàm kết thúc.</p>`},
+ {t:'trace',h:'Gọi hàm bình phương',p:'Quan sát “phòng làm việc” của hàm mở ra rồi đóng lại.',code:R`
+int binhPhuong(int x) {
+    return x * x;
+}
+int main() {
+    int a = 3;
+    int b = binhPhuong(a + 1);
+    cout << b;
+}`,run(c){c.stack=[{fn:'main',v:{}}];c.step(3,'Chương trình bắt đầu ở <b>main</b>, không phải ở hàm đầu tiên.');c.stack[0].v.a=3;c.step(4,'a = 3.');c.step(5,'Tính a + 1 = 4, rồi <b>gọi</b> binhPhuong(4). main tạm dừng chờ.');c.stack.push({fn:'binhPhuong',v:{x:4}});c.step(0,'Mở phòng mới cho hàm. Tham số x nhận <b>bản sao</b> giá trị 4.');c.step(1,'Tính x * x = 16 và trả về.');c.stack.pop();c.stack[0].v.b=16;c.step(5,'Phòng của hàm đóng lại (x biến mất). b nhận 16.');c.out('16');c.step(6,'In 16.');}},
+ {t:'trace',h:'Truyền giá trị vs truyền tham chiếu',p:'Dấu <code>&amp;</code> làm thay đổi tất cả!',code:R`
+void tang1(int x)  { x++; }
+void tang2(int &x) { x++; }
+int main() {
+    int n = 5;
+    tang1(n);
+    tang2(n);
+    cout << n;
+}`,run(c){c.stack=[{fn:'main',v:{n:5}}];c.step(3,'n = 5.');c.stack.push({fn:'tang1',v:{x:5}});c.step(0,'tang1 nhận <b>bản sao</b>: x = 5 là hộp mới, không liên quan n.');c.stack[1].v.x=6;c.step(0,'x++ → x = 6. Nhưng n vẫn là 5!');c.stack.pop();c.step(4,'tang1 kết thúc, bản sao x bị xoá. <b>n vẫn 5</b>.');c.stack.push({fn:'tang2',v:{'x (= n)':5}});c.step(1,'tang2 có <code>&amp;</code>: x là <b>tên khác</b> của chính hộp n.');c.stack[1].v['x (= n)']=6;c.stack[0].v.n=6;c.step(1,'x++ cũng chính là n++ → <b>n = 6</b>.');c.stack.pop();c.step(5,'tang2 kết thúc.');c.out('6');c.step(6,'In 6.');}},
+ {t:'mcq',h:'Đoán kết quả',code:R`int f(int a, int b) { return a * 10 + b; }
+int main() { cout << f(f(1, 2), 3); }`,q:'In ra gì?',opts:['123','33','15','1203'],a:0,why:'f(1,2) = 12, rồi f(12,3) = 123. Hàm trong được tính trước.'},
+ {t:'mcq',h:'Hàm swap',code:R`void doi(int a, int b) { int t = a; a = b; b = t; }
+int main() { int x = 1, y = 2; doi(x, y); cout << x << y; }`,q:'In ra gì?',opts:['12','21','11','22'],a:0,why:'Hàm chỉ đổi <b>bản sao</b>. Muốn đổi thật cần <code>void doi(int &amp;a, int &amp;b)</code>.'}
+]}
+];
+
+/* ================= THÍ NGHIỆM ================= */
+const LABS={
+ overflow(el,win){
+  let x=2147483640;
+  el.innerHTML=`<p>Hộp <code>int</code> chỉ chứa được số từ <b>−2 147 483 648</b> đến <b>2 147 483 647</b>. Chuyện gì xảy ra khi cộng vượt quá?</p>
+  <div class="goal" id="g">🎯 Nhiệm vụ: bấm cộng cho đến khi <code>x</code> trở thành số âm.</div>
+  ${codeBlock('int x = 2147483640;\nx = x + 1;   // bấm nút để chạy')}
+  <div class="row"><button type="button" data-d="1">x = x + 1</button><button type="button" data-d="5">x = x + 5</button><button type="button" data-d="r">Làm lại</button></div>
+  <div class="panel"><h4>int x</h4><div class="big" id="v"></div><p class="muted" id="ll"></p></div>`;
+  const draw=()=>{el.querySelector('#v').textContent=(x|0).toLocaleString('vi-VN');el.querySelector('#ll').innerHTML=`Nếu dùng <code>long long x</code>: ${x.toLocaleString('vi-VN')}`;
+   if((x|0)<0){const g=el.querySelector('#g');g.classList.add('won');g.innerHTML='✅ Tràn số! Vượt quá giới hạn, int “quay vòng” sang số âm. Bài nào có số lớn thì dùng <code>long long</code>.';win();}};
+  el.querySelector('.row').onclick=e=>{const d=e.target.dataset.d;if(!d)return;if(d==='r')x=2147483640;else x+=+d;draw();};draw();
+ },
+ div(el,win){
+  let a=10,b=4;
+  el.innerHTML=`<p>Chia <b>a</b> viên kẹo cho <b>b</b> bạn. <code>a / b</code> là số kẹo mỗi bạn nhận, <code>a % b</code> là số kẹo còn thừa.</p>
+  <div class="goal" id="g">🎯 Nhiệm vụ: chọn a, b sao cho <code>a / b == 3</code> và <code>a % b == 2</code>.</div>
+  <div class="row"><label>a = <b id="av"></b></label><input type="range" min="0" max="50" id="a"></div>
+  <div class="row"><label>b = <b id="bv"></b></label><input type="range" min="1" max="10" id="b"></div>
+  <div id="cd"></div><div class="dots" id="dots"></div>`;
+  const A=el.querySelector('#a'),B=el.querySelector('#b');A.value=a;B.value=b;
+  const draw=()=>{a=+A.value;b=+B.value;const q=Math.floor(a/b),r=a%b;
+   el.querySelector('#av').textContent=a;el.querySelector('#bv').textContent=b;
+   el.querySelector('#cd').innerHTML=codeBlock(`cout << ${a} / ${b};   // ${q}\ncout << ${a} % ${b};   // ${r}\ncout << ${a}.0 / ${b}; // ${+(a/b).toFixed(4)}`);
+   let h='';for(let i=0;i<b;i++)h+=`<div class="grp"><span class="muted" style="width:60px;font-size:13px">Bạn ${i+1}</span>${'<i class="dot"></i>'.repeat(q)}</div>`;
+   if(r)h+=`<div class="grp"><span class="muted" style="width:60px;font-size:13px">Thừa</span>${'<i class="dot r"></i>'.repeat(r)}</div>`;
+   el.querySelector('#dots').innerHTML=h;
+   if(q===3&&r===2){const g=el.querySelector('#g');g.classList.add('won');g.innerHTML=`✅ Chuẩn! ${a} = ${b} × 3 + 2. Còn nhiều đáp án khác nữa đấy.`;win();}};
+  A.oninput=B.oninput=draw;draw();
+ },
+ if(el,win){
+  const seen=new Set();
+  el.innerHTML=`<div class="goal" id="g">🎯 Nhiệm vụ: kéo thanh điểm để làm hiện ra cả <b>4</b> kết quả xếp loại. (<span id="cnt">0</span>/4)</div>
+  <div class="row"><label>diem = <b id="dv"></b></label><input type="range" min="0" max="10" step="0.5" value="7" id="d"></div>
+  <div id="cd"></div><div class="panel"><h4>🖥️ Màn hình</h4><div class="console" id="o"></div></div>`;
+  const src='if (diem >= 8)\n    cout << "Gioi";\nelse if (diem >= 6.5)\n    cout << "Kha";\nelse if (diem >= 5)\n    cout << "Trung binh";\nelse\n    cout << "Yeu";';
+  const D=el.querySelector('#d');
+  const draw=()=>{const d=+D.value;el.querySelector('#dv').textContent=d;el.querySelector('#cd').innerHTML=codeBlock(src);
+   const L=el.querySelectorAll('#cd .ln');const conds=[[0,d>=8,1,'Gioi'],[2,d>=6.5,3,'Kha'],[4,d>=5,5,'Trung binh']];let res='Yeu',hit=false;
+   L.forEach(l=>l.classList.add('f'));
+   for(const [ci,ok,bi,txt] of conds){L[ci].classList.remove('f');L[ci].classList.add(ok?'t':'on');L[ci].lastChild.innerHTML+=`  <span class="c">// ${ok?'đúng ✔':'sai ✘'}</span>`;if(ok){L[bi].classList.remove('f');L[bi].classList.add('t');res=txt;hit=true;break;}}
+   if(!hit){L[6].classList.remove('f');L[7].classList.remove('f');L[7].classList.add('t');}
+   el.querySelector('#o').textContent=res;seen.add(res);el.querySelector('#cnt').textContent=seen.size;
+   if(seen.size===4){const g=el.querySelector('#g');g.classList.add('won');g.innerHTML='✅ Tuyệt! Thấy chưa: máy dừng ở điều kiện đúng <b>đầu tiên</b>, các dòng mờ không hề được xét.';win();}};
+  D.oninput=draw;draw();
+ },
+ for(el,win){
+  el.innerHTML=`<div class="goal" id="g">🎯 Nhiệm vụ: chỉnh vòng lặp để in ra đúng dãy <code>1 3 5 7 9</code>.</div>
+  <div class="row mono" style="font-size:15px;gap:6px">for (int i = <input type="number" id="s" value="0" min="-5" max="20">; i <select id="op"><option>&lt;</option><option>&lt;=</option><option>&gt;</option><option>&gt;=</option></select> <input type="number" id="e" value="5" min="-5" max="30">; i += <input type="number" id="k" value="1" min="-5" max="10">)</div>
+  <div class="mono muted">&nbsp;&nbsp;&nbsp;&nbsp;cout &lt;&lt; i &lt;&lt; " ";</div>
+  <div class="chips" id="ch"></div><p id="info" class="muted"></p>`;
+  const g=id=>el.querySelector(id);
+  const draw=()=>{const s=+g('#s').value,e=+g('#e').value,k=+g('#k').value,op=g('#op').value;
+   const test=i=>op==='<'?i<e:op==='<='?i<=e:op==='>'?i>e:i>=e;const vals=[];let inf=false;
+   for(let i=s;test(i);i+=k){vals.push(i);if(vals.length>40){inf=true;break;}}
+   g('#ch').innerHTML=vals.slice(0,40).map(v=>`<span class="chip">${v}</span>`).join('');
+   g('#info').innerHTML=inf?'⚠️ <b>Lặp vô hạn!</b> Điều kiện không bao giờ sai (máy thật sẽ treo).':vals.length?`Thân vòng lặp chạy <b>${vals.length}</b> lần.`:'Điều kiện sai ngay từ đầu → vòng lặp chạy <b>0</b> lần.';
+   if(!inf&&vals.join(' ')==='1 3 5 7 9'){const G=g('#g');G.classList.add('won');G.innerHTML='✅ Chính xác! Ví dụ: <code>for (int i = 1; i &lt;= 9; i += 2)</code>.';win();}};
+  el.querySelectorAll('input,select').forEach(x=>x.oninput=draw);draw();
+ },
+ arr(el,win){
+  const a=[4,8,15,16,23];
+  el.innerHTML=`${codeBlock('int a[5] = {4, 8, 15, 16, 23};')}
+  <div class="goal" id="g">🎯 Nhiệm vụ: tìm chỉ số i để <code>a[i] == 15</code>. Thử cả chỉ số ngoài mảng xem sao!</div>
+  <div class="row"><label>i = <b id="iv"></b></label><input type="range" min="-2" max="7" value="0" id="i"></div>
+  <div class="arr" id="ar" style="margin:14px 0"></div><div class="fb" id="o"></div>`;
+  const I=el.querySelector('#i');
+  const draw=()=>{const i=+I.value;el.querySelector('#iv').textContent=i;
+   let h='';for(let j=-2;j<=7;j++){const inb=j>=0&&j<5;h+=`<div class="cell${j===i?' on':''}" style="${inb?'':'opacity:.4;border-style:dashed'}"><span>${inb?a[j]:'?'}</span><i>[${j}]</i></div>`;}
+   el.querySelector('#ar').innerHTML=h;const o=el.querySelector('#o');
+   if(i<0||i>4){o.className='fb no';o.innerHTML=`<code>a[${i}]</code>: ngoài mảng! Máy vẫn đọc một vùng nhớ “rác” và <b>không báo lỗi</b> — kết quả không đoán được.`;}
+   else{o.className='fb info';o.innerHTML=`<code>cout &lt;&lt; a[${i}];</code> → <b>${a[i]}</b>. Đây là phần tử thứ ${i+1}.`;}
+   if(i===2){const g=el.querySelector('#g');g.classList.add('won');g.innerHTML='✅ Đúng: 15 là phần tử thứ <b>ba</b> nhưng có chỉ số <b>2</b>, vì mảng đếm từ 0.';win();}};
+  I.oninput=draw;draw();
+ }
+};
+
+/* ================= HIỂN THỊ THẺ ================= */
+let cur=null; // {lesson, idx, unlocked, firstTry}
+function setNext(ok,hint){$('#next').disabled=!ok;$('#hint').innerHTML=hint||'';}
+function renderCard(){
+  const L=cur.lesson,c=L.cards[cur.idx],n=L.cards.length;
+  const app=$('#app');
+  app.innerHTML=`<div class="row" style="margin:6px 0 16px"><div class="prog"><i style="width:${cur.idx/n*100}%"></i></div><span class="muted" style="font-size:14px;font-weight:600">${cur.idx+1}/${n}</span></div><div class="card" id="cd"><div class="kicker">${L.ic} ${esc(L.title)}</div><h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}<div id="body"></div></div>`;
+  const body=$('#body');cur.tries=0;
+  const pass=(xp)=>{if(!cur.unlocked){cur.unlocked=true;if(xp)addXP(xp);}setNext(true,'');};
+  setNext(false,'');cur.unlocked=false;
+  if(c.t==='text'){body.innerHTML=c.html;pass(0);}
+  else if(c.t==='trace'){setNext(false,'Chạy hết chương trình để tiếp tục');mountTracer(body,c,()=>pass(5));}
+  else if(c.t==='lab'){setNext(false,'Hoàn thành nhiệm vụ 🎯 để tiếp tục');LABS[c.lab](body,()=>pass(15));}
+  else if(c.t==='mcq'){
+    const order=shuffle(c.opts.map((o,i)=>i));
+    body.innerHTML=(c.code?codeBlock(c.code):'')+`<p><b>${c.q}</b></p><div class="opts${c.opts.every(o=>o.length<14)?' two':''}">`+order.map(i=>`<button type="button" class="opt${c.mono?' mono':''}" data-i="${i}" style="white-space:pre">${esc(c.opts[i])}</button>`).join('')+`</div><div class="fb" id="fb"></div>`;
+    setNext(false,'Chọn một đáp án');
+    body.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||cur.unlocked)return;cur.tries++;
+      const fb=$('#fb');
+      if(+b.dataset.i===c.a){b.classList.add('right');fb.className='fb ok';fb.innerHTML='🎉 Chính xác! '+c.why;pass(cur.tries===1?10:4);}
+      else{b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.innerHTML='Chưa đúng — thử lại nhé! '+(cur.tries>=2?'<br>💡 '+c.why:'');}};
+  }
+  else if(c.t==='fill'){
+    body.innerHTML=codeBlock(c.code)+`<p><b>${c.q}</b></p><div class="row"><input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gõ vào đây…" style="flex:1"><button type="button" class="btn-pri" id="ck">Kiểm tra</button></div><div class="fb" id="fb"></div>`;
+    setNext(false,'Điền vào chỗ trống');
+    const chk=()=>{if(cur.unlocked)return;const v=$('#in').value.replace(/\s+/g,'').replace(/;$/,'');if(!v)return;cur.tries++;const fb=$('#fb');
+      if(c.ans.some(a=>a.replace(/\s+/g,'')===v)){fb.className='fb ok';fb.innerHTML='🎉 Chính xác! '+c.why;pass(cur.tries===1?10:4);}
+      else{fb.className='fb no';fb.innerHTML='Chưa đúng.'+(cur.tries>=2?` 💡 Đáp án: <code>${esc(c.ans[0])}</code>. `+c.why:' Thử lại nhé!');if(cur.tries>=2)pass(0);}};
+    $('#ck').onclick=chk;$('#in').onkeydown=e=>{if(e.key==='Enter')chk();};
+  }
+  else if(c.t==='order'){
+    let pool=shuffle(c.lines.map((l,i)=>i));if(pool.every((v,i)=>v===i))pool.reverse();let ans=[];
+    body.innerHTML=`<p class="muted" style="font-size:14px">Khối đã chọn (chạm để bỏ ra):</p><div class="answer" id="an"></div><p class="muted" style="font-size:14px">Các khối lệnh:</p><div class="pool" id="po"></div><div class="fb" id="fb"></div>`;
+    setNext(false,'Xếp đủ các khối');
+    const draw=()=>{$('#an').innerHTML=ans.map((i,k)=>`<button type="button" class="blk" data-k="${k}" style="white-space:pre">${hl(c.lines[i])}</button>`).join('');
+      $('#po').innerHTML=pool.map((i,k)=>`<button type="button" class="blk" data-p="${k}" style="white-space:pre">${hl(c.lines[i])}</button>`).join('');
+      if(!pool.length&&!cur.unlocked){cur.tries++;const fb=$('#fb');const bad=ans.findIndex((v,i)=>v!==i);
+        if(bad<0){fb.className='fb ok';fb.innerHTML='🎉 Chương trình chạy được rồi!';pass(cur.tries===1?15:5);}
+        else{fb.className='fb no';fb.innerHTML=`Chưa đúng thứ tự — khối thứ ${bad+1} chưa đúng chỗ. Chạm khối để gỡ ra và xếp lại.`;$('#an').children[bad].classList.add('bad');}}};
+    body.onclick=e=>{const b=e.target.closest('.blk');if(!b||cur.unlocked)return;
+      if(b.dataset.p!==undefined){ans.push(pool.splice(+b.dataset.p,1)[0]);}else{pool.push(ans.splice(+b.dataset.k,1)[0]);$('#fb').className='fb';}draw();};
+    draw();
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openLesson(id){
+  const lesson=LESSONS.find(l=>l.id===id);cur={lesson,idx:0};
+  $('#bottom').hidden=false;$('#next').textContent='Tiếp tục';renderCard();
+}
+$('#next').onclick=()=>{
+  if(!cur)return;
+  if(cur.finished){go('');return;}
+  if(cur.idx<cur.lesson.cards.length-1){cur.idx++;renderCard();return;}
+  const first=!S.done[cur.lesson.id];S.done[cur.lesson.id]=1;save();if(first)addXP(20);
+  cur.finished=true;
+  const nx=LESSONS[LESSONS.indexOf(cur.lesson)+1];
+  $('#app').innerHTML=`<div class="card done-screen"><div class="em">🏆</div><h2>Hoàn thành “${esc(cur.lesson.title)}”!</h2><p class="muted">Tổng điểm của em: <b>${S.xp} XP</b></p>
+   <div class="row" style="justify-content:center;margin-top:16px">${nx?`<button type="button" class="btn-pri" id="nx">Bài tiếp: ${nx.ic} ${esc(nx.title)}</button>`:''}<button type="button" id="ar">⚡ Đấu trường tốc độ</button></div></div>`;
+  setNext(true,'');$('#next').textContent='Về trang chủ';
+  if(nx)$('#nx').onclick=()=>go(nx.id);$('#ar').onclick=()=>go('arcade');
+};
+$('#back').onclick=()=>{if(cur&&!cur.finished&&cur.idx>0){cur.idx--;renderCard();}else go('');};
+
+/* ================= TRANG CHỦ ================= */
+function renderHome(){
+  cur=null;$('#bottom').hidden=true;
+  const nd=LESSONS.filter(l=>S.done[l.id]).length;
+  $('#app').innerHTML=`<section class="hero"><h1>Học C++ bằng cách <span style="color:var(--pri)">nhìn máy chạy</span> từng dòng</h1>
+   <p>Mỗi bài là chuỗi thẻ ngắn: xem mô phỏng bộ nhớ, làm thí nghiệm, đoán kết quả và ghép code. Tiến độ tự lưu trên máy em.</p>
+   <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
+   <div class="path">${LESSONS.map((l,i)=>`<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
+   <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
+   <footer>Giáo viên: Mr. Lương · Zalo hỗ trợ: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></footer>`;
+  $('#app').querySelectorAll('.lcard').forEach(b=>b.onclick=()=>go(b.dataset.id));
+  window.scrollTo(0,0);
+}
+
+/* ================= ĐẤU TRƯỜNG TỐC ĐỘ ================= */
+function uniqOpts(right,cands){const o=[String(right)];for(const c of cands){const s=String(c);if(!o.includes(s))o.push(s);if(o.length===4)break;}let k=1;while(o.length<4){const s=String(+right+k*(k%2?1:-1)*2);if(!o.includes(s))o.push(s);k++;}return {opts:o,a:0};}
+const GEN=[
+ ()=>{const a=rnd(10,99),b=rnd(2,9),q=Math.floor(a/b);return {code:`cout << ${a} / ${b};`,...uniqOpts(q,[(a/b).toFixed(1),a%b,q+1])};},
+ ()=>{const a=rnd(10,99),b=rnd(2,9),r=a%b;return {code:`cout << ${a} % ${b};`,...uniqOpts(r,[Math.floor(a/b),b-r,r+1,0])};},
+ ()=>{const n=rnd(100,999),k=rnd(0,2),ex=[`${n} % 10`,`${n} / 10 % 10`,`${n} / 100`][k],r=[n%10,Math.floor(n/10)%10,Math.floor(n/100)][k];return {code:`cout << ${ex};`,...uniqOpts(r,[Math.floor(n/10),n%100,(r+1)%10,String(n)[k]])};},
+ ()=>{const s=rnd(0,3),e=rnd(8,20),k=rnd(2,4),le=Math.random()<.5;let c=0;for(let i=s;le?i<=e:i<e;i+=k)c++;return {q:'Thân vòng lặp chạy bao nhiêu lần?',code:`for (int i = ${s}; i ${le?'<=':'<'} ${e}; i += ${k})\n    dem++;`,...uniqOpts(c,[c+1,c-1,Math.floor((e-s)/k)+2])};},
+ ()=>{const n=rnd(3,9),r=n*(n+1)/2;return {code:`int s = 0;\nfor (int i = 1; i <= ${n}; i++) s += i;\ncout << s;`,...uniqOpts(r,[n*(n-1)/2,r+n+1,n*n])};},
+ ()=>{const x=rnd(1,50),r=x%2===0?'Chan':'Le';return {code:`int x = ${x};\nif (x % 2 == 0) cout << "Chan";\nelse cout << "Le";`,...uniqOpts(r,[r==='Chan'?'Le':'Chan','ChanLe','Báo lỗi'])};},
+ ()=>{const a=rnd(1,9),b=rnd(1,9);return {code:`int a = ${a}, b = ${b};\na = b;\nb = a;\ncout << a << b;`,...uniqOpts(`${b}${b}`,[`${b}${a}`,`${a}${b}`,`${a}${a}`])};},
+ ()=>{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return {code:`cout << ${a} + ${b} * ${c};`,...uniqOpts(a+b*c,[(a+b)*c,a*b+c,a+b+c])};},
+ ()=>{const n=rnd(2,6);let w=1,cnt=0;while(w<=n*10){w*=2;cnt++;}return {code:`int x = 1, d = 0;\nwhile (x <= ${n*10}) { x *= 2; d++; }\ncout << d;`,...uniqOpts(cnt,[cnt-1,cnt+1,n])};}
+];
+function renderArcade(){
+  cur=null;$('#bottom').hidden=true;
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:60px">⚡</div><h2>Đấu trường tốc độ</h2><p>Đoán màn hình in ra gì — càng nhanh càng tốt! Đúng +1 điểm, chuỗi 3 câu đúng liên tiếp được thưởng thêm giây. Sai bị trừ 3 giây.</p><p>Kỷ lục của em: <b>${S.best||0}</b></p><div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="go">Bắt đầu 60 giây</button><button type="button" id="hm">Trang chủ</button></div></div>`;
+  $('#go').onclick=playArcade;$('#hm').onclick=()=>go('');
+}
+function playArcade(){
+  let t=60,score=0,streak=0,lock=false;
+  $('#app').innerHTML=`<div class="arcade-top"><span class="timer" id="tm">60</span><div class="prog"><i id="tb" style="width:100%"></i></div><span class="pill" id="sc">0 điểm</span></div><div class="card" id="qa" style="margin-top:14px"></div>`;
+  const iv=setInterval(()=>{t--;tick();},1000);
+  const tick=()=>{if(t<=0){clearInterval(iv);end();return;}$('#tm').textContent=t;$('#tb').style.width=Math.min(100,t/60*100)+'%';};
+  function next(){lock=false;const g=GEN[rnd(0,GEN.length-1)]();const order=shuffle([0,1,2,3]);
+    $('#qa').innerHTML=`<p><b>${g.q||'Màn hình in ra gì?'}</b>${streak>=2?` <span class="pill">🔥 chuỗi ${streak}</span>`:''}</p>${codeBlock(g.code)}<div class="opts two">${order.map(i=>`<button type="button" class="opt mono" data-i="${i}">${esc(g.opts[i])}</button>`).join('')}</div>`;
+    $('#qa .opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||lock)return;lock=true;
+      if(+b.dataset.i===g.a){b.classList.add('right');score++;streak++;if(streak%3===0)t+=3;}
+      else{b.classList.add('wrong');streak=0;t-=3;$('#qa').querySelector(`[data-i="0"]`).classList.add('right');}
+      $('#sc').textContent=score+' điểm';tick();if(t>0)setTimeout(next,+b.dataset.i===g.a?350:1300);};}
+  function end(){const rec=score>(S.best||0);if(rec){S.best=score;}if(score)addXP(score*2);save();
+    $('#app').innerHTML=`<div class="card done-screen"><div class="em">${rec?'🥇':'⏱️'}</div><h2>Hết giờ! ${score} điểm</h2><p>${rec?'Kỷ lục mới!':'Kỷ lục: '+S.best}</p><div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="ag">Chơi lại</button><button type="button" id="hm">Trang chủ</button></div></div>`;
+    $('#ag').onclick=playArcade;$('#hm').onclick=()=>go('');}
+  next();
+  window._arcadeStop=()=>clearInterval(iv);
+}
+
+/* ================= ĐIỀU HƯỚNG ================= */
+function go(h){location.hash=h?'#'+h:'#';if(!h)route();}
+function route(){
+  if(window._arcadeStop){window._arcadeStop();window._arcadeStop=null;}
+  const h=location.hash.slice(1);
+  if(h==='arcade')renderArcade();
+  else if(LESSONS.some(l=>l.id===h))openLesson(h);
+  else renderHome();
+}
+window.addEventListener('hashchange',route);
+$('#home').onclick=()=>go('');
+save();route();
+
+/* ===== Mở từ Zalo/Facebook: gợi ý mở bằng trình duyệt thật ===== */
+(function(){
+  const UA=navigator.userAgent||'';
+  if(!/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|MicroMessenger|; wv\)/i.test(UA))return;
+  $('#inapp').hidden=false;
+  $('#openExt').onclick=()=>{const url=location.href.split('#')[0];
+    if(/Android/i.test(UA)){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';}
+    else if(/iPhone|iPad|iPod/i.test(UA)){location.href='x-safari-'+url;}
+    setTimeout(()=>{$('#inapp span').innerHTML='Nếu chưa chuyển được: bấm nút <b>⋯</b> ở góc màn hình → chọn <b>“Mở bằng trình duyệt”</b>.';},2000);};
+})();
+</script>
+</body>
+</html>
