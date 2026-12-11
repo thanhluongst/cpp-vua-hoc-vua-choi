@@ -24,6 +24,32 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.keys button{flex:none;min-height:40px;min-width:42px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--pri-bg);color:var(--pri);border-color:transparent}
+.tracer>.tctrl{grid-column:1/-1}
+input[type=range]{height:36px}
+@media (max-width:600px){
+  .brand{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top-in{gap:8px;padding:8px 12px}
+  .wrap{padding:10px 10px 30px}
+  .card{padding:14px;border-radius:16px}
+  .card h2{font-size:19px}
+  .code{font-size:13px}
+  .code .ln .no{width:26px;padding-right:8px}
+  .ed,.stdin,input[type=text],input[type=number],select,textarea{font-size:16px!important}
+  .ed{min-height:300px}
+  .keys{position:sticky;top:50px;z-index:6;background:var(--card);margin:0 -4px;padding:6px 4px}
+  .tracer>.tctrl{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;background:var(--card);padding:8px 0;margin:0 -4px;border-top:1px solid var(--line)}
+  .tctrl button{padding:6px 12px}
+  .tctrl{flex-wrap:nowrap;gap:6px}
+  .tctrl .btn-pri{flex:1;white-space:nowrap;padding:6px 8px}
+  .tctrl .cnt{font-size:12px;white-space:nowrap}
+  .bottom{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .bottom-in .hint{font-size:12.5px;line-height:1.3}
+  .bottom-in .btn-pri{min-width:120px}
+  .mascot{bottom:150px;right:8px}.mascot .face{font-size:42px}.mascot .say{font-size:14px;max-width:180px}
+  .lcard{padding:12px}.lcard .ic{width:48px;height:48px;font-size:26px}
+}
 body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;font-weight:600}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -275,14 +301,15 @@ function renderVars(v,prev,hi){
 }
 function mountTracer(el,card,onEnd){
   const steps=simulate(card.run);let i=0,timer=null;
-  el.innerHTML=`<div class="tracer"><div>${codeBlock(card.code,'')}<div class="ctrls">
-      <button type="button" data-a="first" aria-label="Về đầu">⏮</button><button type="button" data-a="prev">◀ Lùi</button>
-      <button type="button" class="btn-pri" data-a="next">Chạy dòng tiếp ▶</button><button type="button" data-a="auto">⏯ Tự chạy</button>
-      <span class="cnt"></span></div></div>
+  el.innerHTML=`<div class="tracer"><div>${codeBlock(card.code,'')}</div>
     <div style="display:grid;gap:10px;align-content:start"><div class="note"></div>
       <div class="panel"><h4>🧠 Bộ nhớ (biến)</h4><div class="mem"></div></div>
       ${card.inp!=null?`<div class="panel"><h4>📄 ${esc(card.inpName||'BAI.INP')} (file vào)</h4><div class="console" style="color:#FDE68A">${esc(card.inp)}</div></div>`:''}
-      <div class="panel"><h4>${card.outName?'📝 '+esc(card.outName)+' (file ra)':'🖥️ Màn hình (cout)'}</h4><div class="console outc"></div></div></div></div>`;
+      <div class="panel"><h4>${card.outName?'📝 '+esc(card.outName)+' (file ra)':'🖥️ Màn hình (cout)'}</h4><div class="console outc"></div></div></div>
+    <div class="ctrls tctrl">
+      <button type="button" data-a="first" aria-label="Về đầu">⏮</button><button type="button" data-a="prev" aria-label="Lùi">◀</button>
+      <button type="button" class="btn-pri" data-a="next">Chạy dòng tiếp ▶</button><button type="button" data-a="auto" aria-label="Tự chạy">⏯</button>
+      <span class="cnt"></span></div></div>`;
   const lines=el.querySelectorAll('.ln');
   function draw(){
     const s=steps[i],p=steps[i-1];
@@ -300,13 +327,13 @@ function mountTracer(el,card,onEnd){
     if(i===steps.length-1){stop();onEnd&&onEnd();}
     const on=el.querySelector('.ln.on');if(on&&on.parentElement.scrollHeight>on.parentElement.clientHeight) on.scrollIntoView({block:'nearest'});
   }
-  function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('[data-a=auto]').textContent='⏯ Tự chạy';}}
+  function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('[data-a=auto]').textContent='⏯';}}
   el.querySelector('.ctrls').addEventListener('click',e=>{
     const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='next'&&i<steps.length-1)i++;
     if(a==='prev'&&i>0)i--;
     if(a==='first')i=0;
-    if(a==='auto'){ if(timer){stop();return;} if(i===steps.length-1)i=0; e.target.textContent='⏸ Dừng'; timer=setInterval(()=>{if(i<steps.length-1){i++;draw();}else stop();},900); }
+    if(a==='auto'){ if(timer){stop();return;} if(i===steps.length-1)i=0; e.target.closest('button').textContent='⏸'; timer=setInterval(()=>{if(i<steps.length-1){i++;draw();}else stop();},900); }
     if(a!=='auto')stop();
     draw();
   });
@@ -1065,6 +1092,7 @@ function showDiags(r){
   warns.slice(0,2).forEach(d=>{const v=viHint(d.text);h+=`<div class="fb info" style="margin:0">⚠️ <b>Dòng ${d.line}:</b> <code>${esc(d.text)}</code>${v?`<br>💡 ${v}`:''}</div>`;});
   return h;
 }
+const KEYS=[['{','{'],['}','}'],['( )','(|)'],[';',';'],['<<',' << '],['>>',' >> '],['" "','"|"'],['=',' = '],['==',' == '],['!=',' != '],['<',' < '],['>',' > '],['<=',' <= '],['>=',' >= '],['+',' + '],['-',' - '],['*',' * '],['/',' / '],['%',' % '],['[ ]','[|]'],['&&',' && '],['||',' || '],['++','++'],['⇥','    '],['cin','cin >> '],['cout','cout << '],['endl',' << endl;'],['int','int '],['long long','long long '],['if','if (|) '],['else','else '],['for','for (int i = 1; i <= |; i++) '],['while','while (|) ']];
 const STARTER=`#include <bits/stdc++.h>
 using namespace std;
 
@@ -1077,7 +1105,8 @@ function mountCode(el,c,pass){
   const tests=c.tests,sample=tests[0];
   el.innerHTML=`<div>${c.desc}</div>
    <table class="tbl" style="width:100%"><tr><th>Ví dụ vào</th><th>Ví dụ ra</th></tr>${tests.slice(0,c.show||1).map(t=>`<tr><td><pre style="margin:0">${esc(t[0])||'(không có)'}</pre></td><td><pre style="margin:0">${esc(t[1])}</pre></td></tr>`).join('')}</table>
-   <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="keys" id="keys">${KEYS.map((k,i)=>`<button type="button" data-k="${i}">${esc(k[0])}</button>`).join('')}</div>
+   <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
    <div class="row"><label style="min-width:0">Chuẩn:</label><select id="std"><option value="c++14">C++14</option><option value="c++17">C++17</option></select>
     <button type="button" id="run">▶ Chạy thử</button><button type="button" class="btn-pri" id="sub">✅ Nộp bài (${tests.length} test)</button>
     <button type="button" id="rs" title="Viết lại từ đầu">↺</button></div>
@@ -1093,6 +1122,10 @@ function mountCode(el,c,pass){
     if(e.key==='Tab'){e.preventDefault();ed.setRangeText('    ',ed.selectionStart,ed.selectionEnd,'end');keep();}
     else if(e.key==='Enter'){const st=ed.selectionStart,line=ed.value.slice(0,st).split('\n').pop();let ind=line.match(/^\s*/)[0];if(/\{\s*$/.test(line))ind+='    ';e.preventDefault();ed.setRangeText('\n'+ind,st,ed.selectionEnd,'end');keep();}
     else if(e.key==='}'){const st=ed.selectionStart,line=ed.value.slice(0,st).split('\n').pop();if(/^ {4,}$/.test(line)){e.preventDefault();ed.setRangeText(line.slice(4)+'}',st-line.length,ed.selectionEnd,'end');keep();}}});
+  const keys=el.querySelector('#keys');
+  keys.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault();});
+  keys.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ins=KEYS[+b.dataset.k][1];const car=ins.indexOf('|'),txt=ins.replace('|','');
+    const st=ed.selectionStart;ed.focus();ed.setRangeText(txt,st,ed.selectionEnd,'end');if(car>=0){ed.selectionStart=ed.selectionEnd=st+car;}keep();});
   el.querySelector('#rs').onclick=()=>{if(confirm('Xoá code hiện tại và viết lại từ đầu?')){ed.value=c.start||STARTER;keep();}};
   const busy=b=>{el.querySelectorAll('#run,#sub').forEach(x=>x.disabled=b);};
   const netErr=()=>{res.innerHTML='<div class="err">📡 Không kết nối được máy chủ biên dịch. Kiểm tra mạng (Wi-Fi/4G) rồi bấm lại nhé.</div>';setNext(true,'Có thể bỏ qua bài này');};
