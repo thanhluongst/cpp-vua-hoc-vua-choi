@@ -74,6 +74,7 @@ header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b
 .cell{border:2px solid var(--line);border-radius:8px;min-width:42px;text-align:center;background:var(--card);padding:2px 4px}
 .cell span{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px}
 .cell i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.var .tag{font-family:inherit;font-weight:600;color:var(--pri);font-size:11px}
 .cell.on{border-color:var(--pri);background:var(--pri-bg)}
 .frame{border:1.5px dashed var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
 .frame.top{border-color:var(--pri);border-style:solid}
@@ -152,8 +153,8 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px}
 /* ================= TIỆN ÍCH ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KW=/^(int|long|double|float|char|bool|string|void|return|if|else|for|while|do|break|continue|using|namespace|const|true|false|auto|include)$/;
-const FN=/^(cout|cin|endl|main|std|max|min|swap|sqrt|iostream)$/;
+const KW=/^(int|long|double|float|char|bool|string|void|return|if|else|for|while|do|break|continue|using|namespace|const|true|false|auto|include|vector|set|map|pair)$/;
+const FN=/^(cout|cin|endl|main|std|max|min|swap|sqrt|iostream|push_back|pop_back|size|back|insert|erase|count|find|sort|begin|end|first|second|make_pair|clear|empty)$/;
 function hl(line){
   const re=/(\/\/.*$)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)')|(#\w+)|([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|(<<|>>|\+\+|--|[-+*/%=<>!&|]=?)/g;
   let out='',last=0,m;
@@ -193,12 +194,20 @@ function simulate(run){
     step(ln,note,extra={}){steps.push({ln,note,out,v:JSON.parse(JSON.stringify(c.v)),stack:c.stack?JSON.parse(JSON.stringify(c.stack)):null,hi:extra.hi||null,tf:extra.tf||null});}};
   run(c);return steps;
 }
-function fmt(v){return typeof v==='string'?`"${v}"`:typeof v==='boolean'?(v?'true':'false'):String(v);}
+function fmt(v){if(v&&v.T==='pair')return `(${fmt(v.f)}, ${fmt(v.s)})`;return typeof v==='string'?`"${v}"`:typeof v==='boolean'?(v?'true':'false'):String(v);}
 function renderVars(v,prev,hi){
   const ks=Object.keys(v);
   if(!ks.length) return '<span class="muted">(chưa có biến nào)</span>';
   return '<div class="vars">'+ks.map(k=>{
     const val=v[k],changed=prev&&JSON.stringify(prev[k])!==JSON.stringify(val);
+    if(val&&val.T){
+      const box=(inner,tag)=>`<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)} <span class="tag">${tag}</span></b><div class="arr">${inner||'<span class="muted" style="font-size:13px">(rỗng)</span>'}</div></div>`;
+      const H=hi&&hi[k];
+      if(val.T==='vector') return box(val.a.map((x,i)=>`<div class="cell${H===i?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join(''),`vector · size ${val.a.length}`);
+      if(val.T==='set') return box(val.a.map(x=>`<div class="cell${H===x?' on':''}"><span>${esc(fmt(x))}</span></div>`).join(''),`set · size ${val.a.length}`);
+      if(val.T==='map') return box(val.m.map(([a,b])=>`<div class="cell${H===a?' on':''}"><i>${esc(fmt(a))}</i><span>${esc(fmt(b))}</span></div>`).join(''),`map · size ${val.m.length}`);
+      if(val.T==='pair') return box(`<div class="cell"><span>${esc(fmt(val.f))}</span><i>.first</i></div><div class="cell"><span>${esc(fmt(val.s))}</span><i>.second</i></div>`,'pair');
+    }
     if(Array.isArray(val)) return `<div class="var${changed?' ch':''}" style="text-align:left"><b>${esc(k)}[]</b><div class="arr">`+val.map((x,i)=>`<div class="cell${hi&&hi[k]===i?' on':''}"><span>${esc(fmt(x))}</span><i>[${i}]</i></div>`).join('')+'</div></div>';
     return `<div class="var${changed?' ch':''}"><b>${esc(k)}</b><span>${esc(fmt(val))}</span></div>`;
   }).join('')+'</div>';
@@ -399,7 +408,85 @@ int main() {
 int main() { cout << f(f(1, 2), 3); }`,q:'In ra gì?',opts:['123','33','15','1203'],a:0,why:'f(1,2) = 12, rồi f(12,3) = 123. Hàm trong được tính trước.'},
  {t:'mcq',h:'Hàm swap',code:R`void doi(int a, int b) { int t = a; a = b; b = t; }
 int main() { int x = 1, y = 2; doi(x, y); cout << x << y; }`,q:'In ra gì?',opts:['12','21','11','22'],a:0,why:'Hàm chỉ đổi <b>bản sao</b>. Muốn đổi thật cần <code>void doi(int &amp;a, int &amp;b)</code>.'}
+]},
+{id:'l9',ic:'📏',title:'vector — mảng co giãn',sub:'push_back, pop_back, size, duyệt vector',cards:[
+ {t:'text',h:'Mảng biết tự lớn lên',html:`<p>Mảng thường phải khai báo trước số phần tử. <code>vector</code> thì <b>tự co giãn</b>: thêm vào cuối bằng <code>push_back</code>, bỏ phần tử cuối bằng <code>pop_back</code>, hỏi số phần tử bằng <code>size()</code>.</p><p>Cần <code>#include &lt;vector&gt;</code>. Chỉ số vẫn đếm <b>từ 0</b> như mảng.</p>`},
+ {t:'trace',h:'vector lớn dần lên',code:R`
+vector<int> v;
+v.push_back(4);
+v.push_back(7);
+v.push_back(1);
+v[0] = 9;
+v.pop_back();
+cout << v.size() << " " << v.back();`,run(c){c.v.v={T:'vector',a:[]};c.step(0,'Tạo vector rỗng, size = 0.');c.v.v.a.push(4);c.step(1,'Thêm 4 vào <b>cuối</b>.',{hi:{v:0}});c.v.v.a.push(7);c.step(2,'Thêm 7 vào cuối.',{hi:{v:1}});c.v.v.a.push(1);c.step(3,'Thêm 1 vào cuối. size = 3.',{hi:{v:2}});c.v.v.a[0]=9;c.step(4,'Truy cập bằng chỉ số như mảng: v[0] = 9.',{hi:{v:0}});c.v.v.a.pop();c.step(5,'<code>pop_back()</code> xoá phần tử <b>cuối</b> (số 1).');c.out('2 7');c.step(6,'size() = 2, <code>back()</code> là phần tử cuối = 7.');}},
+ {t:'lab',h:'🧪 Thí nghiệm: điều khiển vector',lab:'vec'},
+ {t:'mcq',h:'Đoán kết quả',code:R`vector<int> v = {5, 2, 8};
+v.push_back(3);
+v.pop_back();
+v.push_back(6);
+cout << v.size() << v[3];`,q:'In ra gì?',opts:['46','43','36','48'],a:0,why:'{5,2,8} → {5,2,8,3} → {5,2,8} → {5,2,8,6}: size 4, v[3] = 6.'},
+ {t:'trace',h:'Duyệt vector, đếm số chẵn',code:R`
+vector<int> v = {3, 8, 6, 5};
+int dem = 0;
+for (int x : v)
+    if (x % 2 == 0) dem++;
+cout << dem;`,run(c){const a=[3,8,6,5];c.v.v={T:'vector',a};c.step(0,'vector có 4 phần tử.');c.v.dem=0;c.step(1,'dem = 0.');a.forEach((x,i)=>{c.v.x=x;c.step(2,`Vòng <code>for (int x : v)</code> lần lượt lấy <b>từng phần tử</b>: x = ${x}.`,{hi:{v:i}});const ok=x%2===0;if(ok)c.v.dem++;c.step(3,`${x} % 2 == 0? <b>${ok?'ĐÚNG → dem = '+c.v.dem:'SAI'}</b>.`,{hi:{v:i}});});delete c.v.x;c.out(String(c.v.dem));c.step(4,'Có 2 số chẵn.');}},
+ {t:'fill',h:'Thêm phần tử',code:R`vector<int> v;
+v.___(10);   // thêm 10 vào cuối`,q:'Điền tên hàm:',ans:['push_back'],why:'<code>push_back</code> = đẩy vào cuối.'}
+]},
+{id:'l10',ic:'👫',title:'pair — cặp đôi',sub:'first, second, sắp xếp cặp',cards:[
+ {t:'text',h:'Gói hai giá trị làm một',html:`<p><code>pair&lt;string, int&gt; p = {"An", 9};</code> gói <b>hai giá trị</b> (có thể khác kiểu) vào một biến. Lấy ra bằng <code>p.first</code> và <code>p.second</code>.</p><p>So sánh hai pair: so <b>first</b> trước, nếu bằng nhau mới so <b>second</b>. Nhờ vậy <code>sort</code> một vector pair rất tiện.</p>`},
+ {t:'trace',h:'Làm việc với pair',code:R`
+pair<string, int> p = {"An", 7};
+p.second = p.second + 2;
+pair<int, int> q = make_pair(3, 5);
+swap(q.first, q.second);
+cout << p.first << p.second << q.first;`,run(c){c.v.p={T:'pair',f:'An',s:7};c.step(0,'p.first = "An", p.second = 7.');c.v.p.s=9;c.step(1,'Sửa phần thứ hai: p.second = 9.');c.v.q={T:'pair',f:3,s:5};c.step(2,'<code>make_pair</code> cũng tạo pair: (3, 5).');c.v.q={T:'pair',f:5,s:3};c.step(3,'Đổi chỗ hai phần: q = (5, 3).');c.out('An95');c.step(4,'In "An", 9, rồi 5.');}},
+ {t:'mcq',h:'So sánh pair',code:R`pair<int,int> a = {2, 9}, b = {3, 1};
+cout << (a < b);`,q:'In ra gì?',opts:['1','0','Báo lỗi','9'],a:0,why:'So first trước: 2 &lt; 3 → a &lt; b đúng → in 1. Không cần xét second.'},
+ {t:'trace',h:'Sắp xếp học sinh theo điểm',p:'Lưu (điểm, tên) để sort xếp theo điểm.',code:R`
+vector<pair<int,string>> v = {{8,"Binh"}, {6,"An"}, {8,"Anh"}};
+sort(v.begin(), v.end());
+cout << v[0].second << " " << v[1].second;`,run(c){const P=(f,s)=>({T:'pair',f,s});c.v.v={T:'vector',a:[P(8,'Binh'),P(6,'An'),P(8,'Anh')]};c.step(0,'Mỗi phần tử là một cặp (điểm, tên).');c.v.v.a=[P(6,'An'),P(8,'Anh'),P(8,'Binh')];c.step(1,'sort so điểm (first) trước. Hai bạn cùng 8 điểm thì so tên (second): "Anh" &lt; "Binh".');c.out('An Anh');c.step(2,'In tên của hai phần tử đầu.');}},
+ {t:'mcq',h:'Truy cập',code:R`vector<pair<int,int>> v = {{1,4},{2,6}};
+cout << v[1].first + v[0].second;`,q:'In ra gì?',opts:['6','8','5','3'],a:0,why:'v[1].first = 2, v[0].second = 4 → 6.'}
+]},
+{id:'l11',ic:'🎯',title:'set — tập hợp',sub:'Tự sắp xếp, không trùng lặp',cards:[
+ {t:'text',h:'Hộp tự dọn dẹp',html:`<p><code>set</code> là tập hợp: phần tử <b>không bao giờ trùng nhau</b> và <b>luôn được sắp xếp tăng dần</b>.</p><p><code>insert(x)</code> thêm, <code>erase(x)</code> xoá, <code>count(x)</code> hỏi có x không (1 hoặc 0). Cần <code>#include &lt;set&gt;</code>.</p>`},
+ {t:'trace',h:'Thêm vào set',code:R`
+set<int> s;
+s.insert(5);
+s.insert(2);
+s.insert(5);
+s.insert(9);
+s.erase(2);
+cout << s.size() << s.count(5) << s.count(2);`,run(c){const S=a=>({T:'set',a});c.v.s=S([]);c.step(0,'set rỗng.');c.v.s=S([5]);c.step(1,'Thêm 5.',{hi:{s:5}});c.v.s=S([2,5]);c.step(2,'Thêm 2 → tự xếp lên <b>trước</b> 5.',{hi:{s:2}});c.step(3,'Thêm 5 lần nữa → <b>đã có rồi</b>, set không đổi!',{hi:{s:5}});c.v.s=S([2,5,9]);c.step(4,'Thêm 9.',{hi:{s:9}});c.v.s=S([5,9]);c.step(5,'Xoá 2.');c.out('210');c.step(6,'size = 2, có 5 → 1, không có 2 → 0.');}},
+ {t:'lab',h:'🧪 Thí nghiệm: thả số vào set',lab:'set'},
+ {t:'mcq',h:'Đếm số khác nhau',code:R`vector<int> v = {3, 1, 3, 2, 1, 3};
+set<int> s(v.begin(), v.end());
+cout << s.size();`,q:'In ra gì?',opts:['3','6','2','4'],a:0,why:'Chỉ còn {1, 2, 3}. Mẹo hay: muốn đếm có bao nhiêu giá trị khác nhau, bỏ hết vào set.'},
+ {t:'mcq',h:'Thứ tự in',code:R`set<int> s = {7, 3, 9, 3};
+for (int x : s) cout << x << " ";`,q:'In ra gì?',opts:['3 7 9 ','7 3 9 ','7 3 9 3 ','9 7 3 '],a:0,mono:1,why:'set luôn duyệt theo thứ tự <b>tăng dần</b> và bỏ số 3 trùng.'}
+]},
+{id:'l12',ic:'🗺️',title:'map — từ điển',sub:'Khoá → giá trị, đếm tần suất',cards:[
+ {t:'text',h:'Tra từ điển',html:`<p><code>map&lt;string, int&gt; m;</code> lưu các cặp <b>khoá → giá trị</b>, giống từ điển: tra khoá ra giá trị. Khoá không trùng và được <b>sắp xếp tăng dần</b>.</p><p><code>m["An"] = 9;</code> gán. Đặc biệt: truy cập một khoá <b>chưa có</b> bằng <code>m[k]</code> sẽ tự tạo khoá đó với giá trị <b>0</b> — rất tiện để đếm!</p>`},
+ {t:'trace',h:'Đếm số lần xuất hiện',p:'Bài toán kinh điển: đếm tần suất bằng map.',code:R`
+vector<int> v = {4, 1, 4, 4, 1};
+map<int, int> dem;
+for (int x : v)
+    dem[x]++;
+cout << dem[4] << dem[1] << dem[7];`,run(c){const a=[4,1,4,4,1];c.v.v={T:'vector',a};c.step(0,'Dãy số cần đếm.');c.v.dem={T:'map',m:[]};c.step(1,'map rỗng.');const M=c.v.dem.m;a.forEach((x,i)=>{c.v.x=x;c.step(2,`x = ${x}.`,{hi:{v:i}});let e=M.find(p=>p[0]===x);const nw=!e;if(!e){e=[x,0];M.push(e);M.sort((p,q)=>p[0]-q[0]);}e[1]++;c.step(3,nw?`Khoá ${x} chưa có → tự tạo với giá trị 0, rồi ++ → <b>1</b>.`:`dem[${x}]++ → <b>${e[1]}</b>.`,{hi:{dem:x}});});delete c.v.x;M.push([7,0]);M.sort((p,q)=>p[0]-q[0]);c.out('320');c.step(4,'dem[4] = 3, dem[1] = 2. Chú ý: hỏi dem[7] làm map <b>tự tạo</b> khoá 7 = 0!',{hi:{dem:7}});}},
+ {t:'lab',h:'🧪 Thí nghiệm: đếm chữ trong câu',lab:'map'},
+ {t:'mcq',h:'Kích thước map',code:R`map<string,int> m;
+m["an"] = 5;
+m["binh"] = 3;
+m["an"] = 8;
+cout << m.size() << m["an"];`,q:'In ra gì?',opts:['28','38','25','35'],a:0,why:'Khoá "an" được gán lại (đè 5 bằng 8), không tạo khoá mới → size 2.'},
+ {t:'mcq',h:'Duyệt map',code:R`map<char,int> m = {{'c',1},{'a',2},{'b',3}};
+for (auto p : m) cout << p.first << p.second;`,q:'In ra gì?',opts:['a2b3c1','c1a2b3','1a2b3c','a1b2c3'],a:0,mono:1,why:'map duyệt theo khoá tăng dần; mỗi phần tử là một <b>pair</b> (first = khoá, second = giá trị).'},
+ {t:'fill',h:'Kiểm tra khoá có tồn tại',code:R`if (m.___("Lan")) cout << "Co";`,q:'Điền hàm kiểm tra mà không tự tạo khoá mới:',ans:['count','find'],why:'<code>m.count(k)</code> trả 1 nếu có, 0 nếu không, và <b>không</b> tạo khoá mới như <code>m[k]</code>.'}
 ]}
+
 ];
 
 /* ================= THÍ NGHIỆM ================= */
@@ -476,6 +563,46 @@ const LABS={
    else{o.className='fb info';o.innerHTML=`<code>cout &lt;&lt; a[${i}];</code> → <b>${a[i]}</b>. Đây là phần tử thứ ${i+1}.`;}
    if(i===2){const g=el.querySelector('#g');g.classList.add('won');g.innerHTML='✅ Đúng: 15 là phần tử thứ <b>ba</b> nhưng có chỉ số <b>2</b>, vì mảng đếm từ 0.';win();}};
   I.oninput=draw;draw();
+ },
+ vec(el,win){
+  let v=[],did=new Set();
+  el.innerHTML=`<div class="goal" id="g">🎯 Nhiệm vụ: làm cho vector thành đúng <code>{3, 1, 4}</code> (có dùng <code>pop_back</code> ít nhất một lần).</div>
+  <div class="row"><input type="number" id="x" value="3" min="-99" max="99"><button type="button" id="pb">v.push_back(x)</button><button type="button" id="pp">v.pop_back()</button><button type="button" id="cl">v.clear()</button></div>
+  <div id="cd"></div><div class="fb" id="o"></div>`;
+  const g=id=>el.querySelector(id);
+  const draw=msg=>{g('#cd').innerHTML=`<div class="panel">${renderVars({v:{T:'vector',a:v}},null,{v:v.length-1})}</div>`;
+   const o=g('#o');if(msg){o.className=msg[0];o.innerHTML=msg[1];}
+   if(did.has('pop')&&v.join()==='3,1,4'){const G=g('#g');G.classList.add('won');G.innerHTML='✅ Xong! push_back / pop_back chỉ làm việc ở <b>cuối</b> vector.';win();}};
+  g('#pb').onclick=()=>{const x=+g('#x').value;v.push(x);draw(['fb info',`Thêm ${x} vào cuối. size = ${v.length}.`]);};
+  g('#pp').onclick=()=>{if(!v.length){draw(['fb no','⚠️ vector rỗng mà gọi pop_back() → <b>lỗi</b> (hành vi không xác định)! Luôn kiểm tra <code>!v.empty()</code> trước.']);return;}did.add('pop');const x=v.pop();draw(['fb info',`Xoá phần tử cuối (${x}). size = ${v.length}.`]);};
+  g('#cl').onclick=()=>{v=[];draw(['fb info','clear() xoá hết, size = 0.']);};
+  draw();
+ },
+ set(el,win){
+  let s=[],dup=false;
+  el.innerHTML=`<div class="goal" id="g">🎯 Nhiệm vụ: thêm một số <b>đã có</b> trong set và quan sát size.</div>
+  <div class="row"><input type="number" id="x" value="5" min="-99" max="99"><button type="button" id="in">s.insert(x)</button><button type="button" id="er">s.erase(x)</button><button type="button" id="rd">Thả số ngẫu nhiên</button></div>
+  <div id="cd"></div><div class="fb" id="o"></div>`;
+  const g=id=>el.querySelector(id);
+  const draw=(msg,h)=>{g('#cd').innerHTML=`<div class="panel">${renderVars({s:{T:'set',a:s}},null,{s:h})}</div>`;const o=g('#o');if(msg){o.className=msg[0];o.innerHTML=msg[1];}
+   if(dup){const G=g('#g');G.classList.add('won');G.innerHTML='✅ Thấy chưa: thêm số trùng thì set <b>không đổi</b>, size giữ nguyên.';win();}};
+  const ins=x=>{if(s.includes(x)){dup=true;draw(['fb no',`${x} đã có trong set → bỏ qua. size vẫn là ${s.length}.`],x);return;}s.push(x);s.sort((a,b)=>a-b);draw(['fb ok',`Thêm ${x} → tự chen vào đúng chỗ để giữ thứ tự tăng dần.`],x);};
+  g('#in').onclick=()=>ins(+g('#x').value);
+  g('#rd').onclick=()=>{const x=rnd(1,12);g('#x').value=x;ins(x);};
+  g('#er').onclick=()=>{const x=+g('#x').value;const i=s.indexOf(x);if(i<0){draw(['fb info',`${x} không có trong set, erase không làm gì.`]);return;}s.splice(i,1);draw(['fb info',`Đã xoá ${x}.`]);};
+  draw();
+ },
+ map(el,win){
+  el.innerHTML=`<p>Gõ một câu, máy dùng <code>map&lt;string,int&gt; dem</code> và lệnh <code>dem[tu]++</code> để đếm mỗi từ xuất hiện mấy lần.</p>
+  <div class="goal" id="g">🎯 Nhiệm vụ: gõ một câu có từ nào đó xuất hiện ít nhất <b>3 lần</b>.</div>
+  <input type="text" id="t" style="width:100%" value="hoc hoc nua hoc mai" autocomplete="off">
+  ${codeBlock('map<string, int> dem;\nstring tu;\nwhile (cin >> tu) dem[tu]++;')}<div id="cd"></div>`;
+  const T=el.querySelector('#t');
+  const draw=()=>{const m={};T.value.toLowerCase().split(/\s+/).filter(Boolean).forEach(w=>m[w]=(m[w]||0)+1);
+   const arr=Object.keys(m).sort().map(k=>[k,m[k]]);
+   el.querySelector('#cd').innerHTML=`<div class="panel">${renderVars({dem:{T:'map',m:arr}})}</div><p class="muted">Để ý: khoá được xếp theo <b>thứ tự từ điển</b>, không theo thứ tự gõ.</p>`;
+   if(arr.some(p=>p[1]>=3)&&T.value!=='hoc hoc nua hoc mai'){const G=el.querySelector('#g');G.classList.add('won');G.innerHTML='✅ Tuyệt! Đếm tần suất bằng map là kỹ thuật gặp rất nhiều trong đề thi.';win();}};
+  T.oninput=draw;draw();
  }
 };
 
@@ -567,7 +694,11 @@ const GEN=[
  ()=>{const x=rnd(1,50),r=x%2===0?'Chan':'Le';return {code:`int x = ${x};\nif (x % 2 == 0) cout << "Chan";\nelse cout << "Le";`,...uniqOpts(r,[r==='Chan'?'Le':'Chan','ChanLe','Báo lỗi'])};},
  ()=>{const a=rnd(1,9),b=rnd(1,9);return {code:`int a = ${a}, b = ${b};\na = b;\nb = a;\ncout << a << b;`,...uniqOpts(`${b}${b}`,[`${b}${a}`,`${a}${b}`,`${a}${a}`])};},
  ()=>{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);return {code:`cout << ${a} + ${b} * ${c};`,...uniqOpts(a+b*c,[(a+b)*c,a*b+c,a+b+c])};},
- ()=>{const n=rnd(2,6);let w=1,cnt=0;while(w<=n*10){w*=2;cnt++;}return {code:`int x = 1, d = 0;\nwhile (x <= ${n*10}) { x *= 2; d++; }\ncout << d;`,...uniqOpts(cnt,[cnt-1,cnt+1,n])};}
+ ()=>{const n=rnd(2,6);let w=1,cnt=0;while(w<=n*10){w*=2;cnt++;}return {code:`int x = 1, d = 0;\nwhile (x <= ${n*10}) { x *= 2; d++; }\ncout << d;`,...uniqOpts(cnt,[cnt-1,cnt+1,n])};},
+ ()=>{const a=Array.from({length:rnd(5,7)},()=>rnd(1,5)),r=new Set(a).size;return {code:`set<int> s = {${a.join(', ')}};\ncout << s.size();`,...uniqOpts(r,[a.length,r-1,r+1])};},
+ ()=>{const n=rnd(2,4),k=rnd(1,3);return {code:`vector<int> v;\nfor (int i = 0; i < ${n+k}; i++) v.push_back(i);\nfor (int i = 0; i < ${k}; i++) v.pop_back();\ncout << v.size() << v.back();`,...uniqOpts(`${n}${n-1}`,[`${n}${n}`,`${n+k}${n+k-1}`,`${n-1}${n-1}`])};},
+ ()=>{const w=['a','b','c'],a=Array.from({length:rnd(5,7)},()=>w[rnd(0,2)]),t=w[rnd(0,2)],r=a.filter(x=>x===t).length;return {code:`map<char,int> d;\nstring s = "${a.join('')}";\nfor (char ch : s) d[ch]++;\ncout << d['${t}'];`,...uniqOpts(r,[r+1,a.length,r?r-1:2])};},
+ ()=>{const a=rnd(1,9),b=rnd(1,9),c=rnd(1,9);return {code:`pair<int,int> p = {${a}, ${b}};\np.first += ${c};\ncout << p.first << p.second;`,...uniqOpts(`${a+c}${b}`,[`${a}${b+c}`,`${a}${b}`,`${b}${a+c}`])};}
 ];
 function renderArcade(){
   cur=null;$('#bottom').hidden=true;
