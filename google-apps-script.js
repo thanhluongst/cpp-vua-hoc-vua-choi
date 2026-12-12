@@ -4,7 +4,7 @@
  * Cách cài: xem HUONG_DAN_GOOGLE_SHEET.md
  */
 
-// ĐỔI mật khẩu này. Thầy cô dùng nó trên Trang giáo viên để tải dữ liệu về.
+// MÃ GIÁO VIÊN: đổi thành mã riêng. Nhập mã này ở Trang giáo viên để đăng nhập xem thống kê.
 const MAT_KHAU = 'doi-mat-khau-nay';
 const TEN_TRANG = 'KetQua';
 const TIEU_DE = ['Mã HS', 'Họ tên', 'Lớp', 'Trường', 'Cập nhật lúc', 'Số ngày học',

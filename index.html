@@ -1661,8 +1661,40 @@ function gvData(){try{return JSON.parse(localStorage.getItem(GVK)||'{}');}catch(
 function gvSave(d){try{localStorage.setItem(GVK,JSON.stringify(d));}catch(e){alert('Bộ nhớ trình duyệt đầy.');}}
 function gvAdd(list){const d=gvData();let n=0;list.forEach(r=>{if(!r||!r.p||!r.p.id)return;if(!d[r.p.id]||d[r.p.id].t<=r.t){d[r.p.id]=r;n++;}});gvSave(d);return n;}
 let gvSort={k:'ten',dir:1},gvLop='';
-function renderTeacher(){
+/* ---- đăng nhập giáo viên: mã được kiểm tra trên Google Sheet (máy chủ), không lưu trong mã nguồn trang ---- */
+const GVKEY='cpp-vhvc-gvkey';
+const gvGetKey=()=>{try{return localStorage.getItem(GVKEY)||'';}catch(e){return '';}};
+const gvSetKey=k=>{try{k?localStorage.setItem(GVKEY,k):localStorage.removeItem(GVKEY);}catch(e){}};
+let gvLoadedAt=0,gvTimer=null;
+async function gvLoad(key){
+  const r=await fetch(SHEET_URL+'?key='+encodeURIComponent(key));const j=await r.json();
+  if(j&&j.error)return {err:j.error};
+  const list=j.map(x=>{try{return typeof x==='string'?JSON.parse(x):x;}catch(e){return null;}}).filter(Boolean);
+  gvAdd(list);gvLoadedAt=Date.now();return {n:list.length};
+}
+function renderTeacherLogin(note){
   cur=null;$('#bottom').hidden=true;
+  $('#app').innerHTML=`<div class="card" style="max-width:460px;margin:30px auto;text-align:center">
+   <div style="font-size:54px">👩‍🏫</div><h2>Đăng nhập giáo viên</h2>
+   <p class="muted">Nhập <b>mã giáo viên</b> để xem thống kê học tập của học sinh.</p>
+   <input type="password" id="gvc" placeholder="Mã giáo viên" autocomplete="current-password" style="width:100%;font-family:inherit;text-align:center;font-size:18px">
+   <label class="row" style="justify-content:center;font-weight:500"><input type="checkbox" id="gvr" checked style="width:20px;height:20px"> Ghi nhớ trên máy này</label>
+   <div class="fb ${note?'info':''}" id="gvm">${note?esc(note):''}</div>
+   <button type="button" class="btn-pri" id="gvb" style="width:100%;min-height:50px;font-size:17px;margin-top:8px">Đăng nhập</button>
+   <p class="muted" style="font-size:13px;margin-top:14px">Mã do giáo viên đặt trong Google Sheet. Học sinh không có mã sẽ không xem được.</p>
+   <button type="button" id="hm" style="margin-top:6px">← Trang chủ</button></div>`;
+  const go2=async()=>{const k=$('#gvc').value.trim(),m=$('#gvm');if(!k)return;m.className='fb info';m.textContent='Đang kiểm tra…';$('#gvb').disabled=true;
+    try{const r=await gvLoad(k);if(r.err){m.className='fb no';m.textContent='❌ Mã không đúng.';$('#gvb').disabled=false;return;}
+      sessionStorage.setItem(GVKEY,k);if($('#gvr').checked)gvSetKey(k);renderTeacher();}
+    catch(e){m.className='fb no';m.textContent='📡 Không kết nối được Google Sheet. Kiểm tra mạng rồi thử lại.';$('#gvb').disabled=false;}};
+  $('#gvb').onclick=go2;$('#gvc').onkeydown=e=>{if(e.key==='Enter')go2();};$('#hm').onclick=()=>go('');$('#gvc').focus();
+}
+const gvSessKey=()=>{try{return sessionStorage.getItem(GVKEY)||gvGetKey();}catch(e){return gvGetKey();}};
+function renderTeacher(){
+  if(SHEET_URL&&!gvSessKey()){renderTeacherLogin();return;}
+  cur=null;$('#bottom').hidden=true;
+  if(SHEET_URL&&Date.now()-gvLoadedAt>60000){gvLoadedAt=Date.now();gvLoad(gvSessKey()).then(r=>{if(r.err){gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}renderTeacherLogin('Mã giáo viên đã thay đổi — vui lòng đăng nhập lại.');}else if(location.hash==='#giaovien')renderTeacher();}).catch(()=>{});}
+  clearInterval(gvTimer);if(SHEET_URL)gvTimer=setInterval(()=>{if(location.hash!=='#giaovien'){clearInterval(gvTimer);return;}gvLoadedAt=0;renderTeacher();},120000);
   const d=gvData(),all=Object.values(d),lops=[...new Set(all.map(r=>r.p.lop))].sort();
   const totalEx=Object.values(EX).flat().length;
   let rows=all.filter(r=>!gvLop||r.p.lop===gvLop).map(r=>({r,ten:r.p.ten,lop:r.p.lop,last:r.s.last||0,days:r.s.days,last7:r.s.last7,sec:r.s.sec,ans:r.s.ans,facc:r.s.qs?r.s.facc:-1,lessons:r.s.lessons,ex:r.s.ex,status:r.s.status,sent:r.t}));
@@ -1671,11 +1703,12 @@ function renderTeacher(){
   const col={'Tốt':'var(--ok)','Đạt':'var(--pri)','Chưa đạt':'var(--bad)'};
   const n=rows.length,avg=f=>n?Math.round(rows.reduce((a,x)=>a+Math.max(0,x[f]),0)/n):0;
   $('#app').innerHTML=`<section class="hero"><h1>👩‍🏫 Trang giáo viên</h1><p>Tổng hợp kết quả học sinh gửi về. Dữ liệu lưu trên trình duyệt của máy thầy cô.</p></section>
-   <div class="card" style="animation:none"><h3 style="margin-top:0">1. Nhận kết quả</h3>
-    ${SHEET_URL?`<div class="row"><input type="password" id="gk" placeholder="Mật khẩu Google Sheet" style="flex:1;font-family:inherit"><button type="button" class="btn-pri" id="gl">☁️ Tải từ Google Sheet</button></div>`:'<p class="muted" style="font-size:14px">Chưa bật tự động gửi về Google Sheet (xem file hướng dẫn). Hiện học sinh gửi <b>mã kết quả</b> qua Zalo.</p>'}
-    <p style="margin-bottom:4px"><b>Dán các mã kết quả</b> (dán cả đoạn tin nhắn Zalo cũng được, nhiều mã cùng lúc):</p>
+   <div class="card" style="animation:none">
+    ${SHEET_URL?`<div class="row" style="justify-content:space-between;margin:0"><span><b>✅ Đã đăng nhập giáo viên.</b> <span class="muted" style="font-size:14px">Dữ liệu tự cập nhật từ Google Sheet${gvLoadedAt?' · lần cuối '+new Date(gvLoadedAt).toLocaleTimeString('vi-VN'):''}</span></span><span class="row" style="margin:0"><button type="button" class="btn-pri" id="gl">🔄 Cập nhật</button><button type="button" id="gout">🚪 Đăng xuất</button></span></div>`:'<p class="muted" style="font-size:14px">Chưa bật tự động gửi về Google Sheet (xem file hướng dẫn). Hiện học sinh gửi <b>mã kết quả</b> qua Zalo.</p>'}
+    <details${SHEET_URL?'':' open'}><summary style="cursor:pointer;font-weight:700;margin-top:8px">📋 Dán mã kết quả học sinh gửi qua Zalo</summary>
+    <p style="margin-bottom:4px">Dán cả đoạn tin nhắn Zalo cũng được, nhiều mã cùng lúc:</p>
     <textarea id="paste" style="width:100%;min-height:90px;font-family:'JetBrains Mono',monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
-    <div class="row"><button type="button" class="btn-pri" id="imp">➕ Thêm vào bảng</button><span class="fb" id="impMsg" style="margin:0"></span></div></div>
+    <div class="row"><button type="button" class="btn-pri" id="imp">➕ Thêm vào bảng</button></div></details><div class="fb" id="impMsg"></div></div>
    <div class="card" style="animation:none;margin-top:12px">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">2. Bảng thống kê (${n} học sinh)</h3>
      <div class="row" style="margin:0"><select id="fl"><option value="">Tất cả lớp</option>${lops.map(l=>`<option${l===gvLop?' selected':''}>${esc(l)}</option>`).join('')}</select><button type="button" id="csv">⬇️ Xuất Excel</button><button type="button" id="clr">🗑️</button></div></div>
@@ -1687,8 +1720,8 @@ function renderTeacher(){
   $('#imp').onclick=()=>{const codes=($('#paste').value.match(/CPP1-[A-Za-z0-9+/=]+/g)||[]);const list=[];let bad=0;codes.forEach(c=>{try{list.push(decRep(c));}catch(e){bad++;}});
     const m=gvAdd(list);const im=$('#impMsg');im.className='fb '+(list.length?'ok':'no');im.textContent=list.length?`Đã nhận ${list.length} mã (${m} mới/cập nhật)${bad?', '+bad+' mã lỗi':''}.`:'Không tìm thấy mã nào (mã bắt đầu bằng CPP1-).';if(list.length)setTimeout(renderTeacher,900);};
   if($('#gl'))$('#gl').onclick=async()=>{const im=$('#impMsg');im.className='fb info';im.textContent='Đang tải…';
-    try{const r=await fetch(SHEET_URL+'?key='+encodeURIComponent($('#gk').value));const j=await r.json();if(j.error)throw new Error(j.error);const list=j.map(x=>{try{return typeof x==='string'?JSON.parse(x):x;}catch(e){return null;}}).filter(Boolean);
-      const m=gvAdd(list);im.className='fb ok';im.textContent=`Đã tải ${list.length} học sinh (${m} cập nhật).`;setTimeout(renderTeacher,900);}catch(e){im.className='fb no';im.textContent='Không tải được: '+e.message;}};
+    try{const r=await gvLoad(gvSessKey());if(r.err){gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}renderTeacherLogin('Mã giáo viên đã thay đổi — vui lòng đăng nhập lại.');return;}im.className='fb ok';im.textContent=`Đã cập nhật ${r.n} học sinh.`;setTimeout(renderTeacher,700);}catch(e){im.className='fb no';im.textContent='📡 Không tải được, kiểm tra mạng.';}};
+  if($('#gout'))$('#gout').onclick=()=>{gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}clearInterval(gvTimer);if(confirm('Xoá luôn bảng dữ liệu học sinh đang lưu trên máy này?'))gvSave({});go('');};
   $('#fl').onchange=e=>{gvLop=e.target.value;renderTeacher();};
   $('#app').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{gvSort=gvSort.k===th.dataset.k?{k:th.dataset.k,dir:-gvSort.dir}:{k:th.dataset.k,dir:1};renderTeacher();});
   $('#app').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>{const r=d[tr.dataset.id];let bars='';for(let i=29;i>=0;i--){const dd=new Date(Date.now()-i*864e5),m=Math.round(((r.d||{})[dayKey(dd)]||0)/60);bars+=`<div title="${dd.getDate()}/${dd.getMonth()+1}: ${m} phút" style="flex:1;height:${Math.min(80,m*2)}px;min-height:2px;background:${m?'var(--pri)':'var(--line)'};border-radius:3px"></div>`;}
