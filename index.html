@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="author" content="Nguyễn Thanh Lương - GV Trường THCS Nhơn Mỹ">
-<title>C++ Vừa học vừa chơi</title>
+<title>Mr. Lương C++ · Vừa học vừa chơi</title>
+<meta name="description" content="Học lập trình C++ bằng mô phỏng, trò chơi và bài tập chấm tự động — Mr. Lương C++, Trường THCS Nhơn Mỹ.">
+<meta property="og:title" content="Mr. Lương C++ · Vừa học vừa chơi">
+<meta property="og:description" content="Học C++ từ con số 0 đến ôn thi học sinh giỏi: mô phỏng từng dòng lệnh, thí nghiệm, trò chơi, bài tập chấm tự động. Biên soạn: Nguyễn Thanh Lương — THCS Nhơn Mỹ.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +84,13 @@ header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);animation:pop .3s ease}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .card h2{margin:0 0 10px;font-size:22px;line-height:1.3}
+#cd{position:relative}
+.wm{display:block;text-align:right;margin-top:14px;font-size:12px;font-weight:700;color:var(--muted);opacity:.7;letter-spacing:.02em}
+.mrl{color:var(--pri)}
+.cert{border:3px double var(--pri);border-radius:18px;padding:22px 16px;margin:16px auto 6px;max-width:520px;background:var(--pri-bg)}
+.cert .t{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pri)}
+.cert .n{font-size:26px;font-weight:800;margin:6px 0}
+.cert .s{font-size:13px;color:var(--muted);margin-top:10px}
 .card p{margin:8px 0}
 .kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri)}
 .code{background:var(--code);color:var(--code-ink);border-radius:14px;padding:12px 0;font-family:"JetBrains Mono",monospace;font-size:14.5px;overflow-x:auto;margin:12px 0}
@@ -190,7 +201,7 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
   <button type="button" id="openExt">Mở bằng trình duyệt</button>
 </div>
 <header class="top"><div class="top-in">
-  <div class="brand" id="home">🧩 <span>C++ Vừa học vừa chơi</span></div>
+  <div class="brand" id="home">🧩 <span><b class="mrl">Mr. Lương</b> C++ · Vừa học vừa chơi</span></div>
   <span class="badge14" title="Mọi code chuẩn C++14 / C++17">C++14/17</span><button type="button" class="snd" id="snd" aria-label="Bật/tắt âm thanh">🔊</button><a class="pill" id="who" href="#thongke" hidden style="text-decoration:none"></a><span class="pill" id="xp">⭐ 0 XP</span>
 </div></header>
 <main class="wrap" id="app"></main>
@@ -252,10 +263,10 @@ const FX={ctx:null,
   soft(){this.tone([[740,.1]],'sine',.08);}
 };
 let combo=0,mTimer=null;
-const MSG={ok:['Chính xác! 🎉','Giỏi quá!','Chuẩn luôn!','Đầu óc lập trình viên đây rồi!','Tuyệt vời!','Máy tính cũng phải nể em!'],
+const MSG={ok:['Chính xác! 🎉','Giỏi quá!','Chuẩn luôn!','Đầu óc lập trình viên đây rồi!','Tuyệt vời!','Máy tính cũng phải nể em!','Mr. Lương khen em! 👏','Học trò của Mr. Lương có khác! 😎'],
   bad:['Gần đúng rồi, thử lại nhé!','Sai là cách học nhanh nhất 💪','Bình tĩnh đọc lại code nào!','Đừng nản, lần sau sẽ đúng!','Soi kỹ từng dòng xem!'],
   win:['Nhiệm vụ hoàn thành! 🚀','Em làm chủ được máy rồi!','Xuất sắc!'],
-  done:['Hoàn thành bài học! 🏆','Lên level rồi!','Quá đỉnh!'],
+  done:['Hoàn thành bài học! 🏆','Lên level rồi!','Quá đỉnh!','Mr. Lương tự hào về em! 🎓'],
   code:['Code chạy đúng hết test! 🥳','AC — Accepted! ✅','Lập trình viên thực thụ!']};
 const FACE={ok:['😄','😎','🤓','😁'],bad:['😅','🤔','🙃'],win:['🤩','🥳'],done:['🥳','🏆'],code:['🤖','🥳','😎'],combo:['🔥','🤩']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -355,10 +366,10 @@ const LESSONS=[
 using namespace std;
 int main() {
     cout << "Xin chao";
-    cout << " C++!" << endl;
+    cout << " Mr. Luong C++!" << endl;
     cout << 2 + 3;
     return 0;
-}`,run(c){c.step(2,'Chương trình luôn <b>bắt đầu</b> ở hàm <code>main()</code>. Hai dòng trên chỉ là “chuẩn bị đồ nghề”.');c.out('Xin chao');c.step(3,'In chữ <code>Xin chao</code>. Dấu nháy kép <b>không</b> được in ra.');c.out(' C++!\n');c.step(4,'In tiếp <code> C++!</code> ngay sau đó, rồi <code>endl</code> <b>xuống dòng</b>.');c.out('5');c.step(5,'Không có nháy kép → máy <b>tính</b> 2 + 3 rồi in <b>5</b>.');c.step(6,'<code>return 0;</code> báo “chạy xong, không lỗi”. Hết chương trình!');}},
+}`,run(c){c.step(2,'Chương trình luôn <b>bắt đầu</b> ở hàm <code>main()</code>. Hai dòng trên chỉ là “chuẩn bị đồ nghề”.');c.out('Xin chao');c.step(3,'In chữ <code>Xin chao</code>. Dấu nháy kép <b>không</b> được in ra.');c.out(' Mr. Luong C++!\n');c.step(4,'In tiếp <code> Mr. Luong C++!</code> ngay sau đó, rồi <code>endl</code> <b>xuống dòng</b>.');c.out('5');c.step(5,'Không có nháy kép → máy <b>tính</b> 2 + 3 rồi in <b>5</b>.');c.step(6,'<code>return 0;</code> báo “chạy xong, không lỗi”. Hết chương trình!');}},
  {t:'mcq',h:'Đoán màn hình',code:R`cout << "2 + 3";`,q:'Dòng lệnh trên in ra gì?',opts:['2 + 3','5','"2 + 3"','Báo lỗi'],a:0,why:'Thứ nằm trong nháy kép là <b>chữ</b> — in y nguyên, không tính toán.'},
  {t:'mcq',h:'Xuống dòng',code:R`cout << "A" << endl;
 cout << "B";
@@ -747,7 +758,8 @@ while (l <= r) {
 ];
 
 /* ================= BÀI TẬP TỰ VIẾT CODE ================= */
-const SOL=b=>`#include <bits/stdc++.h>
+const SOL=b=>`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
@@ -759,8 +771,8 @@ function RNG(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(se
 const RI=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
 const EX={
- l1:[{id:'e1',h:'✍️ Bài tập: Lời chào',desc:'<p>Viết chương trình in ra <b>hai dòng</b>: dòng 1 là <code>Xin chao</code>, dòng 2 là <code>Toi hoc C++</code>.</p>',tests:[['','Xin chao\nToi hoc C++','Ví dụ']],hint:'Dùng <code>cout &lt;&lt; "..." &lt;&lt; endl;</code> để xuống dòng.',sol:SOL(`    cout << "Xin chao" << endl;
-    cout << "Toi hoc C++" << endl;`)}],
+ l1:[{id:'e1',h:'✍️ Bài tập: Lời chào',desc:'<p>Viết chương trình in ra <b>hai dòng</b>: dòng 1 là <code>Xin chao</code>, dòng 2 là <code>Toi hoc C++ cung Mr. Luong</code>.</p><p class="muted">Gõ <b>không dấu</b> nhé — C++ in tiếng Việt có dấu dễ bị lỗi font trên máy chấm.</p>',tests:[['','Xin chao\nToi hoc C++ cung Mr. Luong','Ví dụ']],hint:'Dùng <code>cout &lt;&lt; "..." &lt;&lt; endl;</code> để xuống dòng.',sol:SOL(`    cout << "Xin chao" << endl;
+    cout << "Toi hoc C++ cung Mr. Luong" << endl;`)}],
  l2:[{id:'e2',h:'✍️ Bài tập: Tích hai số',desc:'<p>Đọc hai số nguyên a, b (−10⁹ ≤ a, b ≤ 10⁹). In ra <code>a * b</code>.</p>',show:2,tests:[['3 4','12','Ví dụ'],['-5 6','-30','Ví dụ'],['0 0','0','Nhỏ nhất'],['0 -1000000000','0','Đặc biệt: số 0'],['1000000000 1000000000','1000000000000000000','Lớn nhất'],['-1000000000 -1000000000','1000000000000000000','Đặc biệt: âm × âm'],['-1000000000 1000000000','-1000000000000000000','Đặc biệt: âm nhỏ nhất']],hint:'10⁹ × 10⁹ = 10¹⁸ vượt quá <code>int</code>! Dùng <code>long long</code>.',sol:SOL(`    long long a, b;
     cin >> a >> b;
     cout << a * b;`)}],
@@ -794,7 +806,8 @@ const EX={
     cout << d;`)}],
  l7:[{id:'e7',h:'✍️ Bài tập: Lớn nhất và vị trí',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). In giá trị lớn nhất và <b>vị trí đầu tiên</b> của nó (đánh số từ 1).</p>',show:2,tests:[['5\n3 9 2 9 1','9 2','Ví dụ'],['4\n-5 -2 -9 -2','-2 2','Ví dụ'],['1\n-4','-4 1','Nhỏ nhất: n = 1'],['3\n7 7 7','7 1','Đặc biệt: tất cả bằng nhau'],['4\n1 2 3 1000000000','1000000000 4','Đặc biệt: lớn nhất ở cuối'],['3\n-1000000000 -1000000000 -1000000000','-1000000000 1','Đặc biệt: toàn âm nhỏ nhất']],
    gen(){const r=RNG(7),n=100000,a=[];for(let i=0;i<n;i++)a.push(RI(r,-1e9,999999999));a[70001]=1e9;a[90000]=1e9;return [[n+'\n'+a.join(' '),'1000000000 70002','Lớn nhất: n = 10⁵']];},
-   hint:'Chỉ cập nhật khi <code>a[i] &gt; mx</code> (lớn hơn hẳn), không dùng &gt;=. Mảng khai báo đủ lớn: <code>int a[100005];</code> đặt <b>ngoài</b> main.',sol:`#include <bits/stdc++.h>
+   hint:'Chỉ cập nhật khi <code>a[i] &gt; mx</code> (lớn hơn hẳn), không dùng &gt;=. Mảng khai báo đủ lớn: <code>int a[100005];</code> đặt <b>ngoài</b> main.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int a[100005];
@@ -808,7 +821,8 @@ int main() {
     cout << mx << " " << vt;
     return 0;
 }`}],
- l8:[{id:'e8',h:'✍️ Bài tập: Hàm tổng chữ số',desc:'<p>Viết hàm <code>int tongChuSo(long long n)</code>. Đọc n (0 ≤ n ≤ 10¹⁸), in tổng các chữ số.</p>',show:2,tests:[['1234','10','Ví dụ'],['5','5','Ví dụ'],['0','0','Nhỏ nhất: số 0'],['1000000000000000000','1','Lớn nhất'],['999999999999999999','162','Đặc biệt: toàn chữ số 9'],['10203','6','Đặc biệt: có chữ số 0']],hint:'Số lớn tới 10¹⁸ nên tham số phải là <code>long long</code>.',sol:`#include <bits/stdc++.h>
+ l8:[{id:'e8',h:'✍️ Bài tập: Hàm tổng chữ số',desc:'<p>Viết hàm <code>int tongChuSo(long long n)</code>. Đọc n (0 ≤ n ≤ 10¹⁸), in tổng các chữ số.</p>',show:2,tests:[['1234','10','Ví dụ'],['5','5','Ví dụ'],['0','0','Nhỏ nhất: số 0'],['1000000000000000000','1','Lớn nhất'],['999999999999999999','162','Đặc biệt: toàn chữ số 9'],['10203','6','Đặc biệt: có chữ số 0']],hint:'Số lớn tới 10¹⁸ nên tham số phải là <code>long long</code>.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int tongChuSo(long long n) {
@@ -864,7 +878,8 @@ int main() {
     cout << gt << " " << sl;`)}],
  l13:[{id:'e13a',h:'✍️ Bài tập: Đếm số nguyên tố',desc:'<p>Đọc n (1 ≤ n ≤ 1000) và n số nguyên (0 ≤ aᵢ ≤ 2·10⁹). In số lượng số nguyên tố.</p>',show:2,tests:[['6\n2 3 4 5 9 1','3','Ví dụ'],['3\n1 0 1','0','Ví dụ'],['1\n0','0','Nhỏ nhất'],['1\n2','1','Đặc biệt: 2 là số nguyên tố chẵn duy nhất'],['3\n4 9 25','0','Đặc biệt: bình phương số nguyên tố'],['1\n2147483647','1','Đặc biệt: số nguyên tố lớn']],
    gen(){let p=44721;while(!isP(p))p--;const r=RNG(13),n=1000,a=[p*p];while(a.length<n)a.push(RI(r,19e8,2e9));const c=a.filter(isP).length;return [[n+'\n'+a.join(' '),String(c),'Lớn nhất: 1000 số gần 2·10⁹'],['2\n'+p*p+' '+(p*p+0),'0','Đặc biệt: p² gần 2·10⁹ (bẫy i * i < n)']];},
-   hint:'Viết hàm <code>bool laNT(long long n)</code>, lặp <code>i * i &lt;= n</code> (có dấu =) với i kiểu <code>long long</code> để không bị tràn.',sol:`#include <bits/stdc++.h>
+   hint:'Viết hàm <code>bool laNT(long long n)</code>, lặp <code>i * i &lt;= n</code> (có dấu =) với i kiểu <code>long long</code> để không bị tràn.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 bool laNT(long long n) {
@@ -905,7 +920,8 @@ int main() {
     cout << kq;`)}],
  l15:[{id:'e15',h:'✍️ Bài tập: Sắp xếp hai chiều',desc:'<p>Đọc n (1 ≤ n ≤ 1000) và n số nguyên (|aᵢ| ≤ 10⁹). Dòng 1 in dãy tăng dần, dòng 2 in dãy giảm dần.</p>',show:1,tests:[['5\n3 1 4 1 5','1 1 3 4 5\n5 4 3 1 1','Ví dụ'],['1\n7','7\n7','Nhỏ nhất'],['4\n-2 10 0 -8','-8 -2 0 10\n10 0 -2 -8','Đặc biệt: số âm'],['3\n5 5 5','5 5 5\n5 5 5','Đặc biệt: bằng nhau'],['4\n1 2 3 4','1 2 3 4\n4 3 2 1','Đặc biệt: đã sắp sẵn']],
    gen(){const r=RNG(15),n=1000,a=[];for(let i=0;i<n;i++)a.push(RI(r,-1e9,1e9));const b=a.slice().sort((x,y)=>x-y);return [[n+'\n'+a.join(' '),b.join(' ')+'\n'+b.slice().reverse().join(' '),'Lớn nhất: n = 1000']];},
-   hint:'<code>sort(a, a + n)</code> rồi in xuôi; sau đó in ngược (hoặc dùng <code>greater&lt;int&gt;()</code>).',sol:`#include <bits/stdc++.h>
+   hint:'<code>sort(a, a + n)</code> rồi in xuôi; sau đó in ngược (hoặc dùng <code>greater&lt;int&gt;()</code>).',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int a[100005];
@@ -923,7 +939,8 @@ int main() {
 }`},
   {id:'e15b',h:'✍️ Bài tập: Phần tử nhỏ thứ k',desc:'<p>Đọc n, k (1 ≤ k ≤ n ≤ 10⁵) và n số nguyên (|aᵢ| ≤ 10⁹). In số <b>nhỏ thứ k</b> và số <b>lớn thứ k</b> (tính cả các số trùng nhau).</p><p>⚠️ Với n = 10⁵, sắp xếp nổi bọt O(n²) sẽ quá thời gian — hãy dùng <code>sort</code>.</p>',show:1,tests:[['6 2\n5 1 9 3 7 3','3 7','Ví dụ'],['1 1\n-4','-4 -4','Nhỏ nhất'],['4 2\n8 8 8 8','8 8','Đặc biệt: bằng nhau'],['5 5\n3 -1 2 10 0','10 -1','Đặc biệt: k = n']],
    gen(){const r=RNG(151),n=100000,k=31337,a=[];for(let i=0;i<n;i++)a.push(RI(r,-1e9,1e9));const b=a.slice().sort((x,y)=>x-y);return [[n+' '+k+'\n'+a.join(' '),b[k-1]+' '+b[n-k],'Lớn nhất: n = 10⁵']];},
-   hint:'Sau khi <code>sort(a, a + n)</code> tăng dần: nhỏ thứ k là <code>a[k-1]</code>, lớn thứ k là <code>a[n-k]</code>.',sol:`#include <bits/stdc++.h>
+   hint:'Sau khi <code>sort(a, a + n)</code> tăng dần: nhỏ thứ k là <code>a[k-1]</code>, lớn thứ k là <code>a[n-k]</code>.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int a[100005];
@@ -1310,7 +1327,8 @@ function showDiags(r){
   return h;
 }
 const KEYS=[['{','{'],['}','}'],['( )','(|)'],[';',';'],['<<',' << '],['>>',' >> '],['" "','"|"'],['=',' = '],['==',' == '],['!=',' != '],['<',' < '],['>',' > '],['<=',' <= '],['>=',' >= '],['+',' + '],['-',' - '],['*',' * '],['/',' / '],['%',' % '],['[ ]','[|]'],['&&',' && '],['||',' || '],['++','++'],['⇥','    '],['cin','cin >> '],['cout','cout << '],['endl',' << endl;'],['int','int '],['long long','long long '],['if','if (|) '],['else','else '],['for','for (int i = 1; i <= |; i++) '],['while','while (|) ']];
-const STARTER=`#include <bits/stdc++.h>
+const STARTER=`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
@@ -1390,7 +1408,7 @@ function setNext(ok,hint){$('#next').disabled=!ok;$('#hint').innerHTML=hint||'';
 function renderCard(){
   const L=cur.lesson,c=L.cards[cur.idx],n=L.cards.length;
   const app=$('#app');
-  app.innerHTML=`<div class="row" style="margin:6px 0 16px"><div class="prog"><i style="width:${cur.idx/n*100}%"></i></div><span class="muted" style="font-size:14px;font-weight:600">${cur.idx+1}/${n}</span></div><div class="card" id="cd"><div class="kicker">${L.ic} ${esc(L.title)}</div><h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}<div id="body"></div></div>`;
+  app.innerHTML=`<div class="row" style="margin:6px 0 16px"><div class="prog"><i style="width:${cur.idx/n*100}%"></i></div><span class="muted" style="font-size:14px;font-weight:600">${cur.idx+1}/${n}</span></div><div class="card" id="cd"><div class="kicker">${L.ic} ${esc(L.title)}</div><h2>${c.h}</h2>${c.p?`<p>${c.p}</p>`:''}<div id="body"></div><span class="wm">© Mr. Lương C++ · THCS Nhơn Mỹ</span></div>`;
   const body=$('#body');cur.tries=0;
   const pass=(xp,kind)=>{if(!cur.unlocked){cur.unlocked=true;if(xp){addXP(xp);logAns(1);}if(kind)react(kind);else if(xp>=15)react('win');else if(xp>=10)react('ok');else if(xp>0)react('soft');}setNext(true,'');};
   setNext(false,'');cur.unlocked=false;
@@ -1441,7 +1459,7 @@ $('#next').onclick=()=>{
   const first=!S.done[cur.lesson.id];S.done[cur.lesson.id]=S.done[cur.lesson.id]>1?S.done[cur.lesson.id]:Date.now();save();if(first)addXP(20);react('done');syncNow();
   cur.finished=true;
   const nx=LESSONS[LESSONS.indexOf(cur.lesson)+1];
-  $('#app').innerHTML=`<div class="card done-screen"><div class="em">🏆</div><h2>Hoàn thành “${esc(cur.lesson.title)}”!</h2><p class="muted">Tổng điểm của em: <b>${S.xp} XP</b></p>
+  $('#app').innerHTML=`<div class="card done-screen"><div class="em">🏆</div><h2>Hoàn thành “${esc(cur.lesson.title)}”!</h2><div class="cert"><div class="t">Giấy khen · Mr. Lương C++</div><div class="muted">Chúc mừng học sinh</div><div class="n">${esc(S.profile?S.profile.ten:"")}</div><div>${S.profile?"Lớp "+esc(S.profile.lop)+" · ":""}đã hoàn thành bài <b>${esc(cur.lesson.title)}</b></div><div class="s">Ngày ${new Date().toLocaleDateString("vi-VN")} · Giáo viên: Nguyễn Thanh Lương — THCS Nhơn Mỹ</div></div><p class="muted">Tổng điểm của em: <b>${S.xp} XP</b></p>
    <div class="row" style="justify-content:center;margin-top:16px">${nx?`<button type="button" class="btn-pri" id="nx">Bài tiếp: ${nx.ic} ${esc(nx.title)}</button>`:''}<button type="button" id="ar">⚡ Đấu trường tốc độ</button></div></div>`;
   setNext(true,'');$('#next').textContent='Về trang chủ';
   if(nx)$('#nx').onclick=()=>go(nx.id);$('#ar').onclick=()=>go('arcade');
@@ -1452,7 +1470,7 @@ $('#back').onclick=()=>{if(cur&&!cur.finished&&cur.idx>0){cur.idx--;renderCard()
 function renderHome(){
   cur=null;$('#bottom').hidden=true;
   const nd=LESSONS.filter(l=>S.done[l.id]).length;
-  $('#app').innerHTML=`<section class="hero"><h1>Học C++ bằng cách <span style="color:var(--pri)">nhìn máy chạy</span> từng dòng</h1>
+  $('#app').innerHTML=`<section class="hero"><div class="kicker">Mr. Lương C++ · THCS Nhơn Mỹ</div><h1>Học C++ bằng cách <span style="color:var(--pri)">nhìn máy chạy</span> từng dòng</h1>
    <p>Mỗi bài là chuỗi thẻ ngắn: xem mô phỏng bộ nhớ, làm thí nghiệm, đoán kết quả, ghép code và <b>tự viết code chạy ngay trên trang</b>. Mọi code đều chuẩn <b>C++14 / C++17</b> — chạy được trên Code::Blocks, Dev-C++ và phần mềm chấm Themis. Tiến độ tự lưu trên máy em.</p>
    <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
    <button type="button" class="lcard" data-id="thongke" style="margin-top:18px"><span class="ic">📊</span><span><h3>Thống kê học tập của em</h3><p>Thời gian học, số ngày học, tỉ lệ đúng · Gửi kết quả cho thầy cô</p></span><span class="st">▶</span></button>
@@ -1514,7 +1532,7 @@ function playArcade(){
       else{FX.bad();b.classList.add('wrong');streak=0;t-=3;$('#qa').querySelector(`[data-i="0"]`).classList.add('right');}
       $('#sc').textContent=score+' điểm';tick();if(t>0)setTimeout(next,+b.dataset.i===g.a?350:1300);};}
   function end(){const rec=score>(S.best||0);if(rec){S.best=score;react('done');}if(score)addXP(score*2);save();
-    $('#app').innerHTML=`<div class="card done-screen"><div class="em">${rec?'🥇':'⏱️'}</div><h2>Hết giờ! ${score} điểm</h2><p>${rec?'Kỷ lục mới!':'Kỷ lục: '+S.best}</p><div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="ag">Chơi lại</button><button type="button" id="hm">Trang chủ</button></div></div>`;
+    $('#app').innerHTML=`<div class="card done-screen"><div class="em">${rec?'🥇':'⏱️'}</div><div class="kicker">Đấu trường Mr. Lương C++</div><h2>Hết giờ! ${score} điểm</h2><p>${rec?'Kỷ lục mới!':'Kỷ lục: '+S.best}</p><div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="ag">Chơi lại</button><button type="button" id="hm">Trang chủ</button></div></div>`;
     $('#ag').onclick=playArcade;$('#hm').onclick=()=>go('');}
   next();
   window._arcadeStop=()=>clearInterval(iv);
@@ -1679,7 +1697,7 @@ function renderTeacher(){
      <p style="font-size:14px">Bài code đã đạt: ${(r.E||[]).length?(r.E||[]).map(id=>{const e=Object.values(EX).flat().find(x=>x.id===id);return e?esc(e.h.replace(/^✍️ (Bài tập( thi thử)?: )?/,'')):id;}).join(', '):'chưa có'}</p></div>`;$('#det').scrollIntoView({behavior:'smooth'});});
   $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const lines=[['Họ tên','Lớp','Trường','Học lần cuối','Số ngày học (7 ngày qua)','Tổng số ngày học','Tổng thời gian (phút)','Lượt trả lời','Tỉ lệ đúng lần đầu (%)','Bài học xong','Bài code đạt','Kết quả','Ngày gửi'].map(q).join(',')];
     rows.forEach(x=>lines.push([x.ten,x.lop,x.r.p.truong||'',x.last?new Date(x.last).toLocaleDateString('vi-VN'):'chưa học',x.last7,x.days,Math.round(x.sec/60),x.ans,x.facc<0?'':x.facc,x.lessons,x.ex,x.status,new Date(x.sent).toLocaleDateString('vi-VN')].map(q).join(',')));
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='thong-ke-hoc-sinh-'+today()+'.csv';a.click();};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='MrLuongCpp-thong-ke-hoc-sinh-'+today()+'.csv';a.click();};
   $('#clr').onclick=()=>{if(confirm('Xoá toàn bộ dữ liệu học sinh đã nhận trên máy này?')){gvSave({});renderTeacher();}};
   $('#hm').onclick=()=>go('');window.scrollTo(0,0);
 }
@@ -1701,6 +1719,9 @@ function route(){
 window.addEventListener('hashchange',route);
 $('#home').onclick=()=>go('');
 $('#snd').onclick=()=>{S.sound=FX.on()?0:1;save();$('#snd').textContent=FX.on()?'🔊':'🔇';if(FX.on())FX.ok();};$('#snd').textContent=FX.on()?'🔊':'🔇';
+document.addEventListener('copy',e=>{const t=String(document.getSelection()||'');const ae=document.activeElement;
+  if(t.length<40||(ae&&ae.id==='ed')||(ae&&ae.id==='code')||(ae&&ae.id==='paste'))return;
+  e.clipboardData.setData('text/plain',t+'\n\n— Nguồn: Mr. Lương C++ (Nguyễn Thanh Lương, THCS Nhơn Mỹ) · '+location.href.split('#')[0]);e.preventDefault();});
 save();route();
 
 /* ===== Mở từ Zalo/Facebook: gợi ý mở bằng trình duyệt thật ===== */
