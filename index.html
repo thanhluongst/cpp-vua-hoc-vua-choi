@@ -1812,7 +1812,7 @@ function renderTeacher(){
   const n=rows.length,avg=f=>n?Math.round(rows.reduce((a,x)=>a+Math.max(0,x[f]),0)/n):0;
   $('#app').innerHTML=`<section class="hero"><h1>👩‍🏫 Trang giáo viên</h1><p>Tổng hợp kết quả học sinh gửi về. Dữ liệu lưu trên trình duyệt của máy thầy cô.</p></section>
    <div class="card" style="animation:none">
-    ${SHEET_URL?`<div class="row" style="justify-content:space-between;margin:0"><span><b>✅ Đã đăng nhập giáo viên.</b> <span class="muted" style="font-size:14px">Dữ liệu tự cập nhật từ Google Sheet${gvLoadedAt?' · lần cuối '+new Date(gvLoadedAt).toLocaleTimeString('vi-VN'):''}</span></span><span class="row" style="margin:0"><button type="button" class="btn-pri" id="gl">🔄 Cập nhật</button><button type="button" id="gout">🚪 Đăng xuất</button></span></div>`:'<p class="muted" style="font-size:14px">Chưa bật tự động gửi về Google Sheet (xem file hướng dẫn). Hiện học sinh gửi <b>mã kết quả</b> qua Zalo.</p>'}
+    ${SHEET_URL?`<div class="row" style="justify-content:space-between;margin:0"><span><b>✅ Đã đăng nhập giáo viên.</b> <span class="muted" style="font-size:14px">Dữ liệu tự cập nhật từ Google Sheet${gvLoadedAt?' · lần cuối '+new Date(gvLoadedAt).toLocaleTimeString('vi-VN'):''}</span></span><span class="row" style="margin:0"><button type="button" class="btn-pri" id="gl">🔄 Cập nhật</button><button type="button" onclick="go('thuam')">🎙️ Thu âm giọng cho video</button><button type="button" id="gout">🚪 Đăng xuất</button></span></div>`:'<p class="muted" style="font-size:14px">Chưa bật tự động gửi về Google Sheet (xem file hướng dẫn). Hiện học sinh gửi <b>mã kết quả</b> qua Zalo.</p>'}
     <details${SHEET_URL?'':' open'}><summary style="cursor:pointer;font-weight:700;margin-top:8px">📋 Dán link / mã kết quả học sinh gửi qua Zalo</summary>
     <p style="margin-bottom:4px">Dán link kết quả học sinh gửi (dán cả đoạn tin nhắn Zalo cũng được, nhiều link cùng lúc). Thầy cô cũng có thể <b>quét mã QR</b> của học sinh bằng camera — kết quả tự vào bảng.</p>
     <textarea id="paste" style="width:100%;min-height:90px;font-family:'JetBrains Mono',monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
@@ -1979,13 +1979,19 @@ function mountVideo(el,vid,onDone){
     const nx=()=>{if(t!==token){clearTimeout(guard);fin();return;}if(i>=parts.length){clearTimeout(guard);fin();return;}
       const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=TTS.v;u.lang=TTS.v.lang;u.rate=rate;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);};
     speechSynthesis.cancel();nx();});
-  const stopAll=()=>{token++;if('speechSynthesis' in window)speechSynthesis.cancel();const q=$$('.vp-q');if(q)q.remove();};
+  let au=null;
+  const say=async(text,i,t)=>{const url=voiceOn?await sceneAudio(vid,i):null;
+    if(url){const ok=await new Promise(res=>{if(t!==token)return res(null);au=new Audio(url);au.playbackRate=rate;au.preservesPitch=true;
+        au.onended=()=>res(t===token);au.onerror=()=>res('err');au.play().catch(()=>res('err'));});
+      if(ok!=='err')return ok;}
+    return speak(text,t);};
+  const stopAll=()=>{if(au){au.pause();au=null;}token++;if('speechSynthesis' in window)speechSynthesis.cancel();const q=$$('.vp-q');if(q)q.remove();};
   const setPlay=p=>{playing=p;$$('.play').textContent=p?'⏸':'▶';};
   async function runScene(){
     if(k>=sc.length){setPlay(false);tx.textContent='🎉 Hết video! Em có thể xem lại bất kỳ cảnh nào, hoặc bấm “Tiếp tục” để làm bài.';bar();tm();if(!reached){reached=true;onDone&&onDone();}return;}
     const t=++token,s=sc[k];bar();tm();
     if(s.clear)codeArr=[];if(s.board)bd.innerHTML=s.board;drawCode();
-    tx.textContent=s.say;const talk=speak(s.say,t);
+    tx.textContent=s.say;const talk=say(s.say,k,t);
     for(const c of (s.code||[])){codeArr.push({s:''});const idx=codeArr.length-1;
       for(let j=1;j<=c.length;j++){codeArr[idx].s=c.slice(0,j);drawCode(idx);if(!await sleep(38/rate,t))return;}
       drawCode();if(!await sleep(250/rate,t))return;}
@@ -2019,6 +2025,81 @@ function mountVideo(el,vid,onDone){
   window._vidStop=el._stop;
 }
 
+
+/* ---- giọng thật của thầy: file ghi âm (trên máy thầy: IndexedDB; trên web: audio/<video>/<cảnh>.mp3) ---- */
+Object.keys(VIDEOS).forEach(k=>VIDEOS[k].id=k);
+const REC={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,no)=>{const r=indexedDB.open('cpp-vhvc-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{this.db=r.result;ok(this.db);};r.onerror=()=>no(r.error);});},
+  async get(k){try{const db=await this.open();return await new Promise(ok=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null;}},
+  async put(k,v){const db=await this.open();return new Promise(ok=>{const tx=db.transaction('a','readwrite');v?tx.objectStore('a').put(v,k):tx.objectStore('a').delete(k);tx.oncomplete=ok;});}};
+const recKey=(vid,i)=>vid+'-'+String(i+1).padStart(2,'0');
+async function sceneAudio(vid,i){
+  const b=await REC.get(recKey(vid.id,i));if(b)return URL.createObjectURL(b);
+  if(vid.audio)return `audio/${vid.id}/${String(i+1).padStart(2,'0')}.mp3`;
+  return null;}
+
+/* gói nhiều file thành một .zip (không nén) để thầy tải về một lần */
+function makeZip(files){const enc=new TextEncoder();const crcT=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0;}
+  const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+  const parts=[],cen=[];let off=0;
+  const h=(n,len)=>{const a=new Uint8Array(len);let x=n;for(let i=0;i<len;i++){a[i]=x&255;x=Math.floor(x/256);}return a;};
+  for(const f of files){const name=enc.encode(f.name),d=f.data,c=crc(d);
+    const loc=[h(0x04034b50,4),h(20,2),h(0,2),h(0,2),h(0,2),h(0,2),h(c,4),h(d.length,4),h(d.length,4),h(name.length,2),h(0,2),name,d];
+    cen.push([h(0x02014b50,4),h(20,2),h(20,2),h(0,2),h(0,2),h(0,2),h(0,2),h(c,4),h(d.length,4),h(d.length,4),h(name.length,2),h(0,2),h(0,2),h(0,2),h(0,2),h(0,4),h(off,4),name]);
+    loc.forEach(p=>{parts.push(p);off+=p.length;});}
+  let cs=0;cen.forEach(c=>c.forEach(p=>{parts.push(p);cs+=p.length;}));
+  parts.push(h(0x06054b50,4),h(0,2),h(0,2),h(files.length,2),h(files.length,2),h(cs,4),h(off,4),h(0,2));
+  return new Blob(parts,{type:'application/zip'});}
+
+let recVid='n1';
+async function renderRecorder(){
+  if(SHEET_URL&&!gvSessKey()){renderTeacherLogin('Đăng nhập giáo viên để thu âm giọng cho video.');return;}
+  cur=null;$('#bottom').hidden=true;if(window._vidStop){window._vidStop();window._vidStop=null;}
+  const vid=VIDEOS[recVid],sc=vid.scenes;
+  const have=await Promise.all(sc.map((s,i)=>REC.get(recKey(vid.id,i)).then(b=>!!b)));
+  const nHave=have.filter(Boolean).length;
+  $('#app').innerHTML=`<section class="hero"><h1>🎙️ Thu âm giọng thầy cho video</h1><p>Đọc to từng đoạn lời giảng. Giọng được lưu ngay trên máy này để thầy nghe thử trong video. Thu đủ thì bấm <b>Tải tất cả</b> và gửi file .zip cho người làm trang để đưa lên web — khi đó học sinh dùng <b>mọi trình duyệt</b> đều nghe giọng thầy.</p></section>
+   <div class="card" style="animation:none"><div class="row" style="justify-content:space-between;margin:0">
+     <label>Video: <select id="rv">${Object.values(VIDEOS).map(v=>`<option value="${v.id}"${v.id===recVid?' selected':''}>${esc(v.title)}</option>`).join('')}</select></label>
+     <b>${nHave}/${sc.length} đoạn đã thu</b></div>
+    <div class="prog" style="margin:10px 0"><i style="width:${nHave*100/sc.length}%"></i></div>
+    <p class="muted" style="font-size:14px">Mẹo: ngồi chỗ yên tĩnh, để micro cách miệng khoảng một gang tay. Đọc tự nhiên như đang giảng, có thể nói khác chữ một chút cũng được. Thu lại bao nhiêu lần cũng được.</p></div>
+   ${sc.map((s,i)=>`<div class="card" style="animation:none;margin-top:10px" data-sc="${i}">
+     <div class="row" style="justify-content:space-between;margin:0"><b>Đoạn ${i+1}${s.quiz?' · có câu hỏi':''}</b><span class="st">${have[i]?'✅ Đã thu':'⚪ Chưa thu'}</span></div>
+     <p style="font-size:17px;line-height:1.6;margin:8px 0">${esc(s.say)}</p>
+     <div class="row" style="margin:0"><button type="button" class="btn-pri rc">🎙️ Thu</button><button type="button" class="pl"${have[i]?'':' disabled'}>▶ Nghe lại</button><button type="button" class="dl"${have[i]?'':' disabled'}>🗑️</button><span class="tmr muted"></span></div></div>`).join('')}
+   <div class="card" style="animation:none;margin-top:12px"><div class="row" style="margin:0;flex-wrap:wrap">
+     <button type="button" class="btn-pri" id="rz"${nHave?'':' disabled'}>⬇️ Tải tất cả (.zip)</button>
+     <button type="button" id="rp">📺 Xem thử video với giọng thầy</button>
+     <button type="button" id="rh">← Trang giáo viên</button></div><div id="rpv" style="margin-top:12px"></div><div class="fb" id="rmsg"></div></div>`;
+  $('#rv').onchange=e=>{recVid=e.target.value;renderRecorder();};
+  $('#rh').onclick=()=>go('giaovien');
+  $('#rp').onclick=()=>{mountVideo($('#rpv'),vid,null);$('#rpv').scrollIntoView({behavior:'smooth'});};
+  $('#rz').onclick=async()=>{const files=[];for(let i=0;i<sc.length;i++){const b=await REC.get(recKey(vid.id,i));if(b){const ext=/mp4|aac|m4a/.test(b.type)?'m4a':/ogg/.test(b.type)?'ogg':'webm';files.push({name:`${recKey(vid.id,i)}.${ext}`,data:new Uint8Array(await b.arrayBuffer())});}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(makeZip(files));a.download=`MrLuong-giong-${vid.id}.zip`;a.click();
+    const m=$('#rmsg');m.className='fb ok';m.textContent=`Đã tải ${files.length} đoạn. Gửi file MrLuong-giong-${vid.id}.zip cho người làm trang (hoặc để trong thư mục Tải xuống và báo lại).`;};
+  let mr=null,stream=null,timer=null;
+  document.querySelectorAll('[data-sc]').forEach(card=>{const i=+card.dataset.sc,key=recKey(vid.id,i),q=s=>card.querySelector(s);
+    q('.rc').onclick=async()=>{
+      if(mr&&mr.state==='recording'){if(mr._i===i)mr.stop();return;}
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}
+      catch(e){alert('Không mở được micro. Thầy cho phép trang dùng micro (biểu tượng 🔒 cạnh địa chỉ web) rồi thử lại.');return;}
+      const mime=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus',''].find(m=>!m||MediaRecorder.isTypeSupported(m));
+      mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);mr._i=i;const chunks=[];
+      mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+      mr.onstop=async()=>{clearInterval(timer);stream.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+        await REC.put(key,b);q('.rc').textContent='🎙️ Thu lại';q('.st').textContent='✅ Đã thu';q('.pl').disabled=false;q('.dl').disabled=false;q('.tmr').textContent='';$('#rz').disabled=false;
+        const n=(await Promise.all(sc.map((s,j)=>REC.get(recKey(vid.id,j))))).filter(Boolean).length;const nx=card.nextElementSibling;
+        if(nx&&nx.dataset.sc)nx.scrollIntoView({behavior:'smooth',block:'center'});
+        document.querySelector('.hero+.card b').textContent=`${n}/${sc.length} đoạn đã thu`;document.querySelector('.hero+.card .prog i').style.width=n*100/sc.length+'%';};
+      mr.start();const t0=Date.now();q('.rc').textContent='⏹ Dừng';q('.st').textContent='🔴 Đang thu…';
+      timer=setInterval(()=>q('.tmr').textContent=((Date.now()-t0)/1000).toFixed(0)+' giây',300);};
+    q('.pl').onclick=async()=>{const b=await REC.get(key);if(b){const a=new Audio(URL.createObjectURL(b));a.play();}};
+    q('.dl').onclick=async()=>{if(!confirm('Xoá đoạn ghi âm này?'))return;await REC.put(key,null);renderRecorder();};
+  });
+  window.scrollTo(0,0);
+}
+
 /* ================= ĐIỀU HƯỚNG ================= */
 function go(h){location.hash=h?'#'+h:'#';if(!h)route();}
 function route(){
@@ -2029,6 +2110,7 @@ function route(){
   if(h.startsWith('nhan=')){receiveLink(h.slice(5));return;}
   if(h==='giaovien-nhan'){return;}
   if(h==='giaovien'){renderTeacher();return;}
+  if(h==='thuam'){renderRecorder();return;}
   if(!S.profile){renderLogin();return;}
   if(h==='thongke'){renderStats();return;}
   if(h==='arcade')renderArcade();
