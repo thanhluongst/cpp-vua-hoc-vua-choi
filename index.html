@@ -1604,10 +1604,38 @@ function calcStats(s){
   const status=fv.length<15?'Chưa đủ dữ liệu':facc>=85?'Tốt':facc>=65?'Đạt':'Chưa đạt';
   return {sec,nDays,last7,ans,ok,acc,qs:fv.length,facc,lessons,ex,status,lastSeen,per,xp:s.xp||0,best:s.best||0};
 }
-function makeReport(){const st=calcStats(S),d={};for(let i=0;i<60;i++){const k=dayKey(new Date(Date.now()-i*864e5));if(S.days[k])d[k]=S.days[k];}
+function makeReport(){const st=calcStats(S),d={};for(let i=0;i<40;i++){const k=dayKey(new Date(Date.now()-i*864e5));if(S.days[k])d[k]=S.days[k];}
   return {v:1,p:S.profile,s:{sec:st.sec,days:st.nDays,last7:st.last7,ans:st.ans,acc:st.acc,qs:st.qs,facc:st.facc,lessons:st.lessons,ex:st.ex,status:st.status,xp:st.xp,best:st.best,last:st.lastSeen},d,per:st.per,L:Object.keys(S.done||{}),E:Object.keys(S.solved||{}),t:Date.now()};}
 const encRep=r=>'CPP1-'+btoa(unescape(encodeURIComponent(JSON.stringify(r))));
 function decRep(code){return JSON.parse(decodeURIComponent(escape(atob(code.replace(/^CPP1-/,'')))));}
+const b64u=u8=>{let b='';u8.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0));};
+async function pipeZ(u8,Ctor,fmt){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new Ctor(fmt))).arrayBuffer());}
+async function encRep2(r){const raw=new TextEncoder().encode(JSON.stringify(r));
+  if(window.CompressionStream){try{return 'CPP2-'+b64u(await pipeZ(raw,CompressionStream,'deflate-raw'));}catch(e){}}return encRep(r);}
+async function decAny(code){if(code.startsWith('CPP1-'))return decRep(code);
+  return JSON.parse(new TextDecoder().decode(await pipeZ(ub64(code.slice(5)),DecompressionStream,'deflate-raw')));}
+const repLink=code=>location.href.split('#')[0].split('?')[0]+'#nhan='+code;
+let qrLib=null;
+function loadQR(){if(window.qrcode)return Promise.resolve();if(qrLib)return qrLib;
+  qrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';sc.onload=ok;sc.onerror=()=>{qrLib=null;no();};document.head.appendChild(sc);});return qrLib;}
+async function qrSvg(text){await loadQR();const q=qrcode(0,'L');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true});}
+/* giáo viên quét QR → mở link #nhan=… → lưu vào bảng và gửi lên Google Sheet */
+async function receiveLink(code){
+  cur=null;$('#bottom').hidden=true;
+  let r;try{r=await decAny(code);}catch(e){$('#app').innerHTML='<div class="card" style="text-align:center;max-width:480px;margin:30px auto"><div style="font-size:50px">⚠️</div><h2>Mã không đọc được</h2><p class="muted">Mã QR có thể bị cắt hoặc hỏng. Nhờ học sinh tạo lại mã.</p><button type="button" class="btn-pri" onclick="go(\'\')">Về trang chủ</button></div>';return;}
+  gvAdd([r]);
+  if(SHEET_URL)fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)}).catch(()=>{});
+  const s2=r.s||{};const col={'Tốt':'var(--ok)','Đạt':'var(--pri)','Chưa đạt':'var(--bad)'}[s2.status]||'var(--muted)';
+  $('#app').innerHTML=`<div class="card" style="text-align:center;max-width:480px;margin:30px auto"><div style="font-size:54px">📥</div><h2>Đã nhận kết quả</h2>
+   <div class="cert" style="text-align:center"><div class="t">Kết quả học tập · Mr. Lương C++</div><div class="n">${esc(r.p.ten)}</div><div>Lớp ${esc(r.p.lop)} · ${esc(r.p.truong||'')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:14px;text-align:left">
+    <span>⏱️ ${fmtDur(s2.sec||0)}</span><span>📅 ${s2.days||0} ngày học</span><span>🎯 Đúng lần đầu: ${s2.qs?s2.facc+'%':'—'}</span><span>📘 ${s2.lessons||0}/${LESSONS.length} bài</span><span>💻 ${s2.ex||0} bài code</span><span>🏅 <b style="color:${col}">${esc(s2.status||'')}</b></span></div>
+   <div class="s">Tạo lúc ${new Date(r.t).toLocaleString('vi-VN')}</div></div>
+   <p class="muted" style="font-size:14px">${SHEET_URL?'Đã lưu vào bảng điểm Google Sheet của thầy cô.':'Đã lưu vào Trang giáo viên trên máy này.'}</p>
+   <button type="button" class="btn-pri" onclick="go('giaovien')">👩‍🏫 Mở Trang giáo viên</button></div>`;
+  history.replaceState(null,'',location.pathname+'#giaovien-nhan');
+}
 let lastSync=0;
 function syncNow(){if(!SHEET_URL||!S.profile)return;lastSync=Date.now();
   fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(makeReport())}).then(()=>{S.lastSync=Date.now();save();}).catch(()=>{});}
@@ -1659,15 +1687,30 @@ function renderStats(){
    <div class="card" style="animation:none;margin-top:12px;overflow-x:auto"><table class="tbl" style="width:100%"><tr><th>Bài học</th><th>Xong</th><th>Số câu đã làm</th><th>Đúng lần đầu</th></tr>${rows}</table></div>
    <div class="card" style="animation:none;margin-top:12px"><h3 style="margin-top:0">📤 Gửi kết quả cho thầy cô</h3>
     ${SHEET_URL?`<p>Kết quả của em <b>tự động gửi</b> về bảng điểm của thầy cô${S.lastSync?' (lần gần nhất: '+new Date(S.lastSync).toLocaleString('vi-VN')+')':''}.</p><button type="button" class="btn-pri" id="syncB">☁️ Gửi ngay</button>`:''}
-    <p>Bấm nút để tạo <b>mã kết quả</b>, rồi dán mã gửi thầy cô qua Zalo.</p>
-    <div class="row"><button type="button" class="btn-pri" id="mk">Tạo mã kết quả</button><button type="button" id="shr" hidden>📲 Chia sẻ qua Zalo…</button></div>
-    <textarea id="code" readonly hidden style="width:100%;min-height:90px;font-family:'JetBrains Mono',monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea><div class="fb" id="cpMsg"></div></div>
+    <p>Bấm nút để tạo <b>mã QR kết quả</b>. Đưa thầy cô quét, hoặc gửi qua Zalo.</p>
+    <div class="row"><button type="button" class="btn-pri" id="mk">🔳 Tạo mã QR kết quả</button></div>
+    <div id="qrBox" hidden style="text-align:center">
+     <div class="cert" style="max-width:340px">
+      <div class="t">Kết quả học tập · Mr. Lương C++</div>
+      <div class="n" style="font-size:20px">${esc(p.ten)}</div><div class="muted" style="font-size:14px">Lớp ${esc(p.lop)} · ${esc(p.truong||'')}</div>
+      <div id="qr" style="background:#fff;border-radius:12px;padding:6px;margin:12px auto 6px;width:min(100%,260px);aspect-ratio:1"></div>
+      <div style="font-size:13px">⏱️ ${fmtDur(st.sec)} · 🎯 ${st.qs?st.facc+'%':'—'} · 📘 ${st.lessons}/${LESSONS.length} bài</div>
+      <div class="s" id="qrT"></div></div>
+     <div class="row" style="justify-content:center"><button type="button" class="btn-pri" id="shr">📲 Gửi qua Zalo</button><button type="button" id="cpl">🔗 Chép link</button></div>
+     <p class="muted" style="font-size:13px">Thầy cô mở camera điện thoại (hoặc Zalo → Quét mã QR) và quét mã này.</p></div>
+    <div class="fb" id="cpMsg"></div></div>
    <div class="row" style="justify-content:center;margin-top:16px"><button type="button" id="hm">← Trang chủ</button><button type="button" id="sw">🔁 Đổi học sinh</button></div>`;
   const msg=$('#cpMsg');
-  $('#mk').onclick=async()=>{const code=encRep(makeReport());const t=$('#code');t.hidden=false;t.value=`Kết quả học C++ của ${p.ten} (${p.lop}): ${code}`;t.select();
-    try{await navigator.clipboard.writeText(t.value);msg.className='fb ok';msg.textContent='✅ Đã chép mã! Mở Zalo và dán (giữ tay → Dán) gửi thầy cô.';}catch(e){msg.className='fb info';msg.textContent='Chạm giữ vào ô trên → Chọn tất cả → Sao chép, rồi dán vào Zalo.';}
-    if(navigator.share)$('#shr').hidden=false;};
-  $('#shr').onclick=()=>{navigator.share({text:$('#code').value}).catch(()=>{});};
+  let link='';
+  $('#mk').onclick=async()=>{const b=$('#mk');b.disabled=true;b.textContent='Đang tạo…';
+    const code=await encRep2(makeReport());link=repLink(code);$('#qrBox').hidden=false;$('#qrT').textContent='Tạo lúc '+new Date().toLocaleString('vi-VN');
+    try{$('#qr').innerHTML=await qrSvg(link);$('#qr svg').style.cssText='width:100%;height:100%';}
+    catch(e){$('#qr').innerHTML='<p class="muted" style="padding:20px;font-size:14px">Không tải được công cụ vẽ QR (mất mạng?). Em bấm “Gửi qua Zalo” để gửi link kết quả.</p>';}
+    b.disabled=false;b.textContent='🔄 Tạo lại mã QR';syncNow();FX.ok&&FX.ok();$('#qrBox').scrollIntoView({behavior:'smooth',block:'center'});};
+  $('#shr').onclick=async()=>{const text=`Kết quả học C++ của ${p.ten} (${p.lop}):`;
+    if(navigator.share){navigator.share({title:'Kết quả học C++',text,url:link}).catch(()=>{});}
+    else{try{await navigator.clipboard.writeText(text+' '+link);msg.className='fb ok';msg.textContent='✅ Đã chép link. Mở Zalo và dán gửi thầy cô.';}catch(e){}}};
+  $('#cpl').onclick=async()=>{try{await navigator.clipboard.writeText(link);msg.className='fb ok';msg.textContent='✅ Đã chép link kết quả.';}catch(e){prompt('Chép link này:',link);}};
   if($('#syncB'))$('#syncB').onclick=()=>{syncNow();msg.className='fb ok';msg.textContent='☁️ Đã gửi!';};
   $('#hm').onclick=()=>go('');$('#sw').onclick=()=>{SKEY='';try{localStorage.removeItem('cpp-vhvc-cur');}catch(e){}S=blankS();updateWho();save();renderLogin();};
   window.scrollTo(0,0);
@@ -1767,8 +1810,8 @@ function renderTeacher(){
   $('#app').innerHTML=`<section class="hero"><h1>👩‍🏫 Trang giáo viên</h1><p>Tổng hợp kết quả học sinh gửi về. Dữ liệu lưu trên trình duyệt của máy thầy cô.</p></section>
    <div class="card" style="animation:none">
     ${SHEET_URL?`<div class="row" style="justify-content:space-between;margin:0"><span><b>✅ Đã đăng nhập giáo viên.</b> <span class="muted" style="font-size:14px">Dữ liệu tự cập nhật từ Google Sheet${gvLoadedAt?' · lần cuối '+new Date(gvLoadedAt).toLocaleTimeString('vi-VN'):''}</span></span><span class="row" style="margin:0"><button type="button" class="btn-pri" id="gl">🔄 Cập nhật</button><button type="button" id="gout">🚪 Đăng xuất</button></span></div>`:'<p class="muted" style="font-size:14px">Chưa bật tự động gửi về Google Sheet (xem file hướng dẫn). Hiện học sinh gửi <b>mã kết quả</b> qua Zalo.</p>'}
-    <details${SHEET_URL?'':' open'}><summary style="cursor:pointer;font-weight:700;margin-top:8px">📋 Dán mã kết quả học sinh gửi qua Zalo</summary>
-    <p style="margin-bottom:4px">Dán cả đoạn tin nhắn Zalo cũng được, nhiều mã cùng lúc:</p>
+    <details${SHEET_URL?'':' open'}><summary style="cursor:pointer;font-weight:700;margin-top:8px">📋 Dán link / mã kết quả học sinh gửi qua Zalo</summary>
+    <p style="margin-bottom:4px">Dán link kết quả học sinh gửi (dán cả đoạn tin nhắn Zalo cũng được, nhiều link cùng lúc). Thầy cô cũng có thể <b>quét mã QR</b> của học sinh bằng camera — kết quả tự vào bảng.</p>
     <textarea id="paste" style="width:100%;min-height:90px;font-family:'JetBrains Mono',monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
     <div class="row"><button type="button" class="btn-pri" id="imp">➕ Thêm vào bảng</button></div></details><div class="fb" id="impMsg"></div></div>
    ${gvCharts(rows)}
@@ -1780,8 +1823,8 @@ function renderTeacher(){
      ${rows.map(x=>{const old=Date.now()-x.last>7*864e5;return `<tr data-id="${esc(x.r.p.id)}" style="cursor:pointer;${old?'color:var(--bad)':''}"><td><b>${esc(x.ten)}</b></td><td>${esc(x.lop)}</td><td>${fmtAgo(x.last)}</td><td>${x.last7}/7</td><td>${x.days}</td><td>${fmtDur(x.sec)}</td><td>${x.ans}</td><td>${x.facc<0?'—':x.facc+'%'}</td><td>${x.lessons}/${LESSONS.length}</td><td>${x.ex}/${totalEx}</td><td style="font-weight:700;color:${col[x.status]||'var(--muted)'}">${esc(x.status)}</td><td>${new Date(x.sent).toLocaleDateString('vi-VN')}</td></tr>`;}).join('')||`<tr><td colspan="12" class="muted">Chưa có dữ liệu. Dán mã kết quả của học sinh ở trên.</td></tr>`}</table></div>
     <div id="det"></div></div>
    <div class="row" style="justify-content:center;margin-top:16px"><button type="button" id="hm">← Trang chủ</button></div>`;
-  $('#imp').onclick=()=>{const codes=($('#paste').value.match(/CPP1-[A-Za-z0-9+/=]+/g)||[]);const list=[];let bad=0;codes.forEach(c=>{try{list.push(decRep(c));}catch(e){bad++;}});
-    const m=gvAdd(list);const im=$('#impMsg');im.className='fb '+(list.length?'ok':'no');im.textContent=list.length?`Đã nhận ${list.length} mã (${m} mới/cập nhật)${bad?', '+bad+' mã lỗi':''}.`:'Không tìm thấy mã nào (mã bắt đầu bằng CPP1-).';if(list.length)setTimeout(renderTeacher,900);};
+  $('#imp').onclick=async()=>{const codes=($('#paste').value.match(/CPP[12]-[A-Za-z0-9+/=_-]+/g)||[]);const list=[];let bad=0;for(const c of codes){try{list.push(await decAny(c));}catch(e){bad++;}}
+    const m=gvAdd(list);const im=$('#impMsg');im.className='fb '+(list.length?'ok':'no');im.textContent=list.length?`Đã nhận ${list.length} kết quả (${m} mới/cập nhật)${bad?', '+bad+' mã lỗi':''}.`:'Không tìm thấy link hay mã kết quả nào.';if(list.length)setTimeout(renderTeacher,900);};
   if($('#gl'))$('#gl').onclick=async()=>{const im=$('#impMsg');im.className='fb info';im.textContent='Đang tải…';
     try{const r=await gvLoad(gvSessKey());if(r.err){gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}renderTeacherLogin('Mã giáo viên đã thay đổi — vui lòng đăng nhập lại.');return;}im.className='fb ok';im.textContent=`Đã cập nhật ${r.n} học sinh.`;setTimeout(renderTeacher,700);}catch(e){im.className='fb no';im.textContent='📡 Không tải được, kiểm tra mạng.';}};
   if($('#gout'))$('#gout').onclick=()=>{gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}clearInterval(gvTimer);if(confirm('Xoá luôn bảng dữ liệu học sinh đang lưu trên máy này?'))gvSave({});go('');};
@@ -1806,6 +1849,8 @@ function route(){
   if(window._arcadeStop){window._arcadeStop();window._arcadeStop=null;}
   const h=location.hash.slice(1);
   updateWho();
+  if(h.startsWith('nhan=')){receiveLink(h.slice(5));return;}
+  if(h==='giaovien-nhan'){return;}
   if(h==='giaovien'){renderTeacher();return;}
   if(!S.profile){renderLogin();return;}
   if(h==='thongke'){renderStats();return;}
