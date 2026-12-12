@@ -1850,7 +1850,7 @@ function renderTeacher(){
    Mỗi cảnh: say (lời giảng, đọc bằng giọng máy + phụ đề), clear, code (các dòng gõ ra), mark [dòng, 'ok'|'bad', ghi chú],
    board (bảng bên phải), quiz {q,opts,a,why} (dừng lại chờ trả lời). */
 const VIDEOS={
-n1:{title:'Quy tắc đặt tên biến',scenes:[
+n1:{title:'Quy tắc đặt tên biến',audio:1,scenes:[
  {clear:1,board:`<div class="vb-t">🏷️ Đặt tên biến</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Bài giảng cho bạn mới học</div>`,
   say:'Chào các em! Thầy là Mr. Lương. Hôm nay mình học cách đặt tên biến trong C++. Bài này ngắn thôi, nhưng sai là chương trình báo lỗi ngay đó.'},
  {board:`<div class="vb-t">Biến là gì?</div><div class="vb-box"><span class="vb-lbl">tuoi</span><span class="vb-val">12</span></div><div class="vb-s">Biến = chiếc hộp đựng dữ liệu.<br>Tên biến = <b>nhãn dán</b> trên hộp.</div>`,
