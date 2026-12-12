@@ -986,6 +986,7 @@ int main() {
 /* ================= BÀI NHẬP MÔN (cho học sinh mới học) ================= */
 LESSONS.push(
 {id:'n1',ic:'🏷️',title:'Đặt tên biến & trình bày code',sub:'Quy tắc đặt tên, thụt lề, chú thích',cards:[
+ {t:'video',h:'📺 Video bài giảng: Quy tắc đặt tên biến',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp. Bấm vào thanh tiến độ để xem lại cảnh bất kỳ.',vid:'n1'},
  {t:'text',h:'Quy tắc đặt tên (bắt buộc)',html:`<p>Tên biến, tên hàm do em tự đặt, nhưng phải theo luật của C++:</p>
  <p>① Chỉ gồm <b>chữ cái tiếng Anh</b> (a–z, A–Z), <b>chữ số</b> (0–9) và dấu gạch dưới <code>_</code>.<br>
  ② <b>Không được bắt đầu bằng chữ số</b>.<br>
@@ -1430,7 +1431,9 @@ function renderCard(){
   const body=$('#body');cur.tries=0;
   const pass=(xp,kind)=>{if(!cur.unlocked){cur.unlocked=true;if(xp){addXP(xp);logAns(1);}if(kind)react(kind);else if(xp>=15)react('win');else if(xp>=10)react('ok');else if(xp>0)react('soft');}setNext(true,'');};
   setNext(false,'');cur.unlocked=false;
-  if(c.t==='text'){body.innerHTML=c.html;pass(0);}
+  if(window._vidStop){window._vidStop();window._vidStop=null;}
+  if(c.t==='video'){setNext(false,'Xem hết video để tiếp tục');mountVideo(body,VIDEOS[c.vid],()=>pass(5));}
+  else if(c.t==='text'){body.innerHTML=c.html;pass(0);}
   else if(c.t==='trace'){setNext(false,'Chạy hết chương trình để tiếp tục');mountTracer(body,c,()=>pass(5));}
   else if(c.t==='lab'){setNext(false,'Hoàn thành nhiệm vụ 🎯 để tiếp tục');LABS[c.lab](body,()=>pass(15));}
   else if(c.t==='mcq'){
@@ -1843,10 +1846,184 @@ function renderTeacher(){
   $('#hm').onclick=()=>go('');window.scrollTo(0,0);
 }
 
+/* ================= VIDEO BÀI GIẢNG HOẠT HÌNH (Mr. Lương C++) =================
+   Mỗi cảnh: say (lời giảng, đọc bằng giọng máy + phụ đề), clear, code (các dòng gõ ra), mark [dòng, 'ok'|'bad', ghi chú],
+   board (bảng bên phải), quiz {q,opts,a,why} (dừng lại chờ trả lời). */
+const VIDEOS={
+n1:{title:'Quy tắc đặt tên biến',scenes:[
+ {clear:1,board:`<div class="vb-t">🏷️ Đặt tên biến</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Bài giảng cho bạn mới học</div>`,
+  say:'Chào các em! Thầy là Mr. Lương. Hôm nay mình học cách đặt tên biến trong C++. Bài này ngắn thôi, nhưng sai là chương trình báo lỗi ngay đó.'},
+ {board:`<div class="vb-t">Biến là gì?</div><div class="vb-box"><span class="vb-lbl">tuoi</span><span class="vb-val">12</span></div><div class="vb-s">Biến = chiếc hộp đựng dữ liệu.<br>Tên biến = <b>nhãn dán</b> trên hộp.</div>`,
+  say:'Các em hình dung biến giống một chiếc hộp đựng dữ liệu. Tên biến chính là cái nhãn dán bên ngoài hộp, để máy tính biết hộp nào là hộp nào.'},
+ {code:['int tuoi = 12;'],mark:[0,'ok','tạo hộp tên tuoi, cất số 12'],
+  say:'Ví dụ dòng này: int tuoi bằng 12. Mình tạo một hộp số nguyên, dán nhãn là tuoi, rồi cất số 12 vào.'},
+ {board:`<div class="vb-t">Luật 1</div><div class="vb-rule">Chỉ dùng <b>chữ cái tiếng Anh</b>, <b>chữ số</b> và dấu <code>_</code></div><div class="vb-s">a–z · A–Z · 0–9 · _</div>`,
+  code:['int diemToan = 9;'],mark:[1,'ok','chỉ có chữ cái'],
+  say:'Luật thứ nhất. Tên biến chỉ được dùng chữ cái tiếng Anh, chữ số, và dấu gạch dưới. Như diemToan là hợp lệ.'},
+ {code:['int điểm = 9;'],mark:[2,'bad','có dấu tiếng Việt'],
+  say:'Còn viết điểm có dấu tiếng Việt là sai. C++ không hiểu chữ có dấu, nên mình luôn viết không dấu nhé.'},
+ {clear:1,board:`<div class="vb-t">Luật 2</div><div class="vb-rule"><b>Không</b> bắt đầu bằng chữ số</div><div class="vb-s">Số được đứng ở giữa hoặc cuối tên.</div>`,
+  code:['int 2so = 5;','int so2 = 5;'],mark:[[0,'bad','bắt đầu bằng số 2'],[1,'ok','số đứng cuối thì được']],
+  say:'Luật thứ hai. Tên biến không được bắt đầu bằng chữ số. Hai so là sai. Nhưng so hai, số đứng ở cuối, thì hoàn toàn đúng.'},
+ {board:`<div class="vb-t">Luật 3</div><div class="vb-rule"><b>Không</b> có khoảng trắng, không dùng <code>- . @ #</code></div><div class="vb-s">Muốn tách chữ, dùng dấu <code>_</code></div>`,
+  code:['int diem tb = 8;','int diem-tb = 8;','int diem_tb = 8;'],mark:[[2,'bad','có khoảng trắng'],[3,'bad','dấu trừ là phép trừ'],[4,'ok','dùng dấu gạch dưới']],
+  say:'Luật thứ ba. Tên không được có khoảng trắng, cũng không dùng dấu trừ hay dấu chấm. Vì máy sẽ hiểu dấu trừ là phép trừ. Muốn tách chữ, các em dùng dấu gạch dưới.'},
+ {quiz:{q:'Tên biến nào <b>hợp lệ</b>?',opts:['1ban','ban-1','ban_1','bạn1'],a:2,why:'<code>ban_1</code> chỉ gồm chữ, số, dấu _ và không bắt đầu bằng số.'},
+  say:'Dừng lại một chút. Các em thử chọn tên biến hợp lệ nhé.'},
+ {clear:1,board:`<div class="vb-t">Luật 4</div><div class="vb-rule"><b>Không</b> trùng từ khoá của C++</div><div class="vb-kw"><code>int</code><code>double</code><code>if</code><code>else</code><code>for</code><code>while</code><code>return</code><code>main</code>*</div><div class="vb-s">* main không cấm, nhưng đừng dùng làm tên biến.</div>`,
+  code:['int int = 3;','int return = 0;','int tong = 3;'],mark:[[0,'bad','int là từ khoá'],[1,'bad','return là từ khoá'],[2,'ok','tên bình thường']],
+  say:'Luật thứ tư. Không đặt tên trùng với từ khoá của C++, như int, if, for, return. Những từ này C++ đã giữ chỗ để dùng riêng rồi.'},
+ {clear:1,board:`<div class="vb-t">Luật 5</div><div class="vb-rule">Phân biệt <b>chữ HOA</b> và <b>chữ thường</b></div><div class="vb-s"><code>a</code> và <code>A</code> là <b>hai hộp khác nhau</b>.</div>`,
+  code:['int a = 1;','int A = 2;','cout << a + A;   // in ra 3'],mark:[[0,'ok','hộp a'],[1,'ok','hộp A, khác hộp a']],
+  say:'Luật thứ năm. C++ phân biệt chữ hoa và chữ thường. a thường và A hoa là hai biến hoàn toàn khác nhau.'},
+ {quiz:{q:'Đoạn code sau chạy ra gì?<pre class="vb-pre">int Tong = 5;\ncout << tong;</pre>',opts:['In ra 5','Lỗi: tong chưa được khai báo','In ra 0'],a:1,why:'Khai báo <code>Tong</code> (T hoa) nhưng dùng <code>tong</code> (t thường) — C++ coi là hai tên khác nhau nên báo lỗi <i>was not declared</i>.'},
+  say:'Câu hỏi mẹo đây. Các em đoán xem đoạn code này chạy ra gì?'},
+ {clear:1,board:`<div class="vb-t">Thói quen tốt ⭐</div><div class="vb-rule">Đặt tên <b>có nghĩa</b> — đọc là hiểu</div><div class="vb-s">Code dễ đọc thì dễ sửa lỗi.</div>`,
+  code:['int x = 35;','int soHocSinh = 35;'],mark:[[0,'meh','đúng luật nhưng không rõ nghĩa'],[1,'ok','đọc là hiểu ngay']],
+  say:'Ngoài luật bắt buộc, thầy muốn các em tập thói quen tốt: đặt tên có nghĩa. x bằng 35 thì không ai hiểu là gì. Còn soHocSinh bằng 35, đọc là hiểu ngay.'},
+ {board:`<div class="vb-t">Hai kiểu viết phổ biến</div><div class="vb-two"><div><b>camelCase</b><code>diemTrungBinh</code></div><div><b>snake_case</b><code>diem_trung_binh</code></div></div><div class="vb-s">Chọn <b>một</b> kiểu và dùng thống nhất.</div>`,
+  code:['double diemTrungBinh = 8.5;'],mark:[2,'ok','kiểu camelCase'],
+  say:'Tên dài nhiều chữ thì có hai kiểu viết. Kiểu lạc đà, viết hoa chữ đầu mỗi từ. Hoặc kiểu dùng dấu gạch dưới. Em chọn một kiểu và dùng thống nhất trong cả bài.'},
+ {board:`<div class="vb-t">Tên ngắn quen thuộc</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>i, j, k</code> — biến đếm vòng lặp<br><code>n, m</code> — số lượng phần tử<br><code>a[]</code> — mảng dữ liệu<br><code>res, ans</code> — kết quả</div>`,
+  code:['for (int i = 1; i <= n; i++)'],mark:[3,'ok','i, n: quen thuộc khi thi'],
+  say:'Có vài tên ngắn mà dân lập trình ai cũng hiểu. i, j, k là biến đếm trong vòng lặp. n là số lượng phần tử. Khi đi thi học sinh giỏi, các em dùng những tên này thoải mái.'},
+ {quiz:{q:'Tên nào <b>tốt nhất</b> để lưu điểm trung bình?',opts:['x','abc','diemTrungBinh','so1'],a:2,why:'Cả bốn đều đúng luật, nhưng <code>diemTrungBinh</code> đọc là hiểu ngay.'},
+  say:'Câu cuối cùng. Tên nào tốt nhất để lưu điểm trung bình?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li>Chỉ chữ cái, chữ số, <code>_</code></li><li>Không bắt đầu bằng số</li><li>Không khoảng trắng, không <code>- .</code></li><li>Không trùng từ khoá</li><li>Phân biệt HOA / thường</li></ol><div class="vb-s">⭐ Đặt tên có nghĩa!</div>`,
+  say:'Tổng kết lại năm luật. Chỉ chữ cái, chữ số và gạch dưới. Không bắt đầu bằng số. Không khoảng trắng. Không trùng từ khoá. Và phân biệt chữ hoa chữ thường. Giờ các em làm bài tập bên dưới để luyện tay nhé. Chúc các em học tốt!'}
+]}
+};
+
+const VID_CSS=`
+.vp{border-radius:18px;overflow:hidden;background:#0f1220;color:#e6e8ee;box-shadow:var(--sh);user-select:none}
+.vp-st{display:grid;grid-template-columns:1.25fr 1fr;min-height:300px;position:relative}
+.vp-code{background:#14171F;padding:14px 0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;border-right:1px solid #252a3a;position:relative}
+.vp-code .wb{position:absolute;top:8px;right:12px;font:700 11px Inter,sans-serif;color:#6b7280;letter-spacing:.05em}
+.vp-ln{padding:2px 14px;white-space:pre;display:flex;gap:10px;align-items:center;transition:background .3s}
+.vp-ln .no{color:#4b5563;width:18px;text-align:right;flex:none}
+.vp-ln.ok{background:rgba(22,163,74,.18)} .vp-ln.bad{background:rgba(220,38,38,.22);animation:vshake .45s} .vp-ln.meh{background:rgba(245,158,11,.16)}
+.vp-ln .tag{font:700 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap;animation:vpop .3s}
+.vp-ln.ok .tag{background:#16a34a;color:#fff} .vp-ln.bad .tag{background:#dc2626;color:#fff} .vp-ln.meh .tag{background:#f59e0b;color:#111}
+.vp-cur{display:inline-block;width:8px;height:1.1em;background:#a5b4fc;vertical-align:-2px;animation:vblink 1s steps(1) infinite}
+.vp-bd{padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle at 30% 20%,#262c52,#151829);animation:vfade .5s}
+.vb-t{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a5b4fc;margin-bottom:8px}
+.vb-big{font-size:30px;font-weight:800;color:#fff}
+.vb-rule{font-size:19px;font-weight:700;line-height:1.4;color:#fff}
+.vb-s{font-size:14px;color:#c7cbe0;margin-top:10px;line-height:1.5}
+.vb-box{display:flex;flex-direction:column;align-items:center;border:3px solid #a5b4fc;border-radius:12px;width:120px;overflow:hidden;margin:6px}
+.vb-lbl{background:#a5b4fc;color:#111;font:700 14px "JetBrains Mono",monospace;width:100%;padding:3px}
+.vb-val{font:800 30px "JetBrains Mono",monospace;padding:10px;color:#fde68a}
+.vb-kw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.vb-kw code,.vp-bd code{background:#2b3150;color:#fde68a;padding:1px 6px;border-radius:6px}
+.vb-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.vb-two div{background:#1d2240;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.vb-ol{text-align:left;font-size:15px;line-height:1.8;margin:4px 0;padding-left:22px}
+.vb-pre{background:#14171F;color:#e6e8ee;padding:8px 12px;border-radius:8px;text-align:left;font-size:14px}
+.vp-sub{min-height:62px;padding:10px 16px;background:#0b0d16;font-size:16px;line-height:1.45;color:#fff;display:flex;gap:10px;align-items:center}
+.vp-sub .av{font-size:26px;flex:none}
+.vp-q{position:absolute;inset:0;background:rgba(10,12,24,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;animation:vfade .3s;z-index:2}
+.vp-q h4{font-size:19px;margin:0 0 12px;color:#fff}
+.vp-q .ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,460px)}
+.vp-q .ops button{font:600 15px "JetBrains Mono",monospace;background:#1d2240;color:#fff;border:2px solid #3b4270;border-radius:12px;padding:12px 8px;min-height:48px}
+.vp-q .ops button.ok{background:#15803d;border-color:#22c55e} .vp-q .ops button.no{background:#991b1b;border-color:#ef4444;animation:vshake .4s}
+.vp-q .why{margin-top:12px;font-size:14px;color:#c7cbe0;max-width:460px}
+.vp-bar{display:flex;gap:3px;padding:8px 12px 0;background:#0b0d16}
+.vp-bar i{flex:1;height:6px;border-radius:3px;background:#2b3150;cursor:pointer;position:relative;overflow:hidden}
+.vp-bar i.done{background:#6366f1} .vp-bar i.q{background:#5b3d0a} .vp-bar i.q.done{background:#f59e0b}
+.vp-bar i b{position:absolute;inset:0;width:0;background:#6366f1}
+.vp-ct{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;background:#0b0d16;flex-wrap:wrap}
+.vp-ct button,.vp-ct select{background:#1d2240;color:#fff;border:1px solid #3b4270;border-radius:10px;min-height:40px;min-width:44px;font-size:16px;padding:4px 10px}
+.vp-ct .play{background:#6366f1;border-color:#6366f1;min-width:56px}
+.vp-ct .tm{font-size:13px;color:#9aa0b8;margin-left:auto}
+.vp-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#3730a3,#0f1220 70%);z-index:3;cursor:pointer;text-align:center;padding:16px}
+.vp-cover .pb{width:76px;height:76px;border-radius:50%;background:#fff;color:#4f46e5;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,255,255,.15);animation:vpulse 1.6s infinite}
+@keyframes vshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes vpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes vfade{from{opacity:0}to{opacity:1}}
+@keyframes vblink{50%{opacity:0}}
+@keyframes vpulse{50%{box-shadow:0 0 0 18px rgba(255,255,255,.05)}}
+@media (max-width:640px){.vp-st{grid-template-columns:1fr}.vp-code{border-right:0;border-bottom:1px solid #252a3a;font-size:13.5px;min-height:150px}.vp-bd{min-height:170px}.vp-q .ops{grid-template-columns:1fr}.vp-sub{font-size:15px}}
+`;
+(()=>{const st=document.createElement('style');st.textContent=VID_CSS;document.head.appendChild(st);})();
+
+/* giọng đọc tiếng Việt có sẵn trong máy (nếu không có thì chỉ hiện phụ đề, tự chạy theo thời gian đọc) */
+const TTS={v:null,ready:false,
+  pick(){const vs=speechSynthesis.getVoices();this.v=vs.find(v=>/^vi/i.test(v.lang)&&/google|online|natural/i.test(v.name))||vs.find(v=>/^vi/i.test(v.lang))||null;this.ready=true;return this.v;},
+  has(){if(!('speechSynthesis' in window))return false;if(!this.ready||!this.v)this.pick();return !!this.v;}};
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>TTS.pick();}
+
+function mountVideo(el,vid,onDone){
+  const sc=vid.scenes;let k=0,playing=false,token=0,rate=+(localStorage.getItem('cpp-vid-rate')||1),voiceOn=localStorage.getItem('cpp-vid-voice')!=='0',reached=false;
+  el.innerHTML=`<div class="vp"><div class="vp-st"><div class="vp-code"><span class="wb">main.cpp</span><div class="lines"></div></div><div class="vp-bd"></div>
+   <div class="vp-cover"><div class="pb">▶</div><div style="font-weight:800;font-size:20px;margin-top:18px">📺 ${esc(vid.title)}</div><div style="color:#c7cbe0;font-size:14px;margin-top:4px">Video bài giảng · Mr. Lương C++ · ${sc.length} cảnh · có câu hỏi xen giữa</div></div></div>
+   <div class="vp-sub"><span class="av">🧑‍🏫</span><span class="tx">Bấm ▶ để bắt đầu.</span></div>
+   <div class="vp-bar">${sc.map((s,i)=>`<i data-i="${i}" class="${s.quiz?'q':''}" title="Cảnh ${i+1}${s.quiz?' · câu hỏi':''}"><b></b></i>`).join('')}</div>
+   <div class="vp-ct"><button class="prev" title="Cảnh trước">⏮</button><button class="play" title="Phát / Dừng">▶</button><button class="rep" title="Xem lại cảnh này">↺</button><button class="next" title="Cảnh sau">⏭</button>
+    <select class="rt" title="Tốc độ">${[0.75,1,1.25,1.5].map(r=>`<option value="${r}"${r===rate?' selected':''}>${r}×</option>`).join('')}</select>
+    <button class="vo" title="Bật/tắt giọng đọc">${voiceOn?'🔊':'🔇'}</button><span class="tm"></span></div></div>`;
+  const $$=s=>el.querySelector(s),lines=$$('.lines'),bd=$$('.vp-bd'),tx=$$('.tx'),st=$$('.vp-st');
+  let codeArr=[];
+  const drawCode=(typing)=>{lines.innerHTML=codeArr.map((c,i)=>`<div class="vp-ln ${c.m||''}"><span class="no">${i+1}</span><span>${hl(c.s)}${typing===i?'<span class="vp-cur"></span>':''}</span>${c.m&&c.note?`<span class="tag">${c.m==='ok'?'✓':c.m==='bad'?'✗':'~'} ${esc(c.note)}</span>`:''}</div>`).join('')||'<div class="vp-ln"><span class="no">1</span><span><span class="vp-cur"></span></span></div>';};
+  const marks=s=>{if(!s.mark)return;const L=Array.isArray(s.mark[0])?s.mark:[s.mark];L.forEach(([i,m,note])=>{if(codeArr[i]){codeArr[i].m=m;codeArr[i].note=note;}});};
+  const applyInstant=s=>{if(s.clear)codeArr=[];(s.code||[]).forEach(c=>codeArr.push({s:c}));marks(s);if(s.board)bd.innerHTML=s.board;};
+  const rebuild=i=>{codeArr=[];bd.innerHTML='';for(let j=0;j<i;j++)applyInstant(sc[j]);for(let j=i;j>=0;j--)if(sc[j].board){bd.innerHTML=sc[j].board;break;}drawCode();};
+  const bar=()=>el.querySelectorAll('.vp-bar i').forEach((b,i)=>{b.classList.toggle('done',i<k);b.querySelector('b').style.width=i===k?'40%':'0';});
+  const tm=()=>{$$('.tm').textContent=`Cảnh ${Math.min(k+1,sc.length)}/${sc.length}`;};
+  const sleep=(ms,t)=>new Promise(r=>setTimeout(()=>r(t===token),ms));
+  const speak=(text,t)=>new Promise(res=>{
+    const est=Math.max(1500,text.length*62/rate);
+    if(!voiceOn||!TTS.has()){setTimeout(()=>res(t===token),est);return;}
+    const parts=text.match(/[^.!?]+[.!?]*/g)||[text];let i=0,done=false;
+    const fin=()=>{if(!done){done=true;res(t===token);}};
+    const guard=setTimeout(fin,est*1.8+3000);
+    const nx=()=>{if(t!==token){clearTimeout(guard);fin();return;}if(i>=parts.length){clearTimeout(guard);fin();return;}
+      const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=TTS.v;u.lang=TTS.v.lang;u.rate=rate;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);};
+    speechSynthesis.cancel();nx();});
+  const stopAll=()=>{token++;if('speechSynthesis' in window)speechSynthesis.cancel();const q=$$('.vp-q');if(q)q.remove();};
+  const setPlay=p=>{playing=p;$$('.play').textContent=p?'⏸':'▶';};
+  async function runScene(){
+    if(k>=sc.length){setPlay(false);tx.textContent='🎉 Hết video! Em có thể xem lại bất kỳ cảnh nào, hoặc bấm “Tiếp tục” để làm bài.';bar();tm();if(!reached){reached=true;onDone&&onDone();}return;}
+    const t=++token,s=sc[k];bar();tm();
+    if(s.clear)codeArr=[];if(s.board)bd.innerHTML=s.board;drawCode();
+    tx.textContent=s.say;const talk=speak(s.say,t);
+    for(const c of (s.code||[])){codeArr.push({s:''});const idx=codeArr.length-1;
+      for(let j=1;j<=c.length;j++){codeArr[idx].s=c.slice(0,j);drawCode(idx);if(!await sleep(38/rate,t))return;}
+      drawCode();if(!await sleep(250/rate,t))return;}
+    if(s.mark){marks(s);drawCode();const L=Array.isArray(s.mark[0])?s.mark:[s.mark];if(L.some(x=>x[1]==='bad'))FX.bad&&FX.bad();else FX.ok&&FX.ok();}
+    if(!await talk)return;
+    if(s.quiz){if(!await askQuiz(s.quiz,t))return;}
+    if(!await sleep(500/rate,t))return;
+    if(t!==token||!playing)return;k++;runScene();
+  }
+  function askQuiz(q,t){return new Promise(res=>{
+    const box=document.createElement('div');box.className='vp-q';
+    box.innerHTML=`<h4>❓ ${q.q}</h4><div class="ops">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="why"></div>`;
+    st.appendChild(box);let tries=0;
+    box.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(t!==token)return;const i=+b.dataset.i;tries++;
+      if(i===q.a){b.classList.add('ok');box.querySelector('.why').innerHTML='✅ '+q.why+'<br><br><button class="go" style="background:#6366f1;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px">Xem tiếp ▶</button>';
+        react('ok');if(tries===1&&window.logAns)logAns(1);speak('Chính xác!',t);
+        box.querySelector('.go').onclick=()=>{box.remove();res(t===token);};}
+      else{b.classList.add('no');b.disabled=true;if(tries===1&&window.logAns)logAns(0);FX.bad&&FX.bad();box.querySelector('.why').textContent='Chưa đúng, em thử lại nhé!';}});
+  });}
+  const start=()=>{const c=$$('.vp-cover');if(c)c.remove();if(k>=sc.length){k=0;rebuild(0);}setPlay(true);runScene();};
+  $$('.vp-cover').onclick=start;
+  $$('.play').onclick=()=>{if(playing){stopAll();setPlay(false);tx.textContent='⏸ Đã dừng. Bấm ▶ để xem tiếp cảnh này.';rebuild(k);}else start();};
+  const jump=i=>{stopAll();const c=$$('.vp-cover');if(c)c.remove();k=Math.max(0,Math.min(sc.length-1,i));rebuild(k);setPlay(true);runScene();};
+  $$('.prev').onclick=()=>jump(k-1);$$('.next').onclick=()=>jump(k+1);$$('.rep').onclick=()=>jump(k);
+  el.querySelectorAll('.vp-bar i').forEach(b=>b.onclick=()=>jump(+b.dataset.i));
+  $$('.rt').onchange=e=>{rate=+e.target.value;localStorage.setItem('cpp-vid-rate',rate);if(playing)jump(k);};
+  $$('.vo').onclick=e=>{voiceOn=!voiceOn;localStorage.setItem('cpp-vid-voice',voiceOn?'1':'0');e.target.textContent=voiceOn?'🔊':'🔇';if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();if(playing)jump(k);};
+  drawCode();tm();
+  if(!('speechSynthesis' in window)||(TTS.pick(),false)){}
+  el._stop=()=>{stopAll();setPlay(false);};
+  window._vidStop=el._stop;
+}
+
 /* ================= ĐIỀU HƯỚNG ================= */
 function go(h){location.hash=h?'#'+h:'#';if(!h)route();}
 function route(){
   if(window._arcadeStop){window._arcadeStop();window._arcadeStop=null;}
+  if(window._vidStop){window._vidStop();window._vidStop=null;}
   const h=location.hash.slice(1);
   updateWho();
   if(h.startsWith('nhan=')){receiveLink(h.slice(5));return;}
