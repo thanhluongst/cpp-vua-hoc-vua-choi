@@ -1919,6 +1919,7 @@ const VID_CSS=`
 .vb-two div{background:#1d2240;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .vb-ol{text-align:left;font-size:15px;line-height:1.8;margin:4px 0;padding-left:22px}
 .vb-pre{background:#14171F;color:#e6e8ee;padding:8px 12px;border-radius:8px;text-align:left;font-size:14px}
+.vp-warn{background:#422006;color:#fde68a;font-size:14px;padding:8px 14px;line-height:1.45}
 .vp-sub{min-height:62px;padding:10px 16px;background:#0b0d16;font-size:16px;line-height:1.45;color:#fff;display:flex;gap:10px;align-items:center}
 .vp-sub .av{font-size:26px;flex:none}
 .vp-q{position:absolute;inset:0;background:rgba(10,12,24,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;animation:vfade .3s;z-index:2}
@@ -2011,7 +2012,13 @@ function mountVideo(el,vid,onDone){
         box.querySelector('.go').onclick=()=>{box.remove();res(t===token);};}
       else{b.classList.add('no');b.disabled=true;if(tries===1&&window.logAns)logAns(0);FX.bad&&FX.bad();box.querySelector('.why').textContent='Chưa đúng, em thử lại nhé!';}});
   });}
-  const start=()=>{const c=$$('.vp-cover');if(c)c.remove();if(k>=sc.length){k=0;rebuild(0);}setPlay(true);runScene();};
+  const unlock=()=>{/* iPhone/Chrome chỉ cho phát âm thanh nếu bắt đầu ngay trong lần chạm: mở khoá trước */
+    try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
+    try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=');a.play().catch(()=>{});}catch(e){}};
+  const warn=async()=>{if(!voiceOn)return;const any=vid.audio||(await REC.get(recKey(vid.id,0)));if(any||TTS.has())return;
+    const w=document.createElement('div');w.className='vp-warn';w.innerHTML='🔇 Máy này <b>chưa có giọng đọc tiếng Việt</b> nên video chỉ có phụ đề. Mở trang bằng <b>Microsoft Edge</b> (máy tính) hoặc <b>Chrome / Safari trên điện thoại</b> để nghe giọng đọc.';
+    el.querySelector('.vp').insertBefore(w,el.querySelector('.vp-sub'));};
+  const start=()=>{unlock();const c=$$('.vp-cover');if(c){c.remove();setTimeout(warn,1200);}if(k>=sc.length){k=0;rebuild(0);}setPlay(true);runScene();};
   $$('.vp-cover').onclick=start;
   $$('.play').onclick=()=>{if(playing){stopAll();setPlay(false);tx.textContent='⏸ Đã dừng. Bấm ▶ để xem tiếp cảnh này.';rebuild(k);}else start();};
   const jump=i=>{stopAll();const c=$$('.vp-cover');if(c)c.remove();k=Math.max(0,Math.min(sc.length-1,i));rebuild(k);setPlay(true);runScene();};
