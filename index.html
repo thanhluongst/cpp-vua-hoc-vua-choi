@@ -87,6 +87,24 @@ header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b
 #cd{position:relative}
 .wm{display:block;text-align:right;margin-top:14px;font-size:12px;font-weight:700;color:var(--muted);opacity:.7;letter-spacing:.02em}
 .mrl{color:var(--pri)}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+.ch .panel{margin:0}
+.hb{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+.hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{background:var(--line);border-radius:6px;height:16px;overflow:hidden;position:relative}
+.hb .tr i{display:block;height:100%;border-radius:6px}
+.hb .tr b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.hb .v{font-weight:700;min-width:46px;text-align:right}
+.stk{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:8px 0}
+.stk span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cols{display:flex;gap:3px;align-items:flex-end;height:110px;margin-top:8px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--muted);height:100%}
+.cols div i{width:100%;border-radius:3px 3px 0 0;background:var(--pri);min-height:2px}
+.mt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mt button{padding:6px 10px;font-size:13px;min-height:0}
+.mt button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .cert{border:3px double var(--pri);border-radius:18px;padding:22px 16px;margin:16px auto 6px;max-width:520px;background:var(--pri-bg)}
 .cert .t{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pri)}
 .cert .n{font-size:26px;font-weight:800;margin:6px 0}
@@ -1690,6 +1708,50 @@ function renderTeacherLogin(note){
   $('#gvb').onclick=go2;$('#gvc').onkeydown=e=>{if(e.key==='Enter')go2();};$('#hm').onclick=()=>go('');$('#gvc').focus();
 }
 const gvSessKey=()=>{try{return sessionStorage.getItem(GVKEY)||gvGetKey();}catch(e){return gvGetKey();}};
+
+let gvMet='sec';
+const GV_MET={sec:['⏱️ Thời gian học',x=>x.sec,v=>fmtDur(v)],facc:['🎯 Đúng lần đầu',x=>Math.max(0,x.facc),v=>v+'%'],last7:['📅 Ngày học / 7 ngày',x=>x.last7,v=>v+'/7'],lessons:['📘 Bài học xong',x=>x.lessons,v=>v+'/'+LESSONS.length],ex:['💻 Bài code đạt',x=>x.ex,v=>v+''],ans:['✋ Lượt trả lời',x=>x.ans,v=>v+'']};
+const ST_COL={'Tốt':'#16a34a','Đạt':'#4f46e5','Chưa đạt':'#dc2626','Chưa đủ dữ liệu':'#9ca3af'};
+function hbar(name,val,max,label,color,avg){const w=max?Math.max(1.5,val*100/max):0;return `<div class="hb"><span class="nm" title="${esc(name)}">${esc(name)}</span><span class="tr"><i style="width:${w}%;background:${color}"></i>${avg!=null&&max?`<b style="left:${Math.min(99.5,avg*100/max)}%" title="Trung bình"></b>`:''}</span><span class="v">${label}</span></div>`;}
+function gvCharts(rows){
+  const n=rows.length;if(!n)return '';
+  const [mt,get,fmt]=GV_MET[gvMet];
+  const vals=rows.map(get),max=Math.max(...vals,gvMet==='facc'?100:gvMet==='last7'?7:1),avg=vals.reduce((a,b)=>a+b,0)/n;
+  const rank=rows.map((x,i)=>({x,v:vals[i]})).sort((a,b)=>b.v-a.v);
+  const colorOf=v=>gvMet==='facc'?(v>=85?ST_COL['Tốt']:v>=65?ST_COL['Đạt']:ST_COL['Chưa đạt']):(v>=avg?'#4f46e5':'#f59e0b');
+  // 1. kết quả + chuyên cần
+  const st={};rows.forEach(x=>st[x.status]=(st[x.status]||0)+1);
+  const stk=(obj,cols)=>`<div class="stk">${Object.keys(cols).filter(k=>obj[k]).map(k=>`<span style="flex:${obj[k]};background:${cols[k]}" title="${k}: ${obj[k]}">${Math.round(obj[k]*100/n)}%</span>`).join('')}</div><div class="lg">${Object.keys(cols).map(k=>`<span><i style="background:${cols[k]}"></i>${k}: <b>${obj[k]||0}</b></span>`).join('')}</div>`;
+  const act={};rows.forEach(x=>{const k=!x.last?'Chưa học':Date.now()-x.last<=3*864e5?'Học trong 3 ngày':Date.now()-x.last<=7*864e5?'4–7 ngày trước':'Quá 7 ngày';act[k]=(act[k]||0)+1;});
+  // 2. hoạt động của lớp 14 ngày
+  let cols='';const days=[];for(let i=13;i>=0;i--){const dd=new Date(Date.now()-i*864e5),k=dayKey(dd);let hs=0,sec=0;rows.forEach(x=>{const v=(x.r.d||{})[k]||0;if(v>=60)hs++;sec+=v;});days.push({dd,hs,sec});}
+  const mxh=Math.max(1,...days.map(d=>d.hs));
+  cols=days.map(d=>`<div title="${d.dd.getDate()}/${d.dd.getMonth()+1}: ${d.hs} học sinh · ${fmtDur(d.sec)}"><span style="font-weight:700;color:var(--ink)">${d.hs||''}</span><i style="height:${d.hs*80/mxh}%;${d.hs?'':'background:var(--line)'}"></i>${d.dd.getDate()}</div>`).join('');
+  // 3. so sánh các lớp
+  const byLop={};rows.forEach((x,i)=>{(byLop[x.lop]=byLop[x.lop]||[]).push(vals[i]);});
+  const lopKeys=Object.keys(byLop).sort(),lopAvg=lopKeys.map(l=>byLop[l].reduce((a,b)=>a+b,0)/byLop[l].length),lmax=Math.max(...lopAvg,1);
+  // 4. từng bài học
+  const les=LESSONS.map((l,i)=>{let done=0,ok=0,tot=0;rows.forEach(x=>{if((x.r.L||[]).includes(l.id))done++;const pp=(x.r.per||{})[l.id];if(pp){ok+=pp[0];tot+=pp[1];}});return {t:(i+1)+'. '+l.title,done,acc:tot?Math.round(ok*100/tot):-1};});
+  const M=Object.keys(GV_MET).map(k=>`<button type="button" data-met="${k}" class="${k===gvMet?'on':''}">${GV_MET[k][0]}</button>`).join('');
+  return `<div class="card" style="animation:none;margin-top:12px"><h3 style="margin:0">📊 Biểu đồ so sánh (${n} học sinh)</h3>
+  <div class="ch">
+   <div class="panel"><h4 style="margin:0">Kết quả học tập</h4>${stk(st,ST_COL)}
+     <h4 style="margin:14px 0 0">Chuyên cần (lần học gần nhất)</h4>${stk(act,{'Học trong 3 ngày':'#16a34a','4–7 ngày trước':'#f59e0b','Quá 7 ngày':'#dc2626','Chưa học':'#9ca3af'})}</div>
+   <div class="panel"><h4 style="margin:0">Số học sinh học mỗi ngày (14 ngày)</h4><p class="muted" style="font-size:12px;margin:2px 0">Tính em học từ 1 phút trở lên trong ngày. Chạm cột để xem số phút.</p><div class="cols">${cols}</div></div>
+  </div>
+  <div class="panel" style="margin-top:12px"><h4 style="margin:0">Xếp hạng học sinh theo</h4><div class="mt" id="met">${M}</div>
+   <p class="muted" style="font-size:12px;margin:2px 0">Vạch đen = trung bình (${fmt(Math.round(avg))}). ${gvMet==='facc'?'Xanh lá ≥ 85% · tím ≥ 65% · đỏ dưới 65%.':'Tím = từ trung bình trở lên · cam = dưới trung bình.'} Chạm tên để xem chi tiết.</p>
+   <div style="max-height:520px;overflow-y:auto">${rank.map(({x,v})=>`<div data-rid="${esc(x.r.p.id)}" style="cursor:pointer">${hbar(x.ten+' ('+x.lop+')',v,max,fmt(v),colorOf(v),avg)}</div>`).join('')}</div></div>
+  <div class="ch" style="margin-top:12px">
+   ${lopKeys.length>1?`<div class="panel"><h4 style="margin:0">So sánh các lớp — ${mt} (trung bình)</h4>${lopKeys.map((l,i)=>hbar('Lớp '+l+' ('+byLop[l].length+')',lopAvg[i],lmax,fmt(Math.round(lopAvg[i])),'#4f46e5')).join('')}</div>`:''}
+   <div class="panel"><h4 style="margin:0">Từng bài học</h4><p class="muted" style="font-size:12px;margin:2px 0">Thanh tím = % học sinh đã học xong · số bên phải = tỉ lệ đúng lần đầu của cả nhóm. Bài đúng thấp là bài cần giảng lại.</p>
+    <div style="max-height:420px;overflow-y:auto">${les.map(l=>hbar(l.t,l.done,n,(l.acc<0?'—':l.acc+'%'),l.acc>=0&&l.acc<65?'#dc2626':'#4f46e5')).join('')}</div></div>
+  </div></div>`;
+}
+function gvCompare(r,rows){
+  const me=rows.find(x=>x.r.p.id===r.p.id);if(!me)return '';
+  return `<h4 style="margin:12px 0 4px">So với trung bình nhóm đang xem</h4>`+Object.keys(GV_MET).map(k=>{const [t,get,fmt]=GV_MET[k];const vs=rows.map(get),a=vs.reduce((x,y)=>x+y,0)/vs.length,v=get(me),mx=Math.max(...vs,k==='facc'?100:k==='last7'?7:1);return hbar(t,v,mx,fmt(v),v>=a?'#16a34a':'#f59e0b',a);}).join('')+`<p class="muted" style="font-size:12px">Xanh = bằng hoặc hơn trung bình · cam = dưới trung bình · vạch đen = trung bình.</p>`;
+}
 function renderTeacher(){
   if(SHEET_URL&&!gvSessKey()){renderTeacherLogin();return;}
   cur=null;$('#bottom').hidden=true;
@@ -1709,6 +1771,7 @@ function renderTeacher(){
     <p style="margin-bottom:4px">Dán cả đoạn tin nhắn Zalo cũng được, nhiều mã cùng lúc:</p>
     <textarea id="paste" style="width:100%;min-height:90px;font-family:'JetBrains Mono',monospace;font-size:12px;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
     <div class="row"><button type="button" class="btn-pri" id="imp">➕ Thêm vào bảng</button></div></details><div class="fb" id="impMsg"></div></div>
+   ${gvCharts(rows)}
    <div class="card" style="animation:none;margin-top:12px">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">2. Bảng thống kê (${n} học sinh)</h3>
      <div class="row" style="margin:0"><select id="fl"><option value="">Tất cả lớp</option>${lops.map(l=>`<option${l===gvLop?' selected':''}>${esc(l)}</option>`).join('')}</select><button type="button" id="csv">⬇️ Xuất Excel</button><button type="button" id="clr">🗑️</button></div></div>
@@ -1723,9 +1786,11 @@ function renderTeacher(){
     try{const r=await gvLoad(gvSessKey());if(r.err){gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}renderTeacherLogin('Mã giáo viên đã thay đổi — vui lòng đăng nhập lại.');return;}im.className='fb ok';im.textContent=`Đã cập nhật ${r.n} học sinh.`;setTimeout(renderTeacher,700);}catch(e){im.className='fb no';im.textContent='📡 Không tải được, kiểm tra mạng.';}};
   if($('#gout'))$('#gout').onclick=()=>{gvSetKey('');try{sessionStorage.removeItem(GVKEY);}catch(e){}clearInterval(gvTimer);if(confirm('Xoá luôn bảng dữ liệu học sinh đang lưu trên máy này?'))gvSave({});go('');};
   $('#fl').onchange=e=>{gvLop=e.target.value;renderTeacher();};
+  $('#app').querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{gvMet=b.dataset.met;const y=scrollY;renderTeacher();scrollTo(0,y);});
+  $('#app').querySelectorAll('[data-rid]').forEach(el=>el.onclick=()=>{const tr=$('#app').querySelector(`tr[data-id="${CSS.escape(el.dataset.rid)}"]`);if(tr)tr.click();});
   $('#app').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{gvSort=gvSort.k===th.dataset.k?{k:th.dataset.k,dir:-gvSort.dir}:{k:th.dataset.k,dir:1};renderTeacher();});
   $('#app').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>{const r=d[tr.dataset.id];let bars='';for(let i=29;i>=0;i--){const dd=new Date(Date.now()-i*864e5),m=Math.round(((r.d||{})[dayKey(dd)]||0)/60);bars+=`<div title="${dd.getDate()}/${dd.getMonth()+1}: ${m} phút" style="flex:1;height:${Math.min(80,m*2)}px;min-height:2px;background:${m?'var(--pri)':'var(--line)'};border-radius:3px"></div>`;}
-    $('#det').innerHTML=`<div class="panel" style="margin-top:12px"><h4>${esc(r.p.ten)} · ${esc(r.p.lop)} · ${esc(r.p.truong||'')}</h4><p class="muted" style="font-size:13px;margin:4px 0">Số phút học mỗi ngày, 30 ngày gần nhất:</p><div style="display:flex;gap:2px;align-items:flex-end;height:84px">${bars}</div>
+    $('#det').innerHTML=`<div class="panel" style="margin-top:12px"><h4>${esc(r.p.ten)} · ${esc(r.p.lop)} · ${esc(r.p.truong||'')}</h4>${gvCompare(r,rows)}<p class="muted" style="font-size:13px;margin:4px 0">Số phút học mỗi ngày, 30 ngày gần nhất:</p><div style="display:flex;gap:2px;align-items:flex-end;height:84px">${bars}</div>
      <table class="tbl" style="width:100%;font-size:14px;margin-top:10px"><tr><th>Bài học</th><th>Xong</th><th>Số câu</th><th>Đúng lần đầu</th></tr>${LESSONS.map((l,i)=>{const pp=(r.per||{})[l.id];return `<tr><td>${i+1}. ${esc(l.title)}</td><td>${(r.L||[]).includes(l.id)?'✅':'—'}</td><td>${pp?pp[1]:0}</td><td>${pp?Math.round(pp[0]*100/pp[1])+'%':'—'}</td></tr>`;}).join('')}</table>
      <p style="font-size:14px">Bài code đã đạt: ${(r.E||[]).length?(r.E||[]).map(id=>{const e=Object.values(EX).flat().find(x=>x.id===id);return e?esc(e.h.replace(/^✍️ (Bài tập( thi thử)?: )?/,'')):id;}).join(', '):'chưa có'}</p></div>`;$('#det').scrollIntoView({behavior:'smooth'});});
   $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const lines=[['Họ tên','Lớp','Trường','Học lần cuối','Số ngày học (7 ngày qua)','Tổng số ngày học','Tổng thời gian (phút)','Lượt trả lời','Tỉ lệ đúng lần đầu (%)','Bài học xong','Bài code đạt','Kết quả','Ngày gửi'].map(q).join(',')];
