@@ -216,6 +216,11 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
 .bugc .bl{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#e5e7eb;font:15px/1.6 'JetBrains Mono',Consolas,monospace;padding:3px 14px;cursor:pointer;white-space:pre;min-height:32px}
 .bugc .bl:hover{background:#1f2430}.bugc .bl .ln{color:#6b7280;min-width:18px}
 .bugc .bl.hit{background:#3b1d1d;border-left-color:#ef4444}.bugc .bl.miss{opacity:.55}.bugc .bl.show{background:#3a3214;border-left-color:#f59e0b}
+
+.exbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 14px;margin:6px 0 12px;box-shadow:0 2px 10px #0001}
+.exbar .clk{font:700 20px 'JetBrains Mono',monospace;color:#4f46e5}.exbar .clk.low{color:#dc2626}.exbar #fin{margin-left:auto}
+.extabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.extabs button{display:flex;flex-direction:column;align-items:flex-start;padding:8px 14px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;font-weight:800;min-height:44px}
+.extabs button small{font-weight:600;color:#6b7280}.extabs button.on{border-color:#6366f1;background:#eef2ff}
 </style>
 </head>
 <body>
@@ -2050,6 +2055,7 @@ function renderHome(){
    <p>Mỗi bài là chuỗi thẻ ngắn: xem mô phỏng bộ nhớ, làm thí nghiệm, đoán kết quả, ghép code và <b>tự viết code chạy ngay trên trang</b>. Mọi code đều chuẩn <b>C++14 / C++17</b> — chạy được trên Code::Blocks, Dev-C++ và phần mềm chấm Themis. Tiến độ tự lưu trên máy em.</p>
    <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
    <button type="button" class="lcard" data-id="thongke" style="margin-top:18px"><span class="ic">📊</span><span><h3>Thống kê học tập của em</h3><p>Thời gian học, số ngày học, tỉ lệ đúng · Gửi kết quả cho thầy cô</p></span><span class="st">▶</span></button>
+   <button type="button" class="lcard bank" data-id="thithu" style="margin-top:10px"><span class="ic">📝</span><span><h3>Đề thi thử HSG cấp thành phố</h3><p>4 bài · 20 điểm · 150 phút · đọc ghi file, chấm như thi thật${(S.examHist||[]).length?' · Lần gần nhất: '+S.examHist[S.examHist.length-1].score+'/20':''}</p></span><span class="st">▶</span></button>
    <button type="button" class="lcard bank" data-id="baitap" style="margin-top:10px"><span class="ic">📚</span><span><h3>Kho bài tập — từ dễ đến khó</h3><p>${Object.values(EX).flat().length} bài viết code, chấm tự động · Em đã làm đúng ${Object.keys(S.solved||{}).length} bài</p></span><span class="st">▶</span></button>
    <div class="path">${LESSONS.map((l,i)=>`${i===0||STAGE[l.id]!==STAGE[LESSONS[i-1].id]?`<h3 class="stage">${STAGE_NAME[STAGE[l.id]]}</h3>`:''}<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
    <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
@@ -3364,6 +3370,159 @@ function mountAnalyze(el,c,onDone){
 
 /* ================= ĐIỀU HƯỚNG ================= */
 function go(h){location.hash=h?'#'+h:'#';if(!h)route();}
+
+/* ================= ĐỀ THI THỬ CẤP THÀNH PHỐ ================= */
+const EXAMS=[{id:'tt1',title:'Đề thi thử số 1',minutes:150,probs:[
+ {id:'DIEMTB',pts:5,h:'Bài 1. Điểm trung bình (5 điểm)',desc:`<p>Lớp có n học sinh, điểm kiểm tra của bạn thứ i là dᵢ. Hãy đếm số học sinh có điểm <b>lớn hơn hoặc bằng điểm trung bình</b> của cả lớp.</p><p><b>Dữ liệu vào</b> (DIEMTB.INP): dòng 1 là n (1 ≤ n ≤ 10⁵); dòng 2 gồm n số nguyên dᵢ (0 ≤ dᵢ ≤ 10).</p><p><b>Kết quả</b> (DIEMTB.OUT): một số nguyên.</p>`,
+  tests:[['5\n7 8 5 10 6','2','Ví dụ'],['1\n0','1','Một bạn'],['4\n5 5 5 5','4','Bằng nhau hết'],['3\n10 0 0','1','Trung bình 3.33'],['3\n9 9 8','2','Trung bình lẻ 8.67']],
+  gen(){const r=RNG(301),n=100000,a=[];let t=0;for(let i=0;i<n;i++){const x=RI(r,0,10);a.push(x);t+=x;}return [[n+'\n'+a.join(' '),String(a.filter(x=>x*n>=t).length),'n = 10⁵']];},
+  why:'Dễ sai: so sánh với <code>tong / n</code> bằng phép chia nguyên (mất phần lẻ). Cách an toàn là so <code>d * n &gt;= tong</code>, hoặc dùng <code>double</code>.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    freopen("DIEMTB.INP", "r", stdin);
+    freopen("DIEMTB.OUT", "w", stdout);
+    int n;
+    cin >> n;
+    vector<int> d(n);
+    long long tong = 0;
+    for (int i = 0; i < n; i++) { cin >> d[i]; tong += d[i]; }
+    int dem = 0;
+    for (int i = 0; i < n; i++)
+        if ((long long)d[i] * n >= tong) dem++;   // d >= tong / n, không dùng số thực
+    cout << dem;
+    return 0;
+}`},
+ {id:'MATKHAU',pts:5,h:'Bài 2. Mật khẩu mạnh (5 điểm)',desc:`<p>Một mật khẩu được gọi là <b>mạnh</b> nếu có độ dài ít nhất 8 ký tự, có ít nhất một chữ cái hoa, một chữ cái thường và một chữ số.</p><p><b>Dữ liệu vào</b> (MATKHAU.INP): một xâu s không chứa dấu cách (1 ≤ độ dài ≤ 10⁵).</p><p><b>Kết quả</b> (MATKHAU.OUT): <code>YES</code> nếu s là mật khẩu mạnh, ngược lại <code>NO</code>.</p>`,
+  tests:[['NhonMy2026','YES','Ví dụ'],['abc','NO','Quá ngắn'],['abcdefgh1','NO','Thiếu chữ hoa'],['ABCDEFG1','NO','Thiếu chữ thường'],['Abcdefgh','NO','Thiếu chữ số'],['aB3#####','YES','Đúng 8 ký tự, có ký hiệu'],['aB3','NO','Đủ loại nhưng ngắn']],
+  gen(){let t='';for(let i=0;i<99999;i++)t+='x';return [[t+'Q','NO','Dài 10⁵, thiếu chữ số'],['Q'+t.slice(1)+'7','YES','Dài 10⁵, hợp lệ']];},
+  why:'Dùng ba biến cờ (<code>bool</code>) cho chữ hoa, chữ thường, chữ số; duyệt một lần rồi kiểm tra cả bốn điều kiện. Đừng quên điều kiện độ dài ≥ 8.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    freopen("MATKHAU.INP", "r", stdin);
+    freopen("MATKHAU.OUT", "w", stdout);
+    string s;
+    cin >> s;
+    bool hoa = false, thuong = false, so = false;
+    for (int i = 0; i < s.size(); i++) {
+        if (isupper(s[i])) hoa = true;
+        else if (islower(s[i])) thuong = true;
+        else if (isdigit(s[i])) so = true;
+    }
+    if (s.size() >= 8 && hoa && thuong && so) cout << "YES";
+    else cout << "NO";
+    return 0;
+}`},
+ {id:'NGUYENTO',pts:5,h:'Bài 3. Đếm số nguyên tố (5 điểm)',desc:`<p>Đếm số lượng số nguyên tố trong đoạn [a, b].</p><p><b>Dữ liệu vào</b> (NGUYENTO.INP): hai số nguyên a, b (1 ≤ a ≤ b ≤ 10⁶).</p><p><b>Kết quả</b> (NGUYENTO.OUT): một số nguyên.</p>`,
+  tests:[['1 10','4','Ví dụ'],['1 1','0','Số 1 không là số nguyên tố'],['2 2','1','Số 2'],['14 16','0','Không có số nào'],['1 1000000','78498','Lớn nhất'],['999000 1000000','65','Đoạn cuối']],
+  why:'Kiểm tra từng số đến căn bậc hai vẫn kịp với 10⁶, nhưng <b>sàng Eratosthenes</b> nhanh và gọn hơn. Bẫy: số 1 không phải số nguyên tố.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    freopen("NGUYENTO.INP", "r", stdin);
+    freopen("NGUYENTO.OUT", "w", stdout);
+    int a, b;
+    cin >> a >> b;
+    vector<bool> nt(b + 1, true);          // sàng Eratosthenes
+    nt[0] = false;
+    if (b >= 1) nt[1] = false;
+    for (int i = 2; i * i <= b; i++)
+        if (nt[i])
+            for (int j = i * i; j <= b; j += i) nt[j] = false;
+    int dem = 0;
+    for (int x = a; x <= b; x++) if (nt[x]) dem++;
+    cout << dem;
+    return 0;
+}`},
+ {id:'DOANTONG',pts:5,h:'Bài 4. Đoạn có tổng bằng S (5 điểm)',desc:`<p>Cho dãy n số nguyên <b>dương</b> a₁, a₂, …, aₙ và số S. Đếm số đoạn con liên tiếp có tổng <b>đúng bằng</b> S.</p><p><b>Dữ liệu vào</b> (DOANTONG.INP): dòng 1 gồm n, S (1 ≤ n ≤ 10⁵, 1 ≤ S ≤ 10¹⁴); dòng 2 gồm n số aᵢ (1 ≤ aᵢ ≤ 10⁹).</p><p><b>Kết quả</b> (DOANTONG.OUT): một số nguyên.</p>`,
+  tests:[['6 5\n2 3 1 4 5 1','3','Ví dụ'],['1 7\n7','1','Một số'],['3 100\n1 2 3','0','Không có đoạn nào'],['4 2\n1 1 1 1','3','Nhiều đoạn chồng nhau'],['3 3000000000\n1000000000 1000000000 1000000000','1','Tràn int']],
+  gen(){const r=RNG(304),n=100000,a=[];for(let i=0;i<n;i++)a.push(RI(r,1,3));const S=1000;let t=0,l=0,c=0;for(let x=0;x<n;x++){t+=a[x];while(t>S){t-=a[l];l++;}if(t===S)c++;}return [[n+' '+S+'\n'+a.join(' '),String(c),'n = 10⁵, cần O(n)']];},
+  why:'Cách thử mọi đoạn O(n²) = 10¹⁰ phép — quá chậm. Vì mọi số đều dương, dùng <b>hai con trỏ</b>: mở rộng đầu phải, khi tổng vượt S thì thu đầu trái. Mỗi con trỏ chỉ đi qua dãy một lần → O(n). Tổng dùng <code>long long</code>.',sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    freopen("DOANTONG.INP", "r", stdin);
+    freopen("DOANTONG.OUT", "w", stdout);
+    int n;
+    long long S;
+    cin >> n >> S;
+    vector<long long> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    // hai con trỏ: mọi số đều dương nên mở rộng phải làm tổng tăng
+    long long tong = 0, dem = 0;
+    int l = 0;
+    for (int r = 0; r < n; r++) {
+        tong += a[r];
+        while (tong > S) { tong -= a[l]; l++; }
+        if (tong == S) dem++;
+    }
+    cout << dem;
+    return 0;
+}`}
+]}];
+function examState(){S.exam=S.exam||{};return S.exam;}
+function renderExam(){
+  const E=EXAMS[0],st=examState(),app=$('#app');
+  const run=st[E.id];
+  if(!run||!run.start){
+    const last=(S.examHist||[]).filter(x=>x.id===E.id).slice(-1)[0];
+    app.innerHTML=`<section class="hero"><h1>📝 ${E.title} — HSG Tin học cấp thành phố</h1><p>Làm giống như thi thật: <b>4 bài, 20 điểm, ${E.minutes} phút</b>, đọc và ghi <b>file</b>. Mỗi bài chấm theo số test đúng. Trong lúc thi <b>không có gợi ý và lời giải</b>; nộp bài xong mới xem được.</p></section>
+     <div class="card"><h2>📋 Quy định</h2><ul>
+      <li>Mỗi bài phải có đủ hai dòng <code>freopen("TENBAI.INP", "r", stdin);</code> và <code>freopen("TENBAI.OUT", "w", stdout);</code> — thiếu là <b>0 điểm</b> bài đó, như thi thật.</li>
+      <li>Giới hạn thời gian mỗi test: 1 giây. Được nộp lại nhiều lần, tính lần cao nhất.</li>
+      <li>Hết giờ, bài tự nộp. Có thể tạm rời trang, đồng hồ vẫn chạy.</li></ul>
+      ${last?`<p class="muted">Lần thi trước: <b>${last.score}/20 điểm</b> (${new Date(last.at).toLocaleString('vi-VN')}).</p>`:''}
+      <button type="button" class="btn-pri" id="go" style="font-size:18px;padding:14px 22px">🚀 Bắt đầu tính giờ</button></div>
+     <div class="card"><h2>📑 Các bài trong đề</h2>${E.probs.map(p=>`<p>• <b>${p.h}</b> — ${p.id}.INP / ${p.id}.OUT</p>`).join('')}</div>`;
+    $('#go').onclick=()=>{st[E.id]={start:Date.now(),best:{},code:{}};save();renderExam();};return;}
+  const left=()=>Math.max(0,run.start+E.minutes*60000-Date.now());
+  const total=()=>E.probs.reduce((t,p)=>t+(run.best[p.id]||0),0);
+  if(run.done||left()===0){examResult(E,run);return;}
+  let cur=run.tab||0;
+  app.innerHTML=`<div class="exbar"><b>📝 ${E.title}</b><span id="clk" class="clk"></span><span>Điểm tạm: <b id="tot">${total()}</b>/20</span><button type="button" id="fin" class="btn-pri">🏁 Nộp bài thi</button></div>
+   <div class="extabs">${E.probs.map((p,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}">Bài ${i+1}<small>${p.id} · ${run.best[p.id]||0}/${p.pts}</small></button>`).join('')}</div><div class="card" id="exp"></div>`;
+  const clk=$('#clk');const tick=()=>{const ms=left();if(!document.body.contains(clk)){clearInterval(t);return;}const m=Math.floor(ms/60000),sec=Math.floor(ms/1000)%60;clk.textContent=`⏱️ ${m}:${String(sec).padStart(2,'0')}`;clk.classList.toggle('low',ms<10*60000);if(ms===0){clearInterval(t);run.done=true;save();examResult(E,run);}};
+  const t=setInterval(tick,1000);tick();
+  app.querySelectorAll('.extabs button').forEach(b=>b.onclick=()=>{run.tab=+b.dataset.i;save();renderExam();});
+  $('#fin').onclick=()=>{if(confirm('Nộp bài thi? Sau khi nộp sẽ không sửa được nữa.')){run.done=true;save();clearInterval(t);examResult(E,run);}};
+  const P=E.probs[cur],el=$('#exp');const tests=P.tests.concat(P.gen?(P._g=P._g||P.gen()):[]);
+  el.innerHTML=`<h2>${P.h}</h2>${P.desc}<table class="tbl" style="width:100%"><tr><th>Ví dụ vào</th><th>Ví dụ ra</th></tr>${tests.filter(x=>x[2]==='Ví dụ').map(x=>`<tr><td><pre style="margin:0">${esc(x[0])}</pre></td><td><pre style="margin:0">${esc(x[1])}</pre></td></tr>`).join('')}</table>
+   <textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+   <div class="row"><button type="button" id="run">▶ Chạy thử với ví dụ</button><button type="button" class="btn-pri" id="sub">✅ Nộp bài ${cur+1}</button></div><div class="res" id="res"></div>`;
+  const ed=$('#ed'),res=$('#res');
+  ed.value=run.code[P.id]||`// Mr. Luong C++ - THCS Nhon My\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    freopen("${P.id}.INP", "r", stdin);\n    freopen("${P.id}.OUT", "w", stdout);\n    \n    return 0;\n}`;
+  ed.oninput=()=>{run.code[P.id]=ed.value;save();};
+  ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ed.setRangeText('    ',ed.selectionStart,ed.selectionEnd,'end');ed.oninput();}});
+  const fileOk=src=>new RegExp('freopen\\s*\\(\\s*"'+P.id+'\\.INP"\\s*,\\s*"r"\\s*,\\s*stdin\\s*\\)').test(src)&&new RegExp('freopen\\s*\\(\\s*"'+P.id+'\\.OUT"\\s*,\\s*"w"\\s*,\\s*stdout\\s*\\)').test(src);
+  const busy=b=>el.querySelectorAll('#run,#sub').forEach(x=>x.disabled=b);
+  $('#run').onclick=async()=>{busy(true);res.innerHTML='<div class="muted"><span class="spin">⚙️</span> Đang chạy…</div>';
+    try{const r=await runCpp(stripFile(ed.value),tests[0][0],S.std||'c++14');let h=showDiags(r);if(r.compiled)h+=`<div class="panel"><h4>🖥️ Kết quả với ví dụ</h4><div class="console">${esc(r.stdout)}</div></div>`+(toks(r.stdout).join(' ')===toks(tests[0][1]).join(' ')?'<div class="muted">✔ Khớp với ví dụ. Nhớ: khớp ví dụ chưa chắc đúng hết test!</div>':'<div class="err">✘ Chưa khớp với kết quả ví dụ.</div>');
+      if(!fileOk(ed.value))h+=`<div class="err">📂 Chưa có đủ lệnh đọc/ghi file ${P.id}.INP / ${P.id}.OUT — nộp sẽ bị 0 điểm.</div>`;res.innerHTML=h;}catch(e){res.innerHTML='<div class="err">📡 Không kết nối được máy chủ biên dịch.</div>';}busy(false);};
+  $('#sub').onclick=async()=>{if(left()===0)return;if(!fileOk(ed.value)){res.innerHTML=`<div class="err">📂 <b>0 điểm</b>: thiếu hoặc sai lệnh đọc/ghi file. Cần đúng tên <code>${P.id}.INP</code> và <code>${P.id}.OUT</code>.</div>`;return;}
+    busy(true);let ok=0,done=0,ce=null,net=false;const chips=new Array(tests.length).fill('w');
+    const draw=()=>{res.innerHTML='<div class="tst">'+chips.map((c,i)=>`<span class="${c}">Test ${i+1} ${c==='p'?'✔':c==='x'?'✘':'…'}</span>`).join('')+'</div>'+(done<tests.length?`<div class="muted"><span class="spin">⚙️</span> Đang chấm ${done}/${tests.length}…</div>`:'');};draw();
+    for(let i=0;i<tests.length&&!ce&&!net;i++){let r;try{r=await runCpp(stripFile(ed.value),tests[i][0],S.std||'c++14');}catch(e){net=true;break;}
+      if(!r.compiled){ce=r;break;}const good=!r.timedOut&&r.ms<=1500&&r.code===0&&toks(r.stdout).join(' ')===toks(tests[i][1]).join(' ');chips[i]=good?'p':'x';if(good)ok++;done++;draw();}
+    if(ce){res.innerHTML=showDiags(ce)+'<div class="err">Lỗi biên dịch → 0 điểm bài này.</div>';busy(false);return;}
+    if(net){res.innerHTML+='<div class="err">📡 Mất kết nối, nộp lại nhé.</div>';busy(false);return;}
+    const sc=Math.round(P.pts*ok/tests.length*4)/4;run.best[P.id]=Math.max(run.best[P.id]||0,sc);save();
+    res.innerHTML+=`<div class="${ok===tests.length?'fb ok':'fb no'}" style="display:block">Đúng <b>${ok}/${tests.length}</b> test → <b>${sc}/${P.pts}</b> điểm (tính lần cao nhất: ${run.best[P.id]}).</div>`;
+    $('#tot').textContent=total();app.querySelectorAll('.extabs button')[cur].querySelector('small').textContent=`${P.id} · ${run.best[P.id]}/${P.pts}`;if(ok===tests.length)FX.win();busy(false);};
+}
+function examResult(E,run){
+  const total=E.probs.reduce((t,p)=>t+(run.best[p.id]||0),0);
+  if(!run.logged){run.logged=true;S.examHist=S.examHist||[];S.examHist.push({id:E.id,score:total,at:Date.now(),detail:E.probs.map(p=>run.best[p.id]||0)});save();}
+  const msg=total>=17?'Xuất sắc! Em sẵn sàng đi thi rồi 🏆':total>=12?'Khá tốt! Xem lại lời giải bài chưa trọn điểm nhé 💪':total>=6?'Ổn! Ôn lại các bài học liên quan rồi thi lại nhé 📚':'Đừng nản! Xem kỹ lời giải, ôn bài rồi thử lại 🌱';
+  $('#app').innerHTML=`<section class="hero"><h1>🏁 Kết quả: ${total}/20 điểm</h1><p>${msg}</p></section>
+   ${E.probs.map(p=>`<div class="card"><h2>${p.h} — <span style="color:${(run.best[p.id]||0)===p.pts?'#16a34a':'#dc2626'}">${run.best[p.id]||0}/${p.pts}</span></h2><p>💡 ${p.why}</p><details><summary style="cursor:pointer;font-weight:700">Xem lời giải mẫu</summary>${codeBlock(p.sol)}</details></div>`).join('')}
+   <div class="row"><button type="button" class="btn-pri" id="again">🔁 Thi lại từ đầu</button><button type="button" id="hm">🏠 Về trang chủ</button></div>`;
+  $('#again').onclick=()=>{if(confirm('Bắt đầu lại? Code cũ của đề này sẽ bị xoá.')){delete examState()[E.id];save();renderExam();}};$('#hm').onclick=()=>go('');
+}
 function route(){
   if(window._arcadeStop){window._arcadeStop();window._arcadeStop=null;}
   if(window._vidStop){window._vidStop();window._vidStop=null;}
@@ -3377,6 +3536,7 @@ function route(){
   if(h==='thongke'){renderStats();return;}
   if(h==='arcade')renderArcade();
   else if(h==='baitap')renderBank();
+  else if(h==='thithu')renderExam();
   else if(LESSONS.some(l=>l.id===h))openLesson(h);
   else renderHome();
 }
