@@ -715,6 +715,49 @@ cout << dem;`,q:'Số 0 có mấy chữ số theo đoạn code này?',opts:['0 �
     x /= 10;
 }`,q:'Điền biểu thức cập nhật dao:',ans:['dao*10+x%10','dao * 10 + x % 10'],why:'Dịch dao sang trái một hàng rồi thêm chữ số cuối của x.'}
 ]},
+{id:'l19',ic:'🔤',title:'Xâu ký tự (string)',sub:'Đọc xâu, duyệt ký tự, đổi hoa thường, đối xứng',cards:[
+ {t:'video',h:'📺 Video bài giảng: Xâu ký tự',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l19'},
+ {t:'text',h:'Khai báo và đọc xâu',html:`<p>Xâu (<code>string</code>) là một dãy ký tự, như một “mảng chữ”. Ký tự đầu là <code>s[0]</code>, ký tự cuối là <code>s[s.size() - 1]</code>.</p>${codeBlock(`string s;
+cin >> s;            // đọc MỘT TỪ (dừng ở dấu cách)
+getline(cin, s);     // đọc CẢ DÒNG (kể cả dấu cách)
+cout << s.size();    // số ký tự
+cout << s[0];        // ký tự đầu tiên`)}
+<p>Duyệt từng ký tự giống duyệt mảng:</p>${codeBlock(`for (int i = 0; i < s.size(); i++)
+    cout << s[i] << " ";`)}
+<p>⚠️ <b>Bẫy hay gặp:</b> đọc <code>cin &gt;&gt; n;</code> rồi <code>getline</code> ngay sau sẽ đọc phải phần cuối dòng còn sót (xâu rỗng). Thêm <code>cin.ignore();</code> ở giữa.</p>`},
+ {t:'mcq',h:'cin hay getline?',code:R`string s;
+cin >> s;          // dữ liệu vào: Nhon My
+cout << s.size();`,q:'In ra gì?',opts:['4','7','6','2'],a:0,why:'<code>cin &gt;&gt; s</code> chỉ đọc đến dấu cách: s = "Nhon" có 4 ký tự. Muốn đọc "Nhon My" phải dùng <code>getline</code>.'},
+ {t:'mcq',h:'Chỉ số trong xâu',code:R`string s = "THCS";
+cout << s[1] << s[s.size() - 1];`,q:'In ra gì?',opts:['HS','TS','HC','TH'],a:0,why:'Chỉ số bắt đầu từ 0: s[0] = T, s[1] = H. Ký tự cuối là s[3] = S. In ra HS.'},
+ {t:'text',h:'Ký tự là gì? Bảng mã và các hàm tiện lợi',html:`<p>Mỗi ký tự (<code>char</code>) được lưu bằng một con số (mã ASCII). Các chữ số <code>'0'</code>…<code>'9'</code> đứng liền nhau, nên <code>'7' - '0' = 7</code>: đổi ký tự số thành số.</p>
+<table class="tb"><tr><th>Hàm</th><th>Ý nghĩa</th></tr>
+<tr><td><code>isdigit(c)</code></td><td>c là chữ số?</td></tr><tr><td><code>isalpha(c)</code></td><td>c là chữ cái?</td></tr>
+<tr><td><code>isupper(c)</code> / <code>islower(c)</code></td><td>chữ hoa? / chữ thường?</td></tr>
+<tr><td><code>toupper(c)</code> / <code>tolower(c)</code></td><td>đổi sang hoa / thường</td></tr></table>
+<p>Các thao tác hay dùng với cả xâu:</p>${codeBlock(`string t = s + "!";                // nối xâu
+reverse(s.begin(), s.end());       // đảo ngược xâu
+string u = s.substr(2, 3);         // lấy 3 ký tự bắt đầu từ vị trí 2
+if (s == t) ...                    // so sánh hai xâu`)}`},
+ {t:'mcq',h:'Đổi ký tự thành số',code:R`string s = "2026";
+int tong = 0;
+for (int i = 0; i < s.size(); i++)
+    tong += s[i] - '0';
+cout << tong;`,q:'In ra gì?',opts:['10','2026','8','Lỗi'],a:0,why:'Mỗi <code>s[i] - \'0\'</code> đổi ký tự thành chữ số: 2 + 0 + 2 + 6 = 10. Cách này cộng được chữ số của số rất lớn (hàng nghìn chữ số) mà <code>long long</code> không chứa nổi.'},
+ {t:'fill',h:'Đếm chữ số',code:R`int dem = 0;
+for (int i = 0; i < s.size(); i++)
+    if (___) dem++;`,q:'Điền điều kiện để đếm số ký tự là <b>chữ số</b>:',ans:['isdigit(s[i])',"s[i] >= '0' && s[i] <= '9'","s[i]>='0'&&s[i]<='9'",'isdigit(s[i]) != 0'],why:'Dùng <code>isdigit(s[i])</code>, hoặc kiểm tra <code>s[i]</code> nằm giữa <code>\'0\'</code> và <code>\'9\'</code>.'},
+ {t:'mcq',h:'Tìm lỗi: xâu rỗng bí ẩn',code:R`int n;
+string ten;
+cin >> n;
+getline(cin, ten);
+cout << ten.size();`,q:'Nhập "5" xuống dòng "Lan Anh". Vì sao in ra 0?',opts:['getline đọc phần cuối dòng của số 5 → xâu rỗng. Cần cin.ignore() trước getline','Vì ten chưa khai báo','Vì getline chỉ đọc số','Vì phải dùng cin >> ten'],a:0,why:'Sau <code>cin &gt;&gt; n</code>, dấu xuống dòng vẫn còn trong bộ đệm. <code>getline</code> gặp ngay nó nên trả về xâu rỗng. Thêm <code>cin.ignore();</code> trước <code>getline</code>.'},
+ {t:'analyze',h:'🔎 Phân tích đề: Xâu đối xứng',story:`Trong giờ Văn, cô giới thiệu những từ đọc xuôi hay đọc ngược đều giống nhau, như “level” hay “abba”. [[Cả lớp thi nhau tìm thêm ví dụ.|x]] Cho [[một xâu s chỉ gồm chữ cái thường|in]]. In [[YES nếu s đọc xuôi và đọc ngược giống nhau|out]], [[ngược lại in NO|out]].\nGiới hạn: [[độ dài s không quá 10⁵|lim]].`,
+  steps:[{t:'mcq',q:'Xâu <b>"abca"</b> có đối xứng không?',opts:['Không — đọc ngược là "acba"','Có','Có, vì đầu và cuối đều là a','Không xác định'],a:0,why:'Đầu và cuối giống nhau chưa đủ. Đọc ngược "abca" được "acba", khác xâu gốc.'},
+   {t:'mcq',q:'Cách 1: so <code>s[i]</code> với ký tự đối diện. Ký tự đối diện là?',opts:['<code>s[n - 1 - i]</code>','<code>s[n - i]</code>','<code>s[i + 1]</code>','<code>s[n / 2]</code>'],a:0,why:'Với n ký tự, vị trí 0 đối diện n − 1, vị trí 1 đối diện n − 2… nên i đối diện n − 1 − i.'},
+   {t:'mcq',q:'Cách 2 (ngắn hơn): tạo bản sao rồi…',opts:['Đảo ngược bản sao bằng <code>reverse</code>, so sánh với s','Sắp xếp bản sao','Đếm chữ cái','Nối bản sao vào s'],a:0,why:'<code>string t = s; reverse(t.begin(), t.end());</code> rồi so <code>s == t</code>.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">string s;  cin >> s;               // 📥 không có dấu cách → cin được\nstring t = s;\nreverse(t.begin(), t.end());         // đảo bản sao\ncout << (s == t ? "YES" : "NO");     // 🎯</pre>'}]}
+]},
 {id:'l15',ic:'📶',title:'Sắp xếp',sub:'Hai số, nổi bọt, sort tăng / giảm',cards:[
  {t:'video',h:'📺 Video bài giảng: Sắp xếp',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l15'},
  {t:'trace',h:'Sắp xếp hai số',code:R`
@@ -806,6 +849,45 @@ for (int i = 0; i < 3; i++) cout << hs[i].second << " ";`,q:'In ra gì?',opts:['
    {t:'num',q:'Làm tay: (SBD 3, 7 điểm), (SBD 1, 9 điểm), (SBD 2, 7 điểm). Bạn đứng <b>thứ hai</b> có SBD là?',a:2,why:'9 điểm đứng đầu (SBD 1). Hai bạn 7 điểm: SBD 2 trước SBD 3. Thứ tự: 1, 2, 3.'},
    {t:'mcq',q:'n = 10⁵. Dùng sort với cmp có kịp thời gian không?',opts:['Kịp — sort khoảng n·log n ≈ 2·10⁶ phép so sánh','Không kịp — phải tự viết sắp xếp nổi bọt','Chỉ kịp nếu n ≤ 1000','Không cần sắp xếp'],a:0,why:'<code>sort</code> rất nhanh (n log n). Sắp xếp nổi bọt n² = 10¹⁰ phép mới là không kịp.'},
    {t:'code',html:'<pre class="code" style="padding:10px 14px">bool cmp(pair&lt;int,int&gt; p, pair&lt;int,int&gt; q) {  // first = điểm, second = SBD\n    if (p.first != q.first) return p.first > q.first;  // 🎯 điểm giảm\n    return p.second < q.second;                        // 🎯 bằng điểm: SBD tăng\n}</pre>'}]}
+]},
+{id:'l20',ic:'➕',title:'Mảng cộng dồn & truy vấn',sub:'Trả lời “tổng từ l đến r” thật nhanh',cards:[
+ {t:'video',h:'📺 Video bài giảng: Mảng cộng dồn',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l20'},
+ {t:'text',h:'Vì sao cần mảng cộng dồn?',html:`<p>Đề hay cho dãy <b>n số</b> và <b>q câu hỏi</b> (truy vấn): “tính tổng các số từ vị trí <b>l</b> đến <b>r</b>”.</p>
+<p>Cách thường: mỗi câu hỏi chạy một vòng lặp từ l đến r. Với n = q = 10⁵, có thể tới 10¹⁰ phép tính → <b>quá chậm</b>.</p>
+<p><b>Ý tưởng:</b> tính trước <code>p[i]</code> = tổng từ a[1] đến a[i]. Khi đó:</p>
+<div class="vb-rule" style="text-align:center;font-size:20px;margin:10px 0"><code>tổng(l..r) = p[r] − p[l − 1]</code></div>
+${codeBlock(`long long a[100005], p[100005];      // đánh số từ 1
+cin >> n >> q;
+p[0] = 0;
+for (int i = 1; i <= n; i++) {
+    cin >> a[i];
+    p[i] = p[i - 1] + a[i];          // cộng dồn
+}
+while (q--) {
+    int l, r;
+    cin >> l >> r;
+    cout << p[r] - p[l - 1] << "\\n";   // mỗi câu hỏi chỉ 1 phép trừ
+}`)}
+<p>🔑 Đánh số mảng <b>từ 1</b> để có <code>p[0] = 0</code>, khi l = 1 công thức vẫn đúng. Tổng có thể rất lớn → dùng <code>long long</code>.</p>`},
+ {t:'mcq',h:'Tính mảng cộng dồn',code:R`a[1..5] = 3  1  4  1  5
+p[i] = p[i-1] + a[i]`,q:'Mảng p[1..5] là?',opts:['3 4 8 9 14','3 1 4 1 5','3 4 5 6 7','14 11 10 6 5'],a:0,why:'p[1] = 3, p[2] = 3 + 1 = 4, p[3] = 4 + 4 = 8, p[4] = 8 + 1 = 9, p[5] = 9 + 5 = 14.'},
+ {t:'mcq',h:'Trả lời truy vấn',code:R`p[0..5] = 0  3  4  8  9  14
+Hỏi: tổng a[2] + a[3] + a[4] = ?`,q:'Dùng công thức nào và bằng bao nhiêu?',opts:['p[4] − p[1] = 6','p[4] − p[2] = 5','p[4] = 9','p[3] − p[1] = 5'],a:0,why:'l = 2, r = 4: p[4] − p[l − 1] = p[4] − p[1] = 9 − 3 = 6. Kiểm tra: 1 + 4 + 1 = 6 ✓.'},
+ {t:'fill',h:'Công thức vàng',code:R`cout << p[r] - ___;`,q:'Điền để in tổng từ vị trí l đến r:',ans:['p[l - 1]','p[l-1]'],why:'Tổng từ l đến r = (tổng 1..r) − (tổng 1..l−1) = <code>p[r] − p[l − 1]</code>.'},
+ {t:'mcq',h:'Nhanh cỡ nào?',q:'n = 10⁵ số, q = 10⁵ câu hỏi. Dùng mảng cộng dồn thì cần khoảng bao nhiêu phép tính?',opts:['Khoảng 2·10⁵ — rất nhanh','Khoảng 10¹⁰','Khoảng 10⁵ · 10⁵ / 2','Không tính được'],a:0,why:'Tính p mất n phép, mỗi câu hỏi 1 phép trừ: tổng cộng n + q ≈ 2·10⁵. Cách thường n · q = 10¹⁰ mới quá chậm.'},
+ {t:'text',h:'Cộng dồn để ĐẾM',html:`<p>Mảng cộng dồn không chỉ để tính tổng. Muốn hỏi “từ l đến r có <b>bao nhiêu số chẵn</b>?”, ta cộng dồn số 1 (nếu chẵn) hoặc 0 (nếu lẻ):</p>${codeBlock(`for (int i = 1; i <= n; i++)
+    c[i] = c[i - 1] + (a[i] % 2 == 0);   // đúng → 1, sai → 0
+// số chẵn trong đoạn [l, r]:  c[r] - c[l - 1]`)}
+<p class="muted">Đếm số nguyên tố, số chia hết cho 3, chữ cái hoa… trong đoạn đều làm y như vậy.</p>`},
+ {t:'mcq',h:'Tìm lỗi',code:R`int p[100005];
+// a[i] ≤ 10⁹, n ≤ 10⁵
+p[i] = p[i - 1] + a[i];`,q:'Đoạn này có vấn đề gì?',opts:['p có thể tới 10¹⁴, int bị tràn → phải dùng long long','Không có lỗi','Phải viết p[i + 1]','Thiếu dấu ngoặc nhọn'],a:0,why:'Tổng 10⁵ số, mỗi số tới 10⁹ là 10¹⁴, vượt xa giới hạn khoảng 2·10⁹ của <code>int</code>.'},
+ {t:'analyze',h:'🔎 Phân tích đề: Doanh thu cửa hàng',story:`Cửa hàng văn phòng phẩm ghi lại [[doanh thu của n ngày|in]]. [[Cửa hàng nằm ngay cổng trường.|x]] Chủ cửa hàng có [[q câu hỏi, mỗi câu gồm hai ngày l và r|in]], muốn biết [[tổng doanh thu từ ngày l đến ngày r|out]].\nGiới hạn: [[n, q ≤ 10⁵; doanh thu mỗi ngày ≤ 10⁹|lim]].`,
+  steps:[{t:'num',q:'Doanh thu 5 ngày: 2 7 1 8 2. Tổng từ ngày 2 đến ngày 4 là?',a:16,why:'7 + 1 + 8 = 16.'},
+   {t:'mcq',q:'Cách cộng bằng vòng lặp cho mỗi câu hỏi cần tối đa bao nhiêu phép tính?',opts:['n · q = 10¹⁰ — quá chậm','n + q','q','n'],a:0,why:'Mỗi câu hỏi có thể duyệt cả n ngày, q câu hỏi → n · q.'},
+   {t:'mcq',q:'Nhận ra dấu hiệu dùng mảng cộng dồn:',opts:['Nhiều câu hỏi “tổng từ l đến r” trên dãy không đổi','Phải sắp xếp dãy','Chỉ có một câu hỏi','Dãy thay đổi sau mỗi câu hỏi'],a:0,why:'Dãy cố định + nhiều truy vấn tổng đoạn → cộng dồn trước, mỗi truy vấn O(1).'},
+   {t:'mcq',q:'Kiểu dữ liệu cho p?',opts:['<code>long long</code>','<code>int</code>','<code>double</code>','<code>char</code>'],a:0,why:'10⁵ ngày × 10⁹ = 10¹⁴ → <code>long long</code>.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">for (int i = 1; i <= n; i++) p[i] = p[i - 1] + a[i];   // 📥 cộng dồn trước\nwhile (q--) {\n    cin >> l >> r;\n    cout << p[r] - p[l - 1] << "\\n";                // 🎯 mỗi câu O(1)\n}</pre>'}]}
 ]},
 {id:'l16',ic:'📂',title:'Đọc / ghi file khi đi thi',sub:'freopen, ifstream — bắt buộc phải thuộc',cards:[
  {t:'video',h:'📺 Video bài giảng: Đọc / ghi file khi đi thi',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l16'},
@@ -1186,11 +1268,193 @@ else cout << "B";`,q:'In ra gì?',opts:['B','A','AB','Báo lỗi'],a:0,why:'<cod
  {t:'mcq',h:'x nằm trong đoạn [10, 20]',q:'Điều kiện nào đúng để kiểm tra 10 ≤ x ≤ 20?',opts:['10 <= x && x <= 20','10 <= x <= 20','10 <= x || x <= 20','x >= 10 & 20'],a:0,mono:1,why:'Phải tách thành hai so sánh nối bằng <code>&amp;&amp;</code>. Cách viết <code>10 &lt;= x &lt;= 20</code> như toán học <b>luôn đúng</b> trong C++ — một lỗi rất khó phát hiện!'},
  {t:'mcq',h:'Phủ định',q:'<code>!(a > b)</code> tương đương với điều kiện nào?',opts:['a <= b','a < b','a >= b','a != b'],a:0,mono:1,why:'Không lớn hơn nghĩa là nhỏ hơn <b>hoặc bằng</b>.'}
 ]});
-const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','d1','l7','l8','l13','l14','l15','l16','l9','l10','l18','l11','l12','l17'];
+const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','d1','l7','l8','l13','l14','l19','l15','l16','l9','l10','l18','l11','l12','l17','l20'];
 LESSONS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
-const STAGE={d1:2,l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3,l18:3};
+const STAGE={d1:2,l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3,l18:3,l19:3,l20:3};
 const STAGE_NAME={1:'🌱 Chặng 1 · Khởi động — dành cho học sinh mới học',2:'🌿 Chặng 2 · Nền tảng lập trình',3:'🌳 Chặng 3 · Ôn thi học sinh giỏi'};
 Object.assign(EX,{
+ l20:[{id:'e20a',lv:3,h:'✍️ Bài tập: Tổng đoạn',desc:'<p>Dòng 1: n, q (1 ≤ n, q ≤ 10⁵). Dòng 2: n số nguyên aᵢ (0 ≤ aᵢ ≤ 10⁹). q dòng tiếp: mỗi dòng gồm l, r (1 ≤ l ≤ r ≤ n).</p><p>Với mỗi câu hỏi, in trên một dòng tổng a[l] + … + a[r].</p>',
+  tests:[['5 3\n3 1 4 1 5\n2 4\n1 5\n3 3','6\n14\n4','Ví dụ'],['1 1\n7\n1 1','7','Một phần tử'],['3 2\n1000000000 1000000000 1000000000\n1 3\n2 3','3000000000\n2000000000','Tràn int'],['4 2\n0 0 0 0\n1 4\n2 2','0\n0','Toàn số 0'],['5 1\n1 2 3 4 5\n1 1','1','l = 1']],
+  gen(){const r=RNG(201),n=30000,q=2000,a=[0],p=[0];for(let i=1;i<=n;i++){a.push(RI(r,0,1e9));p.push(p[i-1]+a[i]);}const Q=[],O=[];for(let i=0;i<q;i++){let l=RI(r,1,n),R=RI(r,1,n);if(l>R)[l,R]=[R,l];Q.push(l+' '+R);O.push(String(p[R]-p[l-1]));}return [[n+' '+q+'\n'+a.slice(1).join(' ')+'\n'+Q.join('\n'),O.join('\n'),'n = 30000, q = 2000']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios_base::sync_with_stdio(false); cin.tie(NULL);
+    int n, q;
+    cin >> n >> q;
+    vector<long long> p(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        p[i] = p[i - 1] + x;
+    }
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << p[r] - p[l - 1] << "\\n";
+    }
+    return 0;
+}`},
+ {id:'e20b',lv:3,h:'✍️ Bài tập: Đếm số chẵn trong đoạn',desc:'<p>Dòng 1: n, q (1 ≤ n, q ≤ 10⁵). Dòng 2: n số nguyên aᵢ (0 ≤ aᵢ ≤ 10⁹). q dòng tiếp: mỗi dòng gồm l, r.</p><p>Với mỗi câu hỏi, in số lượng <b>số chẵn</b> trong đoạn từ vị trí l đến r.</p>',
+  tests:[['6 3\n2 5 8 3 4 7\n1 6\n2 4\n5 5','3\n1\n1','Ví dụ'],['1 1\n3\n1 1','0','Một số lẻ'],['3 1\n0 0 0\n1 3','3','Số 0 là số chẵn'],['4 2\n1 3 5 7\n1 4\n2 3','0\n0','Toàn số lẻ']],
+  gen(){const r=RNG(202),n=30000,q=2000,c=[0],a=[];for(let i=1;i<=n;i++){const x=RI(r,0,1e9);a.push(x);c.push(c[i-1]+(x%2===0?1:0));}const Q=[],O=[];for(let i=0;i<q;i++){let l=RI(r,1,n),R=RI(r,1,n);if(l>R)[l,R]=[R,l];Q.push(l+' '+R);O.push(String(c[R]-c[l-1]));}return [[n+' '+q+'\n'+a.join(' ')+'\n'+Q.join('\n'),O.join('\n'),'n = 30000, q = 2000']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios_base::sync_with_stdio(false); cin.tie(NULL);
+    int n, q;
+    cin >> n >> q;
+    vector<int> c(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        int x;
+        cin >> x;
+        c[i] = c[i - 1] + (x % 2 == 0);
+    }
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << c[r] - c[l - 1] << "\\n";
+    }
+    return 0;
+}`},
+ {id:'e20c',lv:4,h:'✍️ Bài tập: k ngày liên tiếp tốt nhất',desc:'<p>Dòng 1: n, k (1 ≤ k ≤ n ≤ 10⁵). Dòng 2: n số nguyên aᵢ (−10⁹ ≤ aᵢ ≤ 10⁹) là lãi (hoặc lỗ) từng ngày.</p><p>In tổng lớn nhất của <b>k ngày liên tiếp</b>.</p>',
+  tests:[['6 3\n2 -1 5 3 -4 6','7','Ví dụ'],['1 1\n-5','-5','Một ngày, số âm'],['4 4\n1 2 3 4','10','k = n'],['5 2\n-3 -1 -7 -2 -9','-4','Toàn số âm'],['3 2\n1000000000 1000000000 -1000000000','2000000000','Tràn int']],
+  gen(){const r=RNG(203),n=100000,k=50000,a=[],p=[0];for(let i=1;i<=n;i++){const x=RI(r,-1e9,1e9);a.push(x);p.push(p[i-1]+x);}let b=p[k];for(let i=k+1;i<=n;i++)b=Math.max(b,p[i]-p[i-k]);return [[n+' '+k+'\n'+a.join(' '),String(b),'n = 10⁵, k = 5·10⁴']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n, k;
+    cin >> n >> k;
+    vector<long long> p(n + 1, 0);
+    for (int i = 1; i <= n; i++) {
+        long long x;
+        cin >> x;
+        p[i] = p[i - 1] + x;
+    }
+    long long best = p[k];                  // đoạn đầu tiên 1..k
+    for (int i = k + 1; i <= n; i++)
+        best = max(best, p[i] - p[i - k]);  // đoạn (i-k+1)..i
+    cout << best;
+    return 0;
+}`},
+ {id:'e20d',lv:4,h:'✍️ Bài tập: Cộng điểm thưởng theo đoạn',desc:'<p>Dòng 1: n, q (1 ≤ n, q ≤ 10⁵). Dòng 2: n số nguyên aᵢ (0 ≤ aᵢ ≤ 10⁹) là điểm của n học sinh. q dòng tiếp: mỗi dòng gồm l, r, v — cộng thêm v điểm (0 ≤ v ≤ 10⁹) cho các bạn từ vị trí l đến r.</p><p>In điểm cuối cùng của n học sinh.</p><p class="muted">Gợi ý — <b>mảng hiệu</b>: thay vì cộng từng bạn, ghi <code>d[l] += v</code> và <code>d[r + 1] -= v</code>, cuối cùng cộng dồn mảng d.</p>',
+  tests:[['5 2\n1 1 1 1 1\n2 4 3\n1 2 10','11 14 4 4 1','Ví dụ'],['1 1\n0\n1 1 5','5','Một bạn'],['3 1\n0 0 0\n1 3 1000000000','1000000000 1000000000 1000000000','Giá trị lớn'],['4 3\n5 5 5 5\n4 4 1\n4 4 1\n1 1 0','5 5 5 7','Cộng nhiều lần một vị trí']],
+  gen(){const r=RNG(204),n=2000,q=20000,a=[0],d=new Array(n+2).fill(0),Q=[];for(let i=1;i<=n;i++)a.push(RI(r,0,1e6));for(let i=0;i<q;i++){let l=RI(r,1,n),R=RI(r,1,n);if(l>R)[l,R]=[R,l];const v=RI(r,0,1e6);Q.push(l+' '+R+' '+v);d[l]+=v;d[R+1]-=v;}let c=0;const o=[];for(let i=1;i<=n;i++){c+=d[i];o.push(a[i]+c);}return [[n+' '+q+'\n'+a.slice(1).join(' ')+'\n'+Q.join('\n'),o.join(' '),'q = 20000 lần cộng']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n, q;
+    cin >> n >> q;
+    vector<long long> a(n + 2), d(n + 2, 0);
+    for (int i = 1; i <= n; i++) cin >> a[i];
+    while (q--) {
+        int l, r;
+        long long v;
+        cin >> l >> r >> v;
+        d[l] += v;          // từ l trở đi cộng thêm v
+        d[r + 1] -= v;      // từ r + 1 trở đi bỏ cộng
+    }
+    long long cong = 0;
+    for (int i = 1; i <= n; i++) {
+        cong += d[i];       // cộng dồn mảng hiệu
+        cout << a[i] + cong << " ";
+    }
+    return 0;
+}`}],
+ l19:[{id:'e19a',lv:2,h:'✍️ Bài tập: Đếm chữ số',desc:'<p>Một dòng gồm xâu s (có thể có dấu cách, độ dài không quá 10⁵).</p><p>In số ký tự trong s là <b>chữ số</b> (0 đến 9).</p>',
+  tests:[['Lop 6A nam 2026','5','Ví dụ'],['abc','0','Không có chữ số'],['7','1','Một ký tự'],['0 0 0','3','Có dấu cách'],['C++ 17 va C++ 20','4','Dấu + không phải chữ số']],
+  gen(){const r=RNG(191),c='ab 0123456789XYZ';let t='',d=0;for(let i=0;i<20000;i++){const x=c[RI(r,0,c.length-1)];t+=x;if(x>='0'&&x<='9')d++;}return [[t,String(d),'Xâu dài 20000']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s;
+    getline(cin, s);
+    int dem = 0;
+    for (int i = 0; i < s.size(); i++)
+        if (isdigit(s[i])) dem++;
+    cout << dem;
+    return 0;
+}`},
+ {id:'e19b',lv:3,h:'✍️ Bài tập: Đổi hoa ↔ thường',desc:'<p>Một dòng gồm xâu s (có thể có dấu cách, độ dài không quá 10⁵).</p><p>Đổi mọi chữ <b>hoa thành thường</b> và chữ <b>thường thành hoa</b>, các ký tự khác giữ nguyên. In xâu kết quả.</p>',
+  tests:[['Mr Luong C++','mR lUONG c++','Ví dụ'],['abc','ABC','Toàn chữ thường'],['XYZ','xyz','Toàn chữ hoa'],['2026!','2026!','Không có chữ cái'],['a','A','Một ký tự']],
+  gen(){const r=RNG(192),c='aBcDeF xyZ019';let t='';for(let i=0;i<20000;i++)t+=c[RI(r,0,c.length-1)];const o=[...t].map(x=>x>='a'&&x<='z'?x.toUpperCase():x>='A'&&x<='Z'?x.toLowerCase():x).join('');return [[t,o,'Xâu dài 20000']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s;
+    getline(cin, s);
+    for (int i = 0; i < s.size(); i++) {
+        if (isupper(s[i])) s[i] = tolower(s[i]);
+        else if (islower(s[i])) s[i] = toupper(s[i]);
+    }
+    cout << s;
+    return 0;
+}`},
+ {id:'e19c',lv:3,h:'✍️ Bài tập: Xâu đối xứng',desc:'<p>Một dòng gồm xâu s chỉ có chữ cái thường (độ dài không quá 10⁵).</p><p>In <code>YES</code> nếu s đọc xuôi và đọc ngược giống nhau, ngược lại in <code>NO</code>.</p><p class="muted">Gợi ý: em đã phân tích đề này ở thẻ “Phân tích đề”.</p>',
+  tests:[['level','YES','Ví dụ'],['abca','NO','Đầu cuối giống nhưng không đối xứng'],['a','YES','Một ký tự'],['abba','YES','Độ dài chẵn'],['ab','NO','Hai ký tự khác nhau']],
+  gen(){const r=RNG(193);let h='';for(let i=0;i<50000;i++)h+='ab'[RI(r,0,1)];const p=h+[...h].reverse().join(''),q=p.slice(0,49999)+(p[49999]==='a'?'b':'a')+p.slice(50000);return [[p,'YES','Dài 10⁵, đối xứng'],[q,'NO','Dài 10⁵, sai một ký tự giữa']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s;
+    cin >> s;
+    string t = s;
+    reverse(t.begin(), t.end());
+    if (s == t) cout << "YES";
+    else cout << "NO";
+    return 0;
+}`},
+ {id:'e19d',lv:3,h:'✍️ Bài tập: Đếm từ',desc:'<p>Một dòng gồm một câu (độ dài không quá 10⁵), các từ cách nhau bởi <b>một hoặc nhiều</b> dấu cách; đầu và cuối câu cũng có thể có dấu cách. Câu có ít nhất một từ.</p><p>In số từ trong câu.</p>',
+  tests:[['Toi hoc C++','3','Ví dụ'],['   Mot   hai    ba  ','3','Nhiều dấu cách thừa'],['xin','1','Một từ'],['a b c d e','5','Từ một ký tự'],[' x','1','Dấu cách ở đầu']],
+  gen(){const r=RNG(194);let t='',w=0;for(let i=0;i<4000;i++){t+=' '.repeat(RI(r,1,3));t+='abc'.slice(0,RI(r,1,3));w++;}t+='  ';return [[t,String(w),'Câu dài, 4000 từ']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s;
+    getline(cin, s);
+    int dem = 0;
+    for (int i = 0; i < s.size(); i++)
+        if (s[i] != ' ' && (i == 0 || s[i - 1] == ' '))
+            dem++;            // bắt đầu một từ mới
+    cout << dem;
+    return 0;
+}`},
+ {id:'e19e',lv:4,h:'✍️ Bài tập: Chuẩn hoá họ tên',desc:'<p>Một dòng gồm họ tên (không dấu, độ dài không quá 1000), có thể thừa dấu cách ở đầu, cuối và giữa các từ, chữ hoa chữ thường lẫn lộn.</p><p><b>Dòng 1:</b> in họ tên đã chuẩn hoá — các từ cách nhau đúng <b>một</b> dấu cách, mỗi từ viết hoa chữ cái đầu, các chữ còn lại viết thường.<br><b>Dòng 2:</b> in độ dài (số ký tự) của họ tên đã chuẩn hoá.</p>',
+  tests:[['  nGUYEN   thanh luONG ','Nguyen Thanh Luong\n18','Ví dụ'],['an','An\n2','Một từ'],['LE   VAN   A','Le Van A\n8','Từ một chữ cái'],['tran thi b','Tran Thi B\n10','Đã đúng khoảng cách'],['   hOANG','Hoang\n5','Dấu cách ở đầu']],
+  gen(){const r=RNG(195),L='aAbBcCdDeEgGhH';const ws=[];let t='';for(let i=0;i<120;i++){let w='';for(let k=RI(r,1,6);k>0;k--)w+=L[RI(r,0,L.length-1)];ws.push(w);t+=' '.repeat(RI(r,1,3))+w;}const o=ws.map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');return [[t+'   ',o+'\n'+o.length,'Họ tên rất dài, 120 từ']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s, w, kq = "";
+    getline(cin, s);
+    stringstream ss(s);           // tách từng từ, tự bỏ dấu cách thừa
+    while (ss >> w) {
+        for (int i = 0; i < w.size(); i++) w[i] = tolower(w[i]);
+        w[0] = toupper(w[0]);
+        if (kq != "") kq += " ";
+        kq += w;
+    }
+    cout << kq << endl << kq.size();
+    return 0;
+}`}],
  l18:[{id:'e18a',lv:3,h:'✍️ Bài tập: Xếp giảm dần bằng cmp',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên aᵢ (|aᵢ| ≤ 10⁹).</p><p>In dãy đã sắp <b>giảm dần</b>, các số cách nhau một dấu cách. Hãy tự viết hàm <code>cmp</code> (không dùng greater).</p>',
   tests:[['5\n4 9 2 7 5','9 7 5 4 2','Ví dụ'],['1\n-3','-3','Một số'],['4\n-5 0 -1 3','3 0 -1 -5','Có số âm'],['4\n2 2 1 2','2 2 2 1','Có số trùng'],['3\n-1000000000 1000000000 0','1000000000 0 -1000000000','Giá trị lớn nhất']],
   gen(){const r=RNG(181),n=2000,a=[];for(let i=0;i<n;i++)a.push(RI(r,-1e9,1e9));const b=[...a].sort((x,y)=>y-x);return [[n+'\n'+a.join(' '),b.join(' '),'n lớn (2000 số)']];},
@@ -2654,6 +2918,60 @@ Object.assign(VIDEOS,{l18:{title:'Sắp xếp theo luật riêng: hàm so sánh 
  {clear:1,board:`<div class="vb-t">Tổng kết</div><div class="vb-s">1. <code>cmp(x, y)</code> true ⇔ x đứng trước<br>2. Hai tiêu chí: khác → chính, bằng → phụ<br>3. Chỉ dùng &lt; hoặc &gt;</div>`,
   say:'Tổng kết. `cmp` trả về `true` khi `x` phải đứng trước. Hai tiêu chí: khác nhau thì so tiêu chí chính, bằng nhau thì so tiêu chí phụ. Và chỉ dùng dấu nhỏ hơn hoặc lớn hơn. Các em làm bài tập bên dưới, từ dễ đến khó nhé!'}
 ]}});
+
+Object.assign(SPK,{'string':'s trinh','getline':'ghét lai','getline(cin, s)':'ghét lai xi in ét','cin >> s':'xi in ét','s.size()':'ét chấm sai','s[0]':'ét không','s[i]':'ét i','isdigit':'i đi ghít','toupper':'tu áp pơ','tolower':'tu lâu ơ','reverse':'ri vớt','cin.ignore();':'xi in chấm ích no','char':'cha',"'0'":'ký tự không',"s[i] - '0'":'ét i trừ ký tự không'});
+Object.assign(VIDEOS,{l19:{title:'Xâu ký tự (string)',audio:5,scenes:[
+ {clear:1,board:`<div class="vb-t">🔤 Xâu ký tự</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Đọc, duyệt, biến đổi chữ</div>`,
+  say:'Chào các em! Đề thi học sinh giỏi năm nào cũng có bài xử lý chữ: đếm chữ số, đổi hoa thường, chuẩn hoá họ tên. Hôm nay mình học kiểu `string`, xâu ký tự.'},
+ {board:`<div class="vb-t">Đọc xâu</div><div class="vb-s"><code>cin &gt;&gt; s</code>: đọc <b>một từ</b><br><code>getline(cin, s)</code>: đọc <b>cả dòng</b></div>`,
+  code:['string s;','cin >> s;          // "Nhon"','getline(cin, s);   // "Nhon My"'],mark:[[1,'meh','dừng ở dấu cách'],[2,'ok','đọc cả dòng']],
+  say:'Khai báo `string`. Đọc bằng `cin >> s` thì chỉ lấy được một từ, dừng ở dấu cách. Muốn đọc cả dòng có dấu cách, dùng `getline(cin, s)`.'},
+ {clear:1,board:`<div class="vb-t">Xâu như mảng chữ</div><div class="vb-rule">s = "THCS"</div><div class="vb-s">s[0] = T · s[1] = H · s[3] = S<br><code>s.size()</code> = 4</div>`,
+  code:['string s = "THCS";','for (int i = 0; i < s.size(); i++)','    cout << s[i] << " ";'],mark:[[1,'run','duyệt từ 0 đến size − 1']],
+  say:'Xâu giống một mảng chữ. Ký tự đầu là `s[0]`. Độ dài là `s.size()`. Muốn duyệt từng ký tự, cho i chạy từ 0 đến nhỏ hơn `s.size()`.'},
+ {quiz:{q:'Dữ liệu vào: <b>Nhon My</b>. Đọc bằng <code>cin &gt;&gt; s</code> thì <code>s.size()</code> bằng?',opts:['4','7','6','2'],a:0,why:'cin chỉ đọc "Nhon", 4 ký tự.'},
+  say:'Thử nhé. Dữ liệu vào là Nhơn Mỹ, đọc bằng `cin >> s`, thì độ dài xâu bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Ký tự cũng là số</div><div class="vb-rule">'7' − '0' = 7</div><div class="vb-s"><code>isdigit(c)</code>: là chữ số?<br><code>toupper(c)</code> / <code>tolower(c)</code>: đổi hoa / thường</div>`,
+  code:['int tong = 0;','for (int i = 0; i < s.size(); i++)','    if (isdigit(s[i])) tong += s[i] - \'0\';'],mark:[[2,'ok','đổi ký tự số thành số']],
+  say:'Mỗi ký tự được máy lưu bằng một con số. Lấy ký tự số trừ ký tự không thì ra đúng chữ số. Hàm `isdigit` kiểm tra có phải chữ số. Hàm `toupper` và `tolower` đổi sang chữ hoa, chữ thường.'},
+ {clear:1,board:`<div class="vb-t">Đảo ngược và so sánh</div><div class="vb-s"><code>reverse(s.begin(), s.end());</code><br>So sánh: <code>s == t</code></div>`,
+  code:['string t = s;','reverse(t.begin(), t.end());','if (s == t) cout << "YES";'],mark:[[2,'ok','xâu đối xứng']],
+  say:'Muốn kiểm tra xâu đối xứng, tạo bản sao, đảo ngược bằng `reverse`, rồi so sánh với xâu gốc. Bằng nhau thì xâu đối xứng.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Bẫy getline</div><div class="vb-s">Sau <code>cin &gt;&gt; n</code> còn sót dấu xuống dòng<br>→ thêm <code>cin.ignore();</code></div>`,
+  code:['cin >> n;','cin.ignore();','getline(cin, ten);'],mark:[[1,'ok','bỏ dấu xuống dòng còn sót']],
+  say:'Cái bẫy kinh điển: đọc số bằng cin rồi đọc ngay getline thì getline nhận phải dấu xuống dòng còn sót, ra xâu rỗng. Nhớ thêm `cin.ignore();` ở giữa.'},
+ {quiz:{q:'<code>string s = "905";</code> Biểu thức <code>s[1] - \'0\'</code> bằng?',opts:['0','9','5','48'],a:0,why:"s[1] là ký tự '0'. '0' − '0' = 0."},
+  say:'Câu cuối. Với xâu chín trăm lẻ năm, `s[1]` trừ ký tự không bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Tổng kết</div><div class="vb-s">1. cin: một từ · getline: cả dòng<br>2. s[i], s.size() như mảng<br>3. c − '0', isdigit, toupper, tolower<br>4. reverse, nhớ cin.ignore()</div>`,
+  say:'Tổng kết. `cin >> s` đọc một từ, `getline` đọc cả dòng. Xâu dùng như mảng. Đổi ký tự số bằng cách trừ ký tự không. Dùng `reverse` để đảo xâu, và nhớ `cin.ignore();` trước getline. Các em làm bài tập bên dưới nhé!'}
+]}});
+
+Object.assign(SPK,{'p[i]':'pê i','p[r] - p[l - 1]':'pê r trừ pê l trừ 1','p[0] = 0':'pê không bằng không','l':'eo','r':'e rờ','p[4] - p[1]':'pê bốn trừ pê một'});
+Object.assign(VIDEOS,{l20:{title:'Mảng cộng dồn & truy vấn',audio:5,scenes:[
+ {clear:1,board:`<div class="vb-t">➕ Mảng cộng dồn</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Trả lời 10⁵ câu hỏi trong chớp mắt</div>`,
+  say:'Chào các em! Đề thi hay cho một dãy số và rất nhiều câu hỏi: tính tổng từ vị trí `l` đến vị trí `r`. Hôm nay mình học mảng cộng dồn để trả lời mỗi câu hỏi chỉ bằng một phép trừ.'},
+ {board:`<div class="vb-t">Cách thường quá chậm</div><div class="vb-s">Mỗi câu hỏi: vòng lặp l → r<br>n = q = 10⁵ → <b>10¹⁰</b> phép tính 🐢</div>`,
+  code:['while (q--) {','    for (int i = l; i <= r; i++) s += a[i];','}'],mark:[[1,'bad','mỗi câu hỏi tới n bước']],
+  say:'Cách thường là mỗi câu hỏi chạy một vòng lặp cộng từ `l` đến `r`. Một trăm nghìn câu hỏi, mỗi câu tới một trăm nghìn bước, là mười tỉ phép tính, chạy không kịp.'},
+ {clear:1,board:`<div class="vb-t">Ý tưởng</div><div class="vb-rule">p[i] = a[1] + … + a[i]</div><div class="vb-s">a: 3 1 4 1 5<br>p: 3 4 8 9 14</div>`,
+  code:['p[0] = 0;','for (int i = 1; i <= n; i++)','    p[i] = p[i - 1] + a[i];'],mark:[[2,'run','cộng dồn']],
+  say:'Ý tưởng: tính trước mảng `p[i]`, là tổng từ đầu dãy đến vị trí i. Mỗi `p[i]` bằng `p` trước đó cộng thêm `a[i]`. Ví dụ dãy 3, 1, 4, 1, 5 thì p là 3, 4, 8, 9, 14.'},
+ {board:`<div class="vb-t">Công thức vàng</div><div class="vb-rule">tổng(l..r) = p[r] − p[l − 1]</div><div class="vb-s">Đánh số từ 1, <code>p[0] = 0</code></div>`,
+  code:['','cout << p[r] - p[l - 1];'],mark:[[4,'ok','mỗi câu hỏi 1 phép trừ']],
+  say:'Tổng từ `l` đến `r` bằng tổng từ đầu đến `r`, trừ đi tổng từ đầu đến `l` trừ 1. Tức là `p[r] - p[l - 1]`. Ta đánh số mảng từ 1 và đặt `p[0] = 0` để khi `l` bằng 1 công thức vẫn đúng.'},
+ {quiz:{q:'p = 0 3 4 8 9 14 (p[0]..p[5]). Tổng từ vị trí 2 đến 4 bằng?',opts:['6','5','9','11'],a:0,why:'p[4] − p[1] = 9 − 3 = 6.'},
+  say:'Thử nhé. Với mảng p này, tổng từ vị trí 2 đến vị trí 4 bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">⚠️ Nhớ long long</div><div class="vb-s">10⁵ số × 10⁹ = <b>10¹⁴</b><br>vượt xa giới hạn int</div>`,
+  code:['long long p[100005];'],mark:[[0,'ok','tổng rất lớn']],
+  say:'Chú ý: tổng của một trăm nghìn số, mỗi số tới một tỉ, có thể lên tới một trăm nghìn tỉ. Mảng `p` phải khai báo `long long`.'},
+ {clear:1,board:`<div class="vb-t">Cộng dồn để đếm</div><div class="vb-s">c[i] = c[i − 1] + (a[i] chẵn ? 1 : 0)<br>Số chẵn trong [l, r] = c[r] − c[l − 1]</div>`,
+  code:['c[i] = c[i - 1] + (a[i] % 2 == 0);'],mark:[[0,'ok','đúng → 1, sai → 0']],
+  say:'Mảng cộng dồn còn dùng để đếm. Muốn biết trong đoạn có bao nhiêu số chẵn, cộng dồn số 1 nếu số đó chẵn, số 0 nếu lẻ. Rồi dùng đúng công thức vàng.'},
+ {quiz:{q:'n = q = 10⁵. Dùng mảng cộng dồn cần khoảng bao nhiêu phép tính?',opts:['2·10⁵','10¹⁰','10⁵','10⁸'],a:0,why:'n phép để tính p, cộng q phép trừ.'},
+  say:'Câu cuối. Với một trăm nghìn số và một trăm nghìn câu hỏi, dùng mảng cộng dồn thì cần khoảng bao nhiêu phép tính?'},
+ {clear:1,board:`<div class="vb-t">Tổng kết</div><div class="vb-s">1. p[i] = p[i − 1] + a[i], đánh số từ 1<br>2. Tổng đoạn = p[r] − p[l − 1]<br>3. Dùng long long<br>4. Đếm theo điều kiện cũng được</div>`,
+  say:'Tổng kết. Tính trước mảng cộng dồn, đánh số từ 1. Tổng đoạn bằng `p[r] - p[l - 1]`. Nhớ dùng long long. Và cộng dồn còn dùng để đếm. Các em làm bài tập bên dưới nhé!'}
+]}});
 const QSAY={
 'n1:8':'Tên biến chỉ được gồm chữ cái không dấu, chữ số và dấu gạch dưới, và không được bắt đầu bằng số. Một ban bắt đầu bằng số nên sai. Ban gạch ngang một có dấu trừ nên sai. Bạn một có dấu tiếng Việt nên sai. Chỉ có ban gạch dưới một là hợp lệ.',
 'n1:11':'C++ phân biệt chữ hoa và chữ thường. Tong viết hoa chữ T và tong viết thường là hai tên khác nhau. Máy không thấy biến tong thường được khai báo, nên báo lỗi was not declared, nghĩa là chưa được khai báo.',
@@ -2700,6 +3018,10 @@ const QSAY={
 'd1:5':'Đề viết lớn hơn 30 độ, nên dùng dấu lớn hơn. Ngày đúng 30 độ không được tính. Đọc kỹ từng chữ trong đề giúp em chọn đúng dấu so sánh.',
 'l18:4':'Hàm cmp trả về ích lớn hơn i, nghĩa là số lớn hơn đứng trước. Vậy mảng được xếp giảm dần: chín, bốn, hai.',
 'l18:8':'Chữ số cuối bằng 1 có ba mươi mốt và bốn mươi mốt, đứng trước. Chữ số cuối bằng 5 có mười lăm và hai mươi lăm, đứng sau. Trong cùng nhóm, số nhỏ hơn đứng trước. Kết quả: ba mươi mốt, bốn mươi mốt, mười lăm, hai mươi lăm.',
+'l19:4':'Lệnh cin chỉ đọc đến dấu cách, nên xâu chỉ nhận chữ Nhon, gồm 4 ký tự. Muốn đọc cả Nhon My phải dùng getline.',
+'l19:8':'Chỉ số bắt đầu từ 0, nên s 1 là ký tự số không ở giữa. Ký tự không trừ ký tự không bằng 0.',
+'l20:5':'Tổng từ vị trí 2 đến 4 bằng pê bốn trừ pê một, tức chín trừ ba, bằng sáu. Kiểm tra lại: một cộng bốn cộng một cũng bằng sáu.',
+'l20:8':'Tính mảng pê mất khoảng một trăm nghìn phép, mỗi câu hỏi chỉ một phép trừ, thêm một trăm nghìn phép nữa. Tổng cộng khoảng hai trăm nghìn phép, rất nhanh.',
 'd1:8':'Hai xe chở được 32 bạn, còn 13 bạn chưa có xe, nên cần thêm một xe, tổng cộng 3 xe. Nếu chỉ lấy n chia k thì ra 2, thiếu xe. Làm tay ví dụ giúp em phát hiện lỗi này.'
 };
 const QFX={ok:['Chính xác! Giỏi lắm!','Đúng rồi! Em làm tốt lắm.','Tuyệt vời, em trả lời đúng rồi!','Chuẩn luôn! Thầy khen em.'],
