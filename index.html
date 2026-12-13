@@ -2455,6 +2455,57 @@ d1:{title:'5 bước đọc hiểu và phân tích đề bài',audio:1,scenes:[
   say:'Tổng kết năm bước: đọc lướt, tô dữ liệu vào, tô yêu cầu, tô giới hạn, làm tay rồi mới code. Bây giờ các em thực hành gắn nhãn cho bốn đề bài bên dưới nhé. Chúc các em học tốt!'}
 ]}
 });
+/* Lời giải thích đọc to sau câu hỏi trong video (khoá: idVideo:sốCảnh) */
+const QSAY={
+'n1:8':'Tên biến chỉ được gồm chữ cái không dấu, chữ số và dấu gạch dưới, và không được bắt đầu bằng số. Một ban bắt đầu bằng số nên sai. Ban gạch ngang một có dấu trừ nên sai. Bạn một có dấu tiếng Việt nên sai. Chỉ có ban gạch dưới một là hợp lệ.',
+'n1:11':'C++ phân biệt chữ hoa và chữ thường. Tong viết hoa chữ T và tong viết thường là hai tên khác nhau. Máy không thấy biến tong thường được khai báo, nên báo lỗi was not declared, nghĩa là chưa được khai báo.',
+'n1:15':'Cả bốn tên đều đúng luật. Nhưng điểm trung bình đọc lên là hiểu ngay biến này lưu gì. Đặt tên rõ nghĩa giúp em và thầy cô đọc code nhanh hơn, ít nhầm hơn.',
+'l2:4':'Điểm tám phẩy bảy mươi lăm có phần thập phân, nên phải dùng kiểu số thực double. Nếu dùng int, máy cắt mất phần lẻ, chỉ còn lại tám.',
+'l2:6':'Mình làm tay từng dòng nhé. Ban đầu a bằng 3, b bằng 4. Dòng a bằng b: a nhận giá trị của b, nên a thành 4. Dòng cuối: b bằng a cộng 2, tức 4 cộng 2, bằng 6.',
+'l2:9':'Có một trăm nghìn số, mỗi số tới một tỉ. Tổng có thể lên tới một trăm nghìn tỉ, vượt xa giới hạn khoảng hai tỉ của int. Vì vậy biến tổng phải dùng long long.',
+'l4:5':'Bảy chia hai dư một. Một khác không, nên điều kiện n chia hai dư không là sai. Khi điều kiện sai, máy chạy nhánh else và in ra chữ Le.',
+'l4:7':'Máy xét các nhánh từ trên xuống. Chín lớn hơn hoặc bằng tám là đúng ngay ở nhánh đầu, nên in Gioi. Khi một nhánh đã chạy, các nhánh else if phía sau bị bỏ qua hết.',
+'l4:10':'Chia hết cho 3 nghĩa là số dư bằng không. So sánh bằng phải dùng hai dấu bằng. Và không được đặt dấu chấm phẩy ngay sau ngoặc của if, vì như vậy if sẽ không điều khiển câu lệnh nào cả.',
+'l5:5':'i bắt đầu từ 2, mỗi lần tăng thêm 3. i lần lượt là 2, 5, 8. Lần tiếp theo i bằng 11, lớn hơn 10, nên vòng lặp dừng. Kết quả in ra 2, 5, 8.',
+'l5:7':'Biến chưa được gán giá trị ban đầu sẽ chứa một số rác còn sót trong bộ nhớ. Cộng dồn vào số rác thì kết quả sai. Vì vậy biến tổng luôn phải bắt đầu bằng không.',
+'l5:10':'i chạy từ 0 đến n trừ 1, tức là đúng n giá trị. Đây là mẫu vòng lặp quen thuộc để duyệt mảng có n phần tử.',
+'l6:4':'Làm tay nhé. x bằng 1, rồi nhân đôi thành 2, 4, 8, 16. 16 vẫn nhỏ hơn 20 nên nhân tiếp thành 32. Lúc này 32 không còn nhỏ hơn 20, vòng lặp dừng và in ra 32.',
+'l6:8':'k bằng không, nên điều kiện k lớn hơn không sai ngay từ đầu. While và for kiểm tra trước nên không chạy lần nào. Chỉ có do while chạy thân vòng lặp trước rồi mới kiểm tra, nên in đúng một chữ X.',
+'l6:10':'Ta không biết trước n có mấy chữ số, nên dùng while n lớn hơn không. Mỗi vòng, lấy chữ số cuối bằng n chia lấy dư 10, cộng vào tổng, rồi bỏ chữ số cuối bằng n chia 10.',
+'l1:5':'Viết đúng là thăng include, bits có chữ s, và stdc cộng cộng có hai dấu cộng. Thiếu dấu thăng ở đầu, thiếu chữ s, hay thiếu hai dấu cộng đều bị lỗi.',
+'l1:10':'Dòng cout in Hello bị thiếu dấu chấm phẩy ở cuối. Máy báo lỗi expected chấm phẩy before return, nghĩa là cần dấu chấm phẩy trước chữ return. Lỗi thường được báo ở dòng ngay sau dòng bị thiếu.',
+'n2:4':'20 chia 6 là phép chia nguyên, bỏ phần lẻ, ra 3. 20 chia lấy dư 6 ra 2, vì 20 bằng 6 nhân 3 cộng 2. Kết quả in ra 3 và 2.',
+'n2:8':'Dòng thứ nhất: x bằng 7 chia lấy dư 4, được 3. Dòng thứ hai: x bằng 3 nhân 3, được 9.',
+'n3:4':'Bảy lớn hơn hoặc bằng bảy là đúng, máy in ra 1. Ba khác ba là sai, máy in ra 0. Hai số in liền nhau thành 1 0.',
+'n3:7':'Số chẵn là số chia 2 dư không, viết bằng hai dấu bằng. Chữ và trong điều kiện dùng hai dấu và, nghĩa là cả hai điều kiện đều phải đúng.',
+'l3:5':'n chia 10 bỏ đi chữ số cuối, 4729 thành 472. Rồi chia lấy dư 10 lấy chữ số cuối của 472, là 2. Đó chính là chữ số hàng chục.',
+'l3:7':'Một phút có 60 giây. 200 chia 60 được 3, là 3 phút. 200 chia lấy dư 60 được 20, là 20 giây. Vậy 200 giây là 3 phút 20 giây.',
+'l7:3':'Mảng 10 phần tử có chỉ số từ 0 đến 9. Dùng a 10 là vượt ra ngoài mảng, chương trình có thể chạy sai hoặc bị dừng đột ngột.',
+'l7:6':'Mọi số trong mảng đều âm, nên không số nào lớn hơn 0. mx giữ nguyên bằng 0 và in ra 0, sai! Cách đúng là khởi tạo mx bằng phần tử đầu tiên a 0.',
+'l8:3':'Gọi f của 3 và 4 thì a bằng 3, b bằng 4. Hàm trả về a nhân 2 cộng b, tức 6 cộng 4, bằng 10.',
+'l8:6':'Không có dấu và, hàm nhận một bản sao của a. Hàm tăng bản sao lên 6, còn a ở bên ngoài vẫn là 5.',
+'l13:4':'Với n bằng 1, vòng lặp kiểm tra ước không chạy lần nào, nên hàm trả về true. Nhưng 1 không phải số nguyên tố. Vì vậy phải loại riêng các số nhỏ hơn 2 ngay từ đầu.',
+'l13:7':'Số chính phương là bình phương của một số nguyên. 64 bằng 8 nhân 8, nên 64 là số chính phương.',
+'l14:3':'Mỗi vòng lặp bỏ đi đúng một chữ số cuối bằng phép chia 10. Vậy cứ mỗi vòng ta đếm thêm một chữ số.',
+'l14:7':'Đảo ngược 120: lấy lần lượt các chữ số 0, 2, 1, được 0, 0, 2, rồi 21. Số nguyên không lưu được số 0 ở đầu, nên kết quả là 21.',
+'l15:5':'Hàm sort cần vị trí đầu và vị trí ngay sau phần tử cuối. Mảng có 6 phần tử thì viết a và a cộng 6.',
+'l15:7':'Sau khi sắp xếp tăng dần, số lớn nhất nằm ở cuối là a n trừ 1, số lớn thứ hai nằm ngay trước nó là a n trừ 2, nếu các số khác nhau.',
+'l16:4':'Đọc dữ liệu từ file CHIAKEO chấm INP, đúng tên trong đề. Dùng chế độ r, nghĩa là read, đọc, và gắn vào stdin, là luồng dữ liệu vào. Chế độ w là ghi, chỉ dùng cho file OUT.',
+'l16:6':'Máy chấm so từng ký tự với đáp án. In thêm lời nhắc như nhập n hay kết quả là, sẽ bị chấm sai. Chỉ in đúng những gì đề yêu cầu.',
+'l9:3':'Chỉ số của vector bắt đầu từ 0. v 0 là 3, v 1 là 7, v 2 là 1. Vậy v 1 bằng 7.',
+'l9:6':'Vector tự lớn lên mỗi khi push back thêm phần tử. Nên dùng vector khi chưa biết trước có bao nhiêu phần tử, ví dụ lọc ra các số chẵn.',
+'l10:4':'Sắp xếp cặp số thì so phần first trước. 1 nhỏ hơn 2 nên cặp có first bằng 1 đứng đầu. Hai cặp có first bằng 2 thì so tiếp phần second, 3 nhỏ hơn 8.',
+'l11:3':'Set tự bỏ các số trùng nhau. Các số khác nhau chỉ còn 1, 4 và 7, nên có 3 phần tử.',
+'l12:4':'Map đếm số lần xuất hiện của mỗi số. Số 5 xuất hiện 3 lần, nên đếm của 5 bằng 3.',
+'l17:4':'Thuật toán n bình phương với n bằng một trăm nghìn là mười tỉ phép tính. Máy chỉ làm được khoảng một trăm triệu phép mỗi giây, nên chạy không kịp thời gian.',
+'l17:6':'Chỉ cần một vòng lặp duyệt qua dãy, khoảng một triệu phép tính, máy làm dư sức trong một giây. Hai vòng lồng nhau thì tới một nghìn tỉ phép, quá chậm.',
+'d1:5':'Đề viết lớn hơn 30 độ, nên dùng dấu lớn hơn. Ngày đúng 30 độ không được tính. Đọc kỹ từng chữ trong đề giúp em chọn đúng dấu so sánh.',
+'d1:8':'Hai xe chở được 32 bạn, còn 13 bạn chưa có xe, nên cần thêm một xe, tổng cộng 3 xe. Nếu chỉ lấy n chia k thì ra 2, thiếu xe. Làm tay ví dụ giúp em phát hiện lỗi này.'
+};
+const QFX={ok:['Chính xác! Giỏi lắm!','Đúng rồi! Em làm tốt lắm.','Tuyệt vời, em trả lời đúng rồi!','Chuẩn luôn! Thầy khen em.'],
+  no:['Chưa đúng rồi. Em bình tĩnh đọc lại câu hỏi và thử lại nhé.','Chưa đúng. Em làm tay từng bước rồi chọn lại nhé.','Gần đúng rồi, em thử thêm một lần nữa nhé.'],
+  rev:['Đáp án đúng là ô được tô màu xanh. Em nghe thầy giải thích nhé.']};
+const QV=1; /* tăng số này khi tạo lại file giọng giải thích */
 /* END VIDEOS */
 
 const VID_CSS=`
@@ -2573,15 +2624,24 @@ function mountVideo(el,vid,onDone){
     if(!await sleep(500/rate,t))return;
     if(t!==token||!playing)return;k++;runScene();
   }
+  const clip=(url,text,t)=>new Promise(res=>{if(t!==token||!voiceOn)return res();
+    const fb=()=>{if(t!==token)return res();speak(text,t).then(()=>res());};
+    if(au){au.pause();}au=new Audio(url+'?v='+QV);au.playbackRate=rate;au.preservesPitch=true;au.onended=()=>res();au.onerror=fb;au.play().catch(fb);});
+  const fxClip=async(kind,t)=>{const L=QFX[kind],n=Math.floor(Math.random()*L.length);await clip(`audio/_fx/${kind}${n+1}.mp3`,L[n],t);};
   function askQuiz(q,t){return new Promise(res=>{
+    const key=vid.id+':'+(k+1),qn=String(k+1).padStart(2,'0'),whyTxt=QSAY[key]||q.why.replace(/<[^>]+>/g,'');
     const box=document.createElement('div');box.className='vp-q';
     box.innerHTML=`<h4>❓ ${q.q}</h4><div class="ops">${q.opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="why"></div>`;
-    st.appendChild(box);let tries=0;
-    box.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(t!==token)return;const i=+b.dataset.i;tries++;
-      if(i===q.a){b.classList.add('ok');box.querySelector('.why').innerHTML='✅ '+q.why+'<br><br><button class="go" style="background:#6366f1;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px">Xem tiếp ▶</button>';
-        react('ok');if(tries===1&&window.logAns)logAns(1);speak('Chính xác!',t);
-        box.querySelector('.go').onclick=()=>{box.remove();res(t===token);};}
-      else{b.classList.add('no');b.disabled=true;if(tries===1&&window.logAns)logAns(0);FX.bad&&FX.bad();box.querySelector('.why').textContent='Chưa đúng, em thử lại nhé!';}});
+    st.appendChild(box);let tries=0,over=false;
+    const explain=async(kind)=>{over=true;box.querySelectorAll('.ops button').forEach(x=>x.disabled=true);
+      box.querySelector('.why').innerHTML=(kind==='ok'?'✅ ':'💡 ')+q.why+'<br><br><button class="go" style="background:#6366f1;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px">Xem tiếp ▶</button>';
+      box.querySelector('.go').onclick=()=>{if(au)au.pause();box.remove();res(t===token);};
+      await fxClip(kind,t);await clip(`audio/${vid.id}/q${qn}.mp3`,whyTxt,t);};
+    box.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>{if(t!==token||over)return;const i=+b.dataset.i;tries++;
+      if(i===q.a){b.classList.add('ok');react('ok');FX.win&&FX.win();if(tries===1&&window.logAns)logAns(1);explain('ok');}
+      else{b.classList.add('no');b.disabled=true;if(tries===1&&window.logAns)logAns(0);FX.bad&&FX.bad();
+        if(tries>=2){box.querySelector(`.ops button[data-i="${q.a}"]`).classList.add('ok');explain('rev');}
+        else{box.querySelector('.why').textContent='Chưa đúng, em thử lại nhé! (Sai lần nữa thầy sẽ giải thích.)';fxClip('no',t);}}});
   });}
   const unlock=()=>{/* iPhone/Chrome chỉ cho phát âm thanh nếu bắt đầu ngay trong lần chạm: mở khoá trước */
     try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
