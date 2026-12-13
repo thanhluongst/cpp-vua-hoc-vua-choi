@@ -749,6 +749,64 @@ int a[4] = {25, 31, 47, 12};
 sort(a, a + 4, cmp);
 cout << a[0] << " " << a[3];`,q:'Xếp theo chữ số hàng đơn vị tăng dần. In ra gì?',opts:['31 47','12 47','31 25','25 12'],a:0,why:'Chữ số cuối: 31→1, 12→2, 25→5, 47→7. Đầu là 31, cuối là 47.'}
 ]},
+{id:'l18',ic:'🧭',title:'Sắp xếp theo luật riêng (cmp)',sub:'Hàm so sánh, tiêu chí phụ, bảng xếp hạng',cards:[
+ {t:'video',h:'📺 Video bài giảng: Hàm so sánh cmp',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l18'},
+ {t:'text',h:'Hàm so sánh là gì?',html:`<p><code>sort</code> sắp xếp bằng cách <b>so từng cặp</b> phần tử. Mặc định nó dùng dấu <code>&lt;</code> nên ra <b>tăng dần</b>.</p>
+<p>Muốn xếp theo <b>luật của mình</b>, ta viết một hàm <code>cmp</code> và đưa vào làm tham số thứ ba:</p>${codeBlock(`bool cmp(int x, int y) {
+    return x > y;        // true  ⇔  x phải đứng TRƯỚC y
+}
+...
+sort(a, a + n, cmp);     // không có () sau cmp`)}
+<p>🔑 <b>Câu thần chú:</b> <code>cmp(x, y)</code> trả về <code>true</code> khi <b>x phải đứng trước y</b>.</p>
+<p>⚠️ Chỉ dùng <code>&lt;</code> hoặc <code>&gt;</code>, <b>không dùng</b> <code>&lt;=</code>, <code>&gt;=</code>: khi hai số bằng nhau, hàm phải trả về <code>false</code>, nếu không chương trình có thể chạy sai hoặc bị dừng.</p>
+<p>📍 Hàm <code>cmp</code> viết <b>bên ngoài, phía trên</b> <code>int main()</code>.</p>`},
+ {t:'mcq',h:'Đọc luật so sánh',code:R`bool cmp(int x, int y) { return x > y; }
+int a[5] = {4, 9, 2, 7, 5};
+sort(a, a + 5, cmp);
+cout << a[0] << " " << a[4];`,q:'In ra gì?',opts:['9 2','2 9','4 5','9 4'],a:0,why:'<code>x &gt; y</code>: số lớn đứng trước → giảm dần 9 7 5 4 2. a[0] = 9, a[4] = 2.'},
+ {t:'mcq',h:'Theo trị tuyệt đối',code:R`bool cmp(int x, int y) { return abs(x) < abs(y); }
+int a[4] = {-7, 3, -1, 5};
+sort(a, a + 4, cmp);
+for (int i = 0; i < 4; i++) cout << a[i] << " ";`,q:'In ra gì?',opts:['-1 3 5 -7','-7 -1 3 5','5 3 -1 -7','-1 -7 3 5'],a:0,why:'Trị tuyệt đối: |−1| = 1, |3| = 3, |5| = 5, |−7| = 7. Xếp tăng theo trị tuyệt đối: −1 3 5 −7.'},
+ {t:'text',h:'Ba mẫu luật hay gặp khi đi thi',html:`<p><b>Mẫu 1 — một tiêu chí:</b> so theo một đại lượng tính từ số (chữ số cuối, trị tuyệt đối, tổng chữ số…).</p>${codeBlock(`bool cmp(int x, int y) { return x % 10 < y % 10; }`)}
+<p><b>Mẫu 2 — hai tiêu chí:</b> tiêu chí chính <b>khác nhau</b> thì so tiêu chí chính; <b>bằng nhau</b> mới so tiêu chí phụ.</p>${codeBlock(`bool cmp(int x, int y) {
+    if (x % 10 != y % 10) return x % 10 < y % 10;   // chính: chữ số cuối tăng
+    return x < y;                                    // phụ: giá trị tăng
+}`)}
+<p><b>Mẫu 3 — chia nhóm:</b> nhóm nào đứng trước, rồi xếp trong từng nhóm.</p>${codeBlock(`bool cmp(int x, int y) {
+    if (x % 2 != y % 2) return x % 2 < y % 2;   // chẵn (dư 0) trước lẻ (dư 1)
+    if (x % 2 == 0) return x < y;               // chẵn: tăng dần
+    return x > y;                               // lẻ: giảm dần
+}`)}
+<p class="muted">Mẹo: đọc đề, gạch chân cụm “<b>nếu bằng nhau thì…</b>” — đó chính là tiêu chí phụ.</p>`},
+ {t:'mcq',h:'Hai tiêu chí',code:R`bool cmp(int x, int y) {
+    if (x % 10 != y % 10) return x % 10 < y % 10;
+    return x < y;
+}
+int a[5] = {25, 15, 31, 12, 41};
+sort(a, a + 5, cmp);`,q:'Mảng a sau khi sắp là?',opts:['31 41 12 15 25','12 15 25 31 41','41 31 12 25 15','31 41 12 25 15'],a:0,why:'Chữ số cuối: 31, 41 → 1; 12 → 2; 25, 15 → 5. Cùng chữ số cuối thì số nhỏ trước: 31 41 | 12 | 15 25.'},
+ {t:'fill',h:'Chẵn trước, lẻ sau',code:R`bool cmp(int x, int y) {
+    if (x % 2 != y % 2) return ___;
+    return x < y;
+}`,q:'Điền biểu thức để số <b>chẵn</b> đứng trước số <b>lẻ</b> (các số không âm):',ans:['x % 2 < y % 2','x%2<y%2','y % 2 > x % 2','x % 2 == 0'],why:'Số chẵn có <code>x % 2 = 0</code>, số lẻ có 1. Muốn 0 đứng trước 1 thì <code>x % 2 &lt; y % 2</code>.'},
+ {t:'mcq',h:'Bảng xếp hạng với pair',code:R`// first = điểm, second = số báo danh
+bool cmp(pair<int,int> p, pair<int,int> q) {
+    if (p.first != q.first) return p.first > q.first;
+    return p.second < q.second;
+}
+pair<int,int> hs[3] = {{8, 102}, {9, 105}, {8, 101}};
+sort(hs, hs + 3, cmp);
+for (int i = 0; i < 3; i++) cout << hs[i].second << " ";`,q:'In ra gì?',opts:['105 101 102','105 102 101','101 102 105','102 101 105'],a:0,why:'Điểm giảm dần: 9 đứng đầu (SBD 105). Hai bạn 8 điểm thì SBD tăng dần: 101 rồi 102.'},
+ {t:'mcq',h:'Tìm lỗi',code:R`bool cmp(int x, int y) {
+    return x >= y;
+}`,q:'Hàm này có vấn đề gì?',opts:['Dùng >= nên khi x = y lại trả về true — sort có thể chạy sai hoặc bị dừng','Không có lỗi gì','Phải đặt tên là compare','Thiếu dấu ; sau return'],a:0,why:'Luật so sánh phải “nghiêm ngặt”: hai phần tử bằng nhau thì cả <code>cmp(x, y)</code> lẫn <code>cmp(y, x)</code> đều phải là <code>false</code>. Dùng <code>&gt;</code> thay cho <code>&gt;=</code>.'},
+ {t:'analyze',h:'🔎 Phân tích đề: Bảng xếp hạng',story:`Kết thúc kỳ thi, thầy có danh sách [[n học sinh|in]], mỗi bạn có [[số báo danh và điểm thi|in]]. [[Năm nay đề thi khá hay, nhiều bạn làm bài tốt.|x]] Hãy in [[số báo danh theo thứ tự xếp hạng|out]]: [[điểm cao hơn đứng trước|out]]; [[nếu bằng điểm thì số báo danh nhỏ hơn đứng trước|out]].\nGiới hạn: [[n ≤ 10⁵, điểm từ 0 đến 100|lim]].`,
+  steps:[{t:'mcq',q:'Tiêu chí <b>chính</b> là gì?',opts:['Điểm, giảm dần','Số báo danh, tăng dần','Điểm, tăng dần','Tên học sinh'],a:0,why:'“Điểm cao hơn đứng trước” → điểm giảm dần là tiêu chí chính.'},
+   {t:'mcq',q:'Cụm nào cho biết tiêu chí <b>phụ</b>?',opts:['“nếu bằng điểm thì…”','“mỗi bạn có số báo danh”','“n ≤ 10⁵”','“kết thúc kỳ thi”'],a:0,why:'Tiêu chí phụ chỉ dùng khi tiêu chí chính bằng nhau — đề luôn báo bằng cụm “nếu bằng… thì…”.'},
+   {t:'num',q:'Làm tay: (SBD 3, 7 điểm), (SBD 1, 9 điểm), (SBD 2, 7 điểm). Bạn đứng <b>thứ hai</b> có SBD là?',a:2,why:'9 điểm đứng đầu (SBD 1). Hai bạn 7 điểm: SBD 2 trước SBD 3. Thứ tự: 1, 2, 3.'},
+   {t:'mcq',q:'n = 10⁵. Dùng sort với cmp có kịp thời gian không?',opts:['Kịp — sort khoảng n·log n ≈ 2·10⁶ phép so sánh','Không kịp — phải tự viết sắp xếp nổi bọt','Chỉ kịp nếu n ≤ 1000','Không cần sắp xếp'],a:0,why:'<code>sort</code> rất nhanh (n log n). Sắp xếp nổi bọt n² = 10¹⁰ phép mới là không kịp.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">bool cmp(pair&lt;int,int&gt; p, pair&lt;int,int&gt; q) {  // first = điểm, second = SBD\n    if (p.first != q.first) return p.first > q.first;  // 🎯 điểm giảm\n    return p.second < q.second;                        // 🎯 bằng điểm: SBD tăng\n}</pre>'}]}
+]},
 {id:'l16',ic:'📂',title:'Đọc / ghi file khi đi thi',sub:'freopen, ifstream — bắt buộc phải thuộc',cards:[
  {t:'video',h:'📺 Video bài giảng: Đọc / ghi file khi đi thi',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l16'},
  {t:'text',h:'Vì sao phải đọc file?',html:`<p>Ở kỳ thi HSG, máy chấm <b>không gõ bàn phím</b>. Nó tạo file vào (ví dụ <code>BAI1.INP</code>), chạy chương trình của em, rồi đọc file ra (<code>BAI1.OUT</code>) để so đáp án.</p><p>Sai tên file, sai đuôi, quên đọc file → <b>0 điểm cả bài</b> dù thuật toán đúng! Luôn đọc kỹ đề: tên file, viết hoa hay thường.</p>`},
@@ -1128,11 +1186,125 @@ else cout << "B";`,q:'In ra gì?',opts:['B','A','AB','Báo lỗi'],a:0,why:'<cod
  {t:'mcq',h:'x nằm trong đoạn [10, 20]',q:'Điều kiện nào đúng để kiểm tra 10 ≤ x ≤ 20?',opts:['10 <= x && x <= 20','10 <= x <= 20','10 <= x || x <= 20','x >= 10 & 20'],a:0,mono:1,why:'Phải tách thành hai so sánh nối bằng <code>&amp;&amp;</code>. Cách viết <code>10 &lt;= x &lt;= 20</code> như toán học <b>luôn đúng</b> trong C++ — một lỗi rất khó phát hiện!'},
  {t:'mcq',h:'Phủ định',q:'<code>!(a > b)</code> tương đương với điều kiện nào?',opts:['a <= b','a < b','a >= b','a != b'],a:0,mono:1,why:'Không lớn hơn nghĩa là nhỏ hơn <b>hoặc bằng</b>.'}
 ]});
-const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','d1','l7','l8','l13','l14','l15','l16','l9','l10','l11','l12','l17'];
+const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','d1','l7','l8','l13','l14','l15','l16','l9','l10','l18','l11','l12','l17'];
 LESSONS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
-const STAGE={d1:2,l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3};
+const STAGE={d1:2,l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3,l18:3};
 const STAGE_NAME={1:'🌱 Chặng 1 · Khởi động — dành cho học sinh mới học',2:'🌿 Chặng 2 · Nền tảng lập trình',3:'🌳 Chặng 3 · Ôn thi học sinh giỏi'};
 Object.assign(EX,{
+ l18:[{id:'e18a',lv:3,h:'✍️ Bài tập: Xếp giảm dần bằng cmp',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên aᵢ (|aᵢ| ≤ 10⁹).</p><p>In dãy đã sắp <b>giảm dần</b>, các số cách nhau một dấu cách. Hãy tự viết hàm <code>cmp</code> (không dùng greater).</p>',
+  tests:[['5\n4 9 2 7 5','9 7 5 4 2','Ví dụ'],['1\n-3','-3','Một số'],['4\n-5 0 -1 3','3 0 -1 -5','Có số âm'],['4\n2 2 1 2','2 2 2 1','Có số trùng'],['3\n-1000000000 1000000000 0','1000000000 0 -1000000000','Giá trị lớn nhất']],
+  gen(){const r=RNG(181),n=2000,a=[];for(let i=0;i<n;i++)a.push(RI(r,-1e9,1e9));const b=[...a].sort((x,y)=>y-x);return [[n+'\n'+a.join(' '),b.join(' '),'n lớn (2000 số)']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+bool cmp(int x, int y) {
+    return x > y;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    sort(a.begin(), a.end(), cmp);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    return 0;
+}`},
+ {id:'e18b',lv:3,h:'✍️ Bài tập: Theo chữ số cuối',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên dương aᵢ (aᵢ ≤ 10⁹).</p><p>Sắp xếp theo <b>chữ số hàng đơn vị tăng dần</b>; nếu chữ số hàng đơn vị bằng nhau thì số <b>nhỏ hơn</b> đứng trước. In dãy kết quả.</p>',
+  tests:[['5\n25 15 31 12 41','31 41 12 15 25','Ví dụ'],['1\n7','7','Một số'],['4\n10 20 5 30','10 20 30 5','Chữ số cuối là 0'],['3\n19 9 99','9 19 99','Cùng chữ số cuối'],['3\n1000000000 999999999 1','1000000000 1 999999999','Giá trị lớn']],
+  gen(){const r=RNG(182),n=2000,a=[];for(let i=0;i<n;i++)a.push(RI(r,1,1e9));const b=[...a].sort((x,y)=>(x%10)-(y%10)||x-y);return [[n+'\n'+a.join(' '),b.join(' '),'n lớn (2000 số)']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+bool cmp(int x, int y) {
+    if (x % 10 != y % 10) return x % 10 < y % 10;
+    return x < y;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    sort(a.begin(), a.end(), cmp);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    return 0;
+}`},
+ {id:'e18c',lv:3,h:'✍️ Bài tập: Chẵn trước, lẻ sau',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên aᵢ (0 ≤ aᵢ ≤ 10⁹).</p><p>Xếp các số <b>chẵn lên trước</b> theo thứ tự <b>tăng dần</b>, các số <b>lẻ phía sau</b> theo thứ tự <b>giảm dần</b>. In dãy kết quả.</p>',
+  tests:[['6\n5 2 8 3 4 9','2 4 8 9 5 3','Ví dụ'],['3\n1 3 5','5 3 1','Toàn số lẻ'],['3\n6 0 2','0 2 6','Toàn số chẵn, có số 0'],['1\n7','7','Một số'],['4\n2 2 1 1','2 2 1 1','Có số trùng']],
+  gen(){const r=RNG(183),n=2000,a=[];for(let i=0;i<n;i++)a.push(RI(r,0,1e9));const b=[...a].sort((x,y)=>(x%2)-(y%2)||(x%2===0?x-y:y-x));return [[n+'\n'+a.join(' '),b.join(' '),'n lớn (2000 số)']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+bool cmp(int x, int y) {
+    if (x % 2 != y % 2) return x % 2 < y % 2;   // chẵn trước
+    if (x % 2 == 0) return x < y;               // chẵn: tăng
+    return x > y;                               // lẻ: giảm
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    sort(a.begin(), a.end(), cmp);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    return 0;
+}`},
+ {id:'e18d',lv:4,h:'✍️ Bài tập: Bảng xếp hạng',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). n dòng tiếp theo, mỗi dòng gồm <b>số báo danh</b> (khác nhau, 1 ≤ SBD ≤ 10⁶) và <b>điểm</b> (0 ≤ điểm ≤ 100).</p><p>In số báo danh theo thứ tự xếp hạng: điểm <b>cao hơn</b> đứng trước; bằng điểm thì SBD <b>nhỏ hơn</b> đứng trước. Các SBD cách nhau một dấu cách.</p><p class="muted">Gợi ý: em đã phân tích đề này ở thẻ “Phân tích đề”. Dùng <code>pair&lt;int,int&gt;</code> lưu (điểm, SBD).</p>',
+  tests:[['3\n3 7\n1 9\n2 7','1 2 3','Ví dụ'],['1\n5 0','5','Một bạn'],['4\n40 8\n10 8\n30 8\n20 8','10 20 30 40','Bằng điểm hết'],['3\n1 0\n2 50\n3 100','3 2 1','Điểm khác hết'],['3\n1000000 100\n1 100\n500 99','1 1000000 500','SBD lớn']],
+  gen(){const r=RNG(184),n=2000,used=new Set(),a=[];while(a.length<n){const id=RI(r,1,1e6);if(used.has(id))continue;used.add(id);a.push([id,RI(r,0,100)]);}const b=[...a].sort((p,q)=>q[1]-p[1]||p[0]-q[0]);return [[n+'\n'+a.map(x=>x.join(' ')).join('\n'),b.map(x=>x[0]).join(' '),'n lớn (2000 bạn)']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+bool cmp(pair<int,int> p, pair<int,int> q) {   // first = điểm, second = SBD
+    if (p.first != q.first) return p.first > q.first;
+    return p.second < q.second;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<pair<int,int>> hs(n);
+    for (int i = 0; i < n; i++) cin >> hs[i].second >> hs[i].first;
+    sort(hs.begin(), hs.end(), cmp);
+    for (int i = 0; i < n; i++) cout << hs[i].second << " ";
+    return 0;
+}`},
+ {id:'e18e',lv:4,h:'✍️ Bài tập: Theo tổng chữ số',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên dương aᵢ (aᵢ ≤ 10⁹).</p><p>Sắp xếp theo <b>tổng các chữ số tăng dần</b>; nếu tổng chữ số bằng nhau thì số <b>nhỏ hơn</b> đứng trước. In dãy kết quả.</p><p class="muted">Gợi ý: viết thêm hàm <code>int tcs(int x)</code> tính tổng chữ số, rồi dùng nó trong <code>cmp</code>.</p>',
+  tests:[['5\n19 4 22 100 31','100 4 22 31 19','Ví dụ'],['1\n9','9','Một số'],['3\n30 12 3','3 12 30','Cùng tổng chữ số'],['3\n999999999 1000000000 5','1000000000 5 999999999','Giá trị lớn'],['4\n11 2 20 101','2 11 20 101','Nhiều số cùng tổng']],
+  gen(){const r=RNG(185),n=2000,a=[];for(let i=0;i<n;i++)a.push(RI(r,1,1e9));const t=x=>{let s=0;while(x>0){s+=x%10;x=Math.floor(x/10);}return s;};const b=[...a].sort((x,y)=>t(x)-t(y)||x-y);return [[n+'\n'+a.join(' '),b.join(' '),'n lớn (2000 số)']];},
+  sol:`// Mr. Luong C++ - THCS Nhon My
+#include <bits/stdc++.h>
+using namespace std;
+
+int tcs(int x) {
+    int s = 0;
+    while (x > 0) {
+        s += x % 10;
+        x /= 10;
+    }
+    return s;
+}
+
+bool cmp(int x, int y) {
+    if (tcs(x) != tcs(y)) return tcs(x) < tcs(y);
+    return x < y;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    sort(a.begin(), a.end(), cmp);
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
+    return 0;
+}`}],
  d1:[{id:'ed1a',lv:2,h:'✍️ Bài tập: Xe đưa đón',desc:'<p>Có <b>n</b> học sinh, mỗi xe chở tối đa <b>k</b> học sinh. In số xe <b>ít nhất</b> cần thuê.</p><p>Dữ liệu vào: một dòng gồm n và k (1 ≤ n, k ≤ 2·10⁹).</p><p class="muted">Gợi ý: em đã phân tích đề này ở thẻ trước. Chú ý giới hạn!</p>',
   tests:[['45 16','3','Ví dụ'],['32 16','2','Chia hết'],['5 10','1','Ít hơn sức chở'],['1 1','1','Nhỏ nhất'],['1000000000 1','1000000000','k = 1'],['2000000000 2000000000','1','Lớn nhất — tràn int'],['2000000000 3','666666667','n lớn, dư 2'],['1999999999 2000000000','1','Sát giới hạn']],
   sol:SOL(`    long long n, k;
@@ -2307,7 +2479,7 @@ l15:{title:'Sắp xếp',audio:5,scenes:[
   code:['int a[] = {5, 2, 9, 1};','sort(a, a + 4);','// a = 1 2 5 9'],mark:[[1,'run','sắp tăng dần']],
   say:'Đi thi, các em dùng hàm `sort`. Viết `sort(a, a + n)` là mảng được sắp tăng dần. Hàm này rất nhanh, một triệu phần tử vẫn chạy kịp.'},
  {board:`<div class="vb-t">Giảm dần</div><div class="vb-rule"><code>sort(a, a + n, greater&lt;int&gt;());</code></div><div class="vb-s">Với vector: <code>sort(v.begin(), v.end());</code></div>`,
-  code:['sort(a, a + 4, greater<int>());','// a = 9 5 2 1'],mark:[[2,'run','sắp giảm dần']],
+  code:['sort(a, a + 4, greater<int>());','// a = 9 5 2 1'],mark:[[3,'run','sắp giảm dần']],
   say:'Muốn sắp giảm dần, thêm tham số thứ ba là `greater<int>()`. Với `vector` thì viết v chấm begin, v chấm end.'},
  {quiz:{q:'Mảng có 6 phần tử a[0..5]. Gọi sort thế nào?',opts:['sort(a, a + 5)','sort(a, a + 6)','sort(a[0], a[5])','sort(a + 1, a + 6)'],a:1,why:'Tham số thứ hai là vị trí <b>sau</b> phần tử cuối: a + n = a + 6.'},
   say:'Thử nhé. Mảng 6 phần tử thì gọi `sort` thế nào?'},
@@ -2456,6 +2628,32 @@ d1:{title:'5 bước đọc hiểu và phân tích đề bài',audio:5,scenes:[
 ]}
 });
 /* Lời giải thích đọc to sau câu hỏi trong video (khoá: idVideo:sốCảnh) */
+
+Object.assign(SPK,{'cmp':'com pe','cmp(x, y)':'com pe của ích và i','x > y':'ích lớn hơn i','x < y':'ích nhỏ hơn i','x >= y':'ích lớn hơn hoặc bằng i','sort(a, a + n, cmp)':'sót a, a cộng n, com pe','x % 10':'ích chia lấy dư 10','first':'phớt','second':'xê cần'});
+Object.assign(VIDEOS,{l18:{title:'Sắp xếp theo luật riêng: hàm so sánh cmp',audio:5,scenes:[
+ {clear:1,board:`<div class="vb-t">🧭 Sắp xếp theo luật riêng</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Hàm so sánh <code>cmp</code> — vũ khí thi HSG</div>`,
+  say:'Chào các em! Hàm `sort` mặc định xếp tăng dần. Nhưng đề thi thường bắt xếp theo luật riêng: điểm cao đứng trước, bằng điểm thì xét số báo danh. Hôm nay mình học hàm so sánh `cmp`.'},
+ {board:`<div class="vb-t">Câu thần chú</div><div class="vb-rule"><code>cmp(x, y)</code> = true</div><div class="vb-s">⇔ <b>x phải đứng TRƯỚC y</b></div>`,
+  code:['bool cmp(int x, int y) {','    return x > y;','}'],mark:[[1,'ok','số lớn đứng trước → giảm dần']],
+  say:'Hàm `cmp` nhận hai phần tử `x` và `y`, trả về `true` khi `x` phải đứng trước `y`. Ở đây viết `x > y`, nghĩa là số lớn hơn đứng trước, vậy là xếp giảm dần.'},
+ {board:`<div class="vb-t">Đưa luật vào sort</div><div class="vb-rule"><code>sort(a, a + n, cmp);</code></div><div class="vb-s">Viết <code>cmp</code> ở trên <code>main</code><br>Không có dấu () sau cmp</div>`,
+  code:['','sort(a, a + n, cmp);'],mark:[[4,'run','dùng luật cmp']],
+  say:'Rồi ta đưa tên hàm vào làm tham số thứ ba của `sort`. Chú ý: hàm `cmp` viết ở phía trên `int main()`, và không có dấu ngoặc sau chữ `cmp`.'},
+ {quiz:{q:'<code>cmp</code> trả về <code>x &gt; y</code>. Mảng {4, 9, 2} sau khi sort là?',opts:['9 4 2','2 4 9','4 9 2','9 2 4'],a:0,why:'Số lớn đứng trước → giảm dần: 9 4 2.'},
+  say:'Thử nhé. Với hàm `cmp` trên, mảng bốn, chín, hai sau khi sắp là gì?'},
+ {clear:1,board:`<div class="vb-t">Hai tiêu chí</div><div class="vb-s">Tiêu chí chính <b>khác</b> → so tiêu chí chính<br>Tiêu chí chính <b>bằng</b> → so tiêu chí phụ</div>`,
+  code:['bool cmp(int x, int y) {','    if (x % 10 != y % 10)','        return x % 10 < y % 10;','    return x < y;','}'],mark:[[2,'ok','chính: chữ số cuối tăng'],[3,'ok','phụ: giá trị tăng']],
+  say:'Đề hay có hai tiêu chí. Ví dụ: xếp theo chữ số cuối tăng dần, nếu chữ số cuối bằng nhau thì số nhỏ đứng trước. Ta viết: nếu chữ số cuối khác nhau thì so chữ số cuối, còn bằng nhau mới so giá trị.'},
+ {clear:1,board:`<div class="vb-t">Bảng xếp hạng</div><div class="vb-s">first = điểm, second = số báo danh<br>Điểm <b>giảm</b>, bằng điểm thì SBD <b>tăng</b></div>`,
+  code:['bool cmp(pair<int,int> p, pair<int,int> q) {','    if (p.first != q.first)','        return p.first > q.first;','    return p.second < q.second;','}'],mark:[[2,'ok','điểm cao trước'],[3,'ok','bằng điểm: SBD nhỏ trước']],
+  say:'Bài kinh điển là bảng xếp hạng. Mỗi học sinh lưu bằng một `pair`: `first` là điểm, `second` là số báo danh. Điểm khác nhau thì điểm cao đứng trước. Bằng điểm thì số báo danh nhỏ đứng trước.'},
+ {code:['','// SAI: return x >= y;'],mark:[[6,'bad','bằng nhau phải trả về false']],board:`<div class="vb-t">⚠️ Bẫy</div><div class="vb-s">Không dùng <code>&lt;=</code>, <code>&gt;=</code><br>Hai phần tử bằng nhau → <b>false</b></div>`,
+  say:'Một cái bẫy: không được dùng lớn hơn hoặc bằng. Khi hai phần tử bằng nhau, hàm `cmp` phải trả về `false`. Viết `x >= y` có thể làm chương trình chạy sai, thậm chí bị dừng.'},
+ {quiz:{q:'Luật: chữ số cuối tăng, bằng nhau thì số nhỏ trước. Mảng {25, 31, 15, 41} sau khi sort là?',opts:['31 41 15 25','15 25 31 41','41 31 25 15','31 41 25 15'],a:0,why:'Chữ số cuối 1: 31, 41. Chữ số cuối 5: 15, 25 (số nhỏ trước).'},
+  say:'Câu cuối. Theo luật chữ số cuối tăng dần, bằng nhau thì số nhỏ trước, mảng này sắp ra sao?'},
+ {clear:1,board:`<div class="vb-t">Tổng kết</div><div class="vb-s">1. <code>cmp(x, y)</code> true ⇔ x đứng trước<br>2. Hai tiêu chí: khác → chính, bằng → phụ<br>3. Chỉ dùng &lt; hoặc &gt;</div>`,
+  say:'Tổng kết. `cmp` trả về `true` khi `x` phải đứng trước. Hai tiêu chí: khác nhau thì so tiêu chí chính, bằng nhau thì so tiêu chí phụ. Và chỉ dùng dấu nhỏ hơn hoặc lớn hơn. Các em làm bài tập bên dưới, từ dễ đến khó nhé!'}
+]}});
 const QSAY={
 'n1:8':'Tên biến chỉ được gồm chữ cái không dấu, chữ số và dấu gạch dưới, và không được bắt đầu bằng số. Một ban bắt đầu bằng số nên sai. Ban gạch ngang một có dấu trừ nên sai. Bạn một có dấu tiếng Việt nên sai. Chỉ có ban gạch dưới một là hợp lệ.',
 'n1:11':'C++ phân biệt chữ hoa và chữ thường. Tong viết hoa chữ T và tong viết thường là hai tên khác nhau. Máy không thấy biến tong thường được khai báo, nên báo lỗi was not declared, nghĩa là chưa được khai báo.',
@@ -2500,6 +2698,8 @@ const QSAY={
 'l17:4':'Thuật toán n bình phương với n bằng một trăm nghìn là mười tỉ phép tính. Máy chỉ làm được khoảng một trăm triệu phép mỗi giây, nên chạy không kịp thời gian.',
 'l17:6':'Chỉ cần một vòng lặp duyệt qua dãy, khoảng một triệu phép tính, máy làm dư sức trong một giây. Hai vòng lồng nhau thì tới một nghìn tỉ phép, quá chậm.',
 'd1:5':'Đề viết lớn hơn 30 độ, nên dùng dấu lớn hơn. Ngày đúng 30 độ không được tính. Đọc kỹ từng chữ trong đề giúp em chọn đúng dấu so sánh.',
+'l18:4':'Hàm cmp trả về ích lớn hơn i, nghĩa là số lớn hơn đứng trước. Vậy mảng được xếp giảm dần: chín, bốn, hai.',
+'l18:8':'Chữ số cuối bằng 1 có ba mươi mốt và bốn mươi mốt, đứng trước. Chữ số cuối bằng 5 có mười lăm và hai mươi lăm, đứng sau. Trong cùng nhóm, số nhỏ hơn đứng trước. Kết quả: ba mươi mốt, bốn mươi mốt, mười lăm, hai mươi lăm.',
 'd1:8':'Hai xe chở được 32 bạn, còn 13 bạn chưa có xe, nên cần thêm một xe, tổng cộng 3 xe. Nếu chỉ lấy n chia k thì ra 2, thiếu xe. Làm tay ví dụ giúp em phát hiện lỗi này.'
 };
 const QFX={ok:['Chính xác! Giỏi lắm!','Đúng rồi! Em làm tốt lắm.','Tuyệt vời, em trả lời đúng rồi!','Chuẩn luôn! Thầy khen em.'],
