@@ -211,6 +211,11 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
 .snd{min-height:38px;padding:4px 10px;font-size:18px}
 .badge14{font-size:12px;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:2px 10px;white-space:nowrap}
 @media (max-width:480px){.badge14{display:none}}
+
+.bugc{background:#14171F;border-radius:12px;padding:8px 0;overflow-x:auto}
+.bugc .bl{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#e5e7eb;font:15px/1.6 'JetBrains Mono',Consolas,monospace;padding:3px 14px;cursor:pointer;white-space:pre;min-height:32px}
+.bugc .bl:hover{background:#1f2430}.bugc .bl .ln{color:#6b7280;min-width:18px}
+.bugc .bl.hit{background:#3b1d1d;border-left-color:#ef4444}.bugc .bl.miss{opacity:.55}.bugc .bl.show{background:#3a3214;border-left-color:#f59e0b}
 </style>
 </head>
 <body>
@@ -1618,6 +1623,39 @@ Object.assign(EX,{
     else cout << "NO";`)}]
 });
 
+
+/* Thẻ luyện cấu trúc: Xếp dòng code (order) và Tìm lỗi (bug) — chèn trước phần bài tập code */
+const EXTRA={
+ l2:[{t:'bug',h:'🐞 Tìm lỗi: đổi chỗ hai số',p:'Chương trình muốn đổi giá trị của a và b, nhưng in ra sai.',lines:['int a = 3, b = 8;','a = b;','b = a;','cout << a << " " << b;   // muốn in: 8 3'],bad:1,hint:'Sau dòng a = b, giá trị cũ của a còn không?',
+   fixes:['int t = a;  a = b;','a = a;','a == b;','b = b;'],a:0,why:'Phải cất a vào hộp tạm trước khi ghi đè: <code>int t = a; a = b; b = t;</code> (dòng 3 cũng sửa thành <code>b = t;</code>), hoặc dùng <code>swap(a, b)</code>.'}],
+ l4:[{t:'order',h:'🧩 Xếp dòng: xếp loại học lực',p:'Xếp các dòng để: điểm ≥ 8 in Gioi, ≥ 6.5 in Kha, còn lại in TB.',lines:['double d;','cin >> d;','if (d >= 8) cout << "Gioi";','else if (d >= 6.5) cout << "Kha";','else cout << "TB";']},
+  {t:'bug',h:'🐞 Tìm lỗi: số chẵn',p:'Nhập 7 nhưng chương trình vẫn in “Chan”.',lines:['int n;','cin >> n;','if (n % 2 == 0);','    cout << "Chan";'],bad:2,hint:'Nhìn kỹ cuối dòng if.',
+   fixes:['if (n % 2 == 0)','if (n % 2 = 0)','if (n / 2 == 0);','if (n % 2 != 0);'],a:0,why:'Dấu <code>;</code> ngay sau <code>if (...)</code> tạo ra một câu lệnh rỗng, nên <code>cout</code> luôn chạy. Bỏ dấu <code>;</code> đi.'}],
+ l5:[{t:'order',h:'🧩 Xếp dòng: tổng 1 đến n',p:'Xếp các dòng để tính và in tổng 1 + 2 + … + n.',lines:['int n;','cin >> n;','long long tong = 0;','for (int i = 1; i <= n; i++)','    tong += i;','cout << tong;']},
+  {t:'bug',h:'🐞 Tìm lỗi: in từ 1 đến n',p:'Nhập n = 5, muốn in 1 2 3 4 5 nhưng chỉ in 1 2 3 4.',lines:['int n;','cin >> n;','for (int i = 1; i < n; i++)','    cout << i << " ";'],bad:2,hint:'Khi i = 5, điều kiện còn đúng không?',
+   fixes:['for (int i = 1; i <= n; i++)','for (int i = 0; i < n; i++)','for (int i = 1; i < n; i--)','for (int i = 1; i > n; i++)'],a:0,why:'Muốn chạy tới n thì điều kiện phải là <code>i &lt;= n</code>. (Cách 2 in 0 1 2 3 4 — cũng sai.)'}],
+ l6:[{t:'order',h:'🧩 Xếp dòng: đếm chữ số',p:'Xếp các dòng để đếm số chữ số của n (n > 0).',lines:['int n, dem = 0;','cin >> n;','while (n > 0) {','    dem++;','    n /= 10;','}','cout << dem;']},
+  {t:'bug',h:'🐞 Tìm lỗi: vòng lặp không dừng',p:'Chương trình chạy mãi không dừng.',lines:['int n = 5, tich = 1;','while (n > 0) {','    tich *= n;','}','cout << tich;'],bad:2,hint:'Trong vòng lặp, n có thay đổi không?',
+   fixes:['    tich *= n;  n--;','    tich *= n--1;','    tich = n;','    tich *= 0;'],a:0,why:'Biến điều kiện <code>n</code> không bao giờ giảm nên <code>n &gt; 0</code> đúng mãi. Phải thêm <code>n--;</code> trong thân vòng lặp.'}],
+ l7:[{t:'order',h:'🧩 Xếp dòng: tìm số lớn nhất',p:'Xếp các dòng để tìm số lớn nhất trong mảng a có n phần tử.',lines:['int mx = a[0];','for (int i = 1; i < n; i++)','    if (a[i] > mx)','        mx = a[i];','cout << mx;']},
+  {t:'bug',h:'🐞 Tìm lỗi: vượt mảng',p:'Chương trình đôi khi in số lạ hoặc bị dừng.',lines:['int a[5] = {4, 8, 1, 9, 3};','int tong = 0;','for (int i = 0; i <= 5; i++)','    tong += a[i];','cout << tong;'],bad:2,hint:'Mảng 5 phần tử có chỉ số từ đâu đến đâu?',
+   fixes:['for (int i = 0; i < 5; i++)','for (int i = 1; i <= 5; i++)','for (int i = 0; i <= 6; i++)','for (int i = 5; i >= 0; i--)'],a:0,why:'Chỉ số hợp lệ là 0..4. <code>i &lt;= 5</code> đọc cả a[5] — ngoài mảng.'}],
+ l8:[{t:'bug',h:'🐞 Tìm lỗi: hàm không đổi được biến',p:'Gọi tang(a) với a = 5, muốn a thành 6 nhưng a vẫn là 5.',lines:['void tang(int x) {','    x++;','}','int main() {','    int a = 5;','    tang(a);','    cout << a;','}'],bad:0,hint:'Hàm đang nhận bản sao hay chính biến a?',
+   fixes:['void tang(int &x) {','int tang(int x) {','void tang(x) {','void tang(int x++) {'],a:0,why:'Thêm dấu <code>&amp;</code> để hàm nhận <b>chính biến</b> a (tham chiếu), không phải bản sao.'}],
+ l14:[{t:'order',h:'🧩 Xếp dòng: đảo ngược số',p:'Xếp các dòng để đảo ngược số n (ví dụ 123 → 321).',lines:['int n, dao = 0;','cin >> n;','while (n > 0) {','    dao = dao * 10 + n % 10;','    n /= 10;','}','cout << dao;']}],
+ l13:[{t:'bug',h:'🐞 Tìm lỗi: kiểm tra số nguyên tố',p:'Hàm trả lời 1 là số nguyên tố — sai!',lines:['bool nt(int n) {','    for (int i = 2; i * i <= n; i++)','        if (n % i == 0) return false;','    return true;','}'],bad:0,hint:'Thử chạy tay với n = 1.',
+   fixes:['bool nt(int n) {  if (n < 2) return false;','bool nt(int n) {  if (n == 2) return true;','bool nt(int n) {  if (n < 0) return false;','int nt(int n) {'],a:0,why:'Với n = 0 hoặc 1, vòng lặp không chạy lần nào nên trả về true. Phải loại riêng <code>n &lt; 2</code>.'}],
+ l18:[{t:'order',h:'🧩 Xếp dòng: hàm so sánh hai tiêu chí',p:'Xếp để được: chữ số cuối tăng dần, bằng nhau thì số nhỏ trước.',lines:['bool cmp(int x, int y) {','    if (x % 10 != y % 10)','        return x % 10 < y % 10;','    return x < y;','}']},
+  {t:'bug',h:'🐞 Tìm lỗi: gọi sort',p:'Chương trình báo lỗi biên dịch.',lines:['bool cmp(int x, int y) { return x > y; }','int main() {','    int a[3] = {2, 9, 4};','    sort(a, a + 3, cmp());','}'],bad:3,hint:'Ta đưa tên hàm hay kết quả của hàm vào sort?',
+   fixes:['    sort(a, a + 3, cmp);','    sort(a, a + 3);  cmp;','    sort(cmp, a, a + 3);','    sort(a, a + 2, cmp());'],a:0,why:'Truyền <b>tên hàm</b> <code>cmp</code>, không có dấu <code>()</code>. Viết <code>cmp()</code> là gọi hàm mà thiếu tham số.'}],
+ l19:[{t:'order',h:'🧩 Xếp dòng: đếm chữ hoa',p:'Xếp các dòng để đọc cả dòng và đếm số chữ cái hoa.',lines:['string s;','getline(cin, s);','int dem = 0;','for (int i = 0; i < s.size(); i++)','    if (isupper(s[i])) dem++;','cout << dem;']},
+  {t:'bug',h:'🐞 Tìm lỗi: tổng chữ số',p:'s = "123" nhưng in ra 150 thay vì 6.',lines:['string s = "123";','int tong = 0;','for (int i = 0; i < s.size(); i++)','    tong += s[i];','cout << tong;'],bad:3,hint:"Ký tự '1' được máy lưu bằng số mấy?",
+   fixes:["    tong += s[i] - '0';",'    tong += s[i] + 0;','    tong = s[i];',"    tong += '0';"],a:0,why:"Ký tự '1' có mã 49, '2' là 50, '3' là 51 → 150. Trừ <code>'0'</code> để đổi ký tự thành chữ số."}],
+ l20:[{t:'order',h:'🧩 Xếp dòng: trả lời truy vấn',p:'Xếp các dòng: cộng dồn rồi trả lời q câu hỏi tổng đoạn.',lines:['p[0] = 0;','for (int i = 1; i <= n; i++)','    p[i] = p[i - 1] + a[i];','while (q--) {','    cin >> l >> r;','    cout << p[r] - p[l - 1] << endl;','}']},
+  {t:'bug',h:'🐞 Tìm lỗi: tổng đoạn',p:'Hỏi tổng từ 2 đến 4 của dãy 3 1 4 1 5 phải là 6, nhưng in ra 5.',lines:['for (int i = 1; i <= n; i++)','    p[i] = p[i - 1] + a[i];','cin >> l >> r;','cout << p[r] - p[l];'],bad:3,hint:'Phần cần bỏ đi là tổng từ 1 đến đâu?',
+   fixes:['cout << p[r] - p[l - 1];','cout << p[r] - p[l + 1];','cout << p[r];','cout << p[r - 1] - p[l];'],a:0,why:'Tổng l..r = tổng 1..r − tổng 1..(l − 1) = <code>p[r] − p[l − 1]</code>. Trừ <code>p[l]</code> là bỏ mất cả a[l].'}]
+};
+Object.keys(EXTRA).forEach(id=>{const L=LESSONS.find(l=>l.id===id);if(L)L.cards.push(...EXTRA[id]);});
 Object.keys(EX).forEach(id=>{const L=LESSONS.find(l=>l.id===id);EX[id].forEach(e=>L.cards.push(Object.assign({t:'code'},e)));});
 
 /* ================= THÍ NGHIỆM ================= */
@@ -1969,6 +2007,19 @@ function renderCard(){
     body.onclick=e=>{const b=e.target.closest('.blk');if(!b||cur.unlocked)return;
       if(b.dataset.p!==undefined){ans.push(pool.splice(+b.dataset.p,1)[0]);}else{pool.push(ans.splice(+b.dataset.k,1)[0]);$('#fb').className='fb';}draw();};
     draw();
+  }
+  else if(c.t==='bug'){
+    body.innerHTML=`<p><b>Bước 1:</b> chạm vào <b>dòng bị lỗi</b>.</p><div class="bugc">${c.lines.map((l,i)=>`<button type="button" class="bl" data-i="${i}"><span class="ln">${i+1}</span><span>${hl(l)||'&nbsp;'}</span></button>`).join('')}</div><div id="b2"></div><div class="fb" id="fb"></div>`;
+    setNext(false,'Tìm dòng lỗi');let step=1,t1=0;
+    body.querySelector('.bugc').onclick=e=>{const b=e.target.closest('.bl');if(!b||step!==1)return;t1++;const fb=$('#fb');
+      if(+b.dataset.i===c.bad){step=2;b.classList.add('hit');react('ok');fb.className='fb ok';fb.innerHTML='🎯 Đúng dòng lỗi! '+(c.hint||'');
+        const order=shuffle(c.fixes.map((o,i)=>i));
+        $('#b2').innerHTML=`<p style="margin-top:14px"><b>Bước 2:</b> sửa dòng ${c.bad+1} thành gì?</p><div class="opts">`+order.map(i=>`<button type="button" class="opt mono" data-i="${i}" style="white-space:pre">${esc(c.fixes[i])}</button>`).join('')+`</div>`;
+        let t2=0;$('#b2').querySelector('.opts').onclick=ev=>{const o=ev.target.closest('.opt');if(!o||cur.unlocked)return;t2++;
+          if(+o.dataset.i===c.a){o.classList.add('right');fb.className='fb ok';fb.innerHTML='🎉 Sửa đúng rồi! '+c.why;pass(t1===1&&t2===1?15:5);}
+          else{react('bad');o.classList.add('wrong');o.disabled=true;fb.className='fb no';fb.innerHTML='Chưa đúng cách sửa.'+(t2>=2?' 💡 '+c.why:' Thử lại nhé!');}};}
+      else{react('bad');b.classList.add('miss');fb.className='fb no';fb.innerHTML='Dòng này chưa sai. '+(t1>=2&&c.hint?'💡 Gợi ý: '+c.hint:'Chạy tay từng dòng xem nhé!');
+        if(t1>=3){const r=body.querySelector(`.bl[data-i="${c.bad}"]`);r.classList.add('show');fb.innerHTML+=' Dòng lỗi đã được tô vàng — chạm vào nó.';}}};
   }
   else if(c.t==='code'){mountCode(body,c,pass);}
   window.scrollTo({top:0,behavior:'smooth'});
