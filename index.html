@@ -230,6 +230,13 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
 .ycal{overflow-x:auto}.ycal table{border-collapse:separate;border-spacing:1.5px;font-size:10px}
 .ycal th{font-weight:600;color:#6b7280;padding:0 2px;white-space:nowrap}.ycal td{width:12px;height:14px;min-width:12px;border-radius:3px;cursor:pointer;padding:0}
 .ycal td.na{background:none;cursor:default}.ycal td.fu{background:#f3f4f6;cursor:default}.ycal .ys{font-size:12px;padding:0 6px;color:#374151;white-space:nowrap;width:auto;background:none;cursor:default}
+
+.bcat{padding:0;overflow:hidden;margin-top:10px}.bcat summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}.bcat summary::-webkit-details-marker{display:none}
+.bcat summary .ic{font-size:28px}.bcat summary span:nth-child(2){flex:1;display:flex;flex-direction:column}.bcat summary small{color:#6b7280;font-weight:500}
+.bprog{width:70px;height:8px;background:#e5e7eb;border-radius:9px;overflow:hidden}.bprog i{display:block;height:100%;background:#22c55e}.bnum{min-width:40px;text-align:right}
+.bitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #f1f5f9;padding:10px 16px;min-height:52px}.bitem:hover{background:#f8fafc}
+.bitem span:nth-child(2){flex:1;display:flex;flex-direction:column}.bitem small{color:#6b7280;font-weight:500}.bitem.done{background:#f0fdf4}
+.bno{width:28px;height:28px;border-radius:50%;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-weight:800;flex:none}.bitem.done .bno{background:#22c55e;color:#fff}
 </style>
 </head>
 <body>
@@ -2065,7 +2072,7 @@ function renderHome(){
    <div class="row" style="margin-top:14px"><div class="prog"><i style="width:${nd/LESSONS.length*100}%"></i></div><b>${nd}/${LESSONS.length} bài</b></div></section>
    <button type="button" class="lcard" data-id="thongke" style="margin-top:18px"><span class="ic">📊</span><span><h3>Thống kê học tập của em</h3><p>Thời gian học, số ngày học, tỉ lệ đúng · Gửi kết quả cho thầy cô</p></span><span class="st">▶</span></button>
    <button type="button" class="lcard bank" data-id="thithu" style="margin-top:10px"><span class="ic">📝</span><span><h3>Đề thi thử HSG cấp thành phố</h3><p>4 bài · 20 điểm · 150 phút · đọc ghi file, chấm như thi thật${(S.examHist||[]).length?' · Lần gần nhất: '+S.examHist[S.examHist.length-1].score+'/20':''}</p></span><span class="st">▶</span></button>
-   <button type="button" class="lcard bank" data-id="baitap" style="margin-top:10px"><span class="ic">📚</span><span><h3>Kho bài tập — từ dễ đến khó</h3><p>${Object.values(EX).flat().length} bài viết code, chấm tự động · Em đã làm đúng ${Object.keys(S.solved||{}).length} bài</p></span><span class="st">▶</span></button>
+   <button type="button" class="lcard bank" data-id="baitap" style="margin-top:10px"><span class="ic">📚</span><span><h3>Kho bài tập theo dạng — từ dễ đến khó</h3><p>${PB_CATS.length} dạng × 10 bài: nhập xuất, rẽ nhánh, lặp, mảng, mảng 2 chiều, xâu, luyện thi HSG · Em đã làm đúng ${PB_CATS.flatMap(c=>c.items).filter(id=>S.solved&&S.solved[id]).length} bài</p></span><span class="st">▶</span></button>
    <div class="path">${LESSONS.map((l,i)=>`${i===0||STAGE[l.id]!==STAGE[LESSONS[i-1].id]?`<h3 class="stage">${STAGE_NAME[STAGE[l.id]]}</h3>`:''}<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
    <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
    <details class="card" style="margin-top:22px"><summary style="font-weight:800;font-size:18px;cursor:pointer">🗺️ Lộ trình ôn thi HSG Tin học THCS cấp thành phố</summary>
@@ -2131,19 +2138,328 @@ function playArcade(){
 
 
 /* ================= KHO BÀI TẬP ================= */
+/* ================= KHO BÀI TẬP THEO DẠNG ================= */
+const PW=(b,pre)=>'// Mr. Luong C++ - THCS Nhon My\n#include <bits/stdc++.h>\nusing namespace std;\n\n'+(pre||'')+'int main() {\n'+b+'\n    return 0;\n}';
+const tk=s=>s.trim().split(/\s+/);
+const NB=s=>tk(s).map(Number);
+const prnd=(seed,n,a,b)=>{const r=RNG(seed),o=[];for(let i=0;i<n;i++)o.push(RI(r,a,b));return o;};
+const PB_CATS=[
+ {id:'c1',ic:'🧮',title:'Nhập xuất & tính toán',sub:'cin, cout, phép tính, chia lấy dư',items:['e1','en1','e2','en2a','p1a','e3','en2b','en2c','p1b','ed1a']},
+ {id:'c2',ic:'🔀',title:'Câu lệnh rẽ nhánh (if – else)',sub:'so sánh, điều kiện lồng nhau',items:['en3a','p2a','p2b','e4a','en3b','p2d','e4b','p2e','p2c','p2f']},
+ {id:'c3',ic:'🔁',title:'Câu lệnh lặp (for, while)',sub:'đếm, tính tổng, tìm ước',items:['p3a','e5','p3b','p3d','p3c','e6a','e6b','p3e','p3f','e17']},
+ {id:'c4',ic:'🔢',title:'Chữ số & số học',sub:'tách chữ số, số nguyên tố, ước',items:['e8','p4a','e14a','e14b','p4b','e13a','e13b','p4d','p4c','p4e']},
+ {id:'c5',ic:'📦',title:'Mảng cơ bản',sub:'duyệt mảng, đếm, tìm max/min',items:['p5a','ed1b','p5b','e16','e7','p5c','e9','p5d','p5e','p5f']},
+ {id:'c6',ic:'📶',title:'Sắp xếp',sub:'sort, sắp theo luật riêng (cmp)',items:['e15','p6a','e18a','e18b','e18c','e15b','p6b','e10','e18d','e18e']},
+ {id:'c7',ic:'🧰',title:'Mảng nâng cao',sub:'mảng đếm, cộng dồn, hai con trỏ',items:['e11','p7a','e12','e20a','e20b','e20c','p7b','p7c','p7d','e20d']},
+ {id:'c8',ic:'🔲',title:'Mảng hai chiều',sub:'ma trận, hàng, cột, đường chéo',items:['p8a','p8b','p8c','p8d','p8e','p8f','p8g','p8h','p8i','p8j']},
+ {id:'c9',ic:'🔤',title:'Xâu ký tự',sub:'getline, đếm ký tự, xử lý từ',items:['e19a','p9a','p9b','p9c','e19b','e19c','e19d','p9d','p9e','e19e']},
+ {id:'c10',ic:'🏆',title:'Tổng hợp — luyện thi HSG',sub:'nhiều dạng, cần chọn thuật toán nhanh',items:['p10i','p10b','p10a','p10f','p10c','p10j','p10d','p10h','p10g','p10e']}
+];
+const PB={
+/* ---------- 1. Nhập xuất ---------- */
+p1a:{lv:1,h:'Trung bình cộng ba số',desc:'<p>Đọc ba số nguyên a, b, c (|a|, |b|, |c| ≤ 10⁶). In trung bình cộng, lấy <b>đúng 2 chữ số</b> sau dấu phẩy.</p><p class="muted">Gợi ý: <code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; x;</code> — nhớ chia cho <code>3.0</code>.</p>',
+ inp:[['4 5 7','Ví dụ'],['1 1 2','Phần lẻ ,33'],['0 0 0','Toàn số 0'],['-1 -1 -1','Số âm'],['1000000 1000000 999999','Lớn nhất'],['-5 2 1','Âm, kết quả -0,67']],
+ ref:s=>{const [a,b,c]=NB(s);return ((a+b+c)/3).toFixed(2);},
+ sol:PW('    long long a, b, c;\n    cin >> a >> b >> c;\n    cout << fixed << setprecision(2) << (a + b + c) / 3.0;')},
+p1b:{lv:2,h:'Đổi tiền ít tờ nhất',desc:'<p>Có các tờ tiền mệnh giá 500, 200, 100, 50, 20, 10, 5, 2, 1 (nghìn đồng). Cần đổi n nghìn đồng (1 ≤ n ≤ 10⁹) sao cho <b>số tờ ít nhất</b>. In số tờ.</p><p class="muted">Gợi ý: lấy tờ lớn nhất có thể trước, dùng phép chia nguyên và chia lấy dư.</p>',
+ inp:[['1789','Ví dụ'],['1','Nhỏ nhất'],['500','Đúng một tờ'],['999','Mỗi loại một ít'],['1000000000','Lớn nhất'],['388','Đủ các loại']],
+ ref:s=>{let n=+s,c=0;for(const m of [500,200,100,50,20,10,5,2,1]){c+=Math.floor(n/m);n%=m;}return String(c);},
+ sol:PW('    long long n;\n    cin >> n;\n    int menh[9] = {500, 200, 100, 50, 20, 10, 5, 2, 1};\n    long long dem = 0;\n    for (int i = 0; i < 9; i++) {\n        dem += n / menh[i];\n        n %= menh[i];\n    }\n    cout << dem;')},
+/* ---------- 2. Rẽ nhánh ---------- */
+p2a:{lv:1,h:'Chẵn hay lẻ',desc:'<p>Đọc số nguyên n (|n| ≤ 10⁹). In <code>CHAN</code> nếu n chẵn, ngược lại in <code>LE</code>.</p><p class="muted">Bẫy: với số âm, <code>-3 % 2</code> bằng <b>-1</b> chứ không phải 1.</p>',
+ inp:[['7','Ví dụ'],['0','Số 0'],['-4','Âm chẵn'],['-3','Âm lẻ — bẫy'],['1000000000','Lớn nhất'],['-999999999','Âm nhỏ nhất']],
+ ref:s=>(+s%2===0?'CHAN':'LE'),
+ sol:PW('    int n;\n    cin >> n;\n    if (n % 2 == 0) cout << "CHAN";\n    else cout << "LE";')},
+p2b:{lv:1,h:'Xếp loại học lực',desc:'<p>Đọc điểm trung bình d (0 ≤ d ≤ 10, có thể có phần thập phân). In:</p><ul><li><code>Gioi</code> nếu d ≥ 8</li><li><code>Kha</code> nếu 6.5 ≤ d &lt; 8</li><li><code>Trung binh</code> nếu 5 ≤ d &lt; 6.5</li><li><code>Yeu</code> nếu d &lt; 5</li></ul>',
+ inp:[['7.2','Ví dụ'],['8','Đúng mốc 8'],['6.5','Đúng mốc 6.5'],['5','Đúng mốc 5'],['4.9','Yếu'],['10','Điểm 10'],['0','Điểm 0']],
+ ref:s=>{const d=+s;return d>=8?'Gioi':d>=6.5?'Kha':d>=5?'Trung binh':'Yeu';},
+ sol:PW('    double d;\n    cin >> d;\n    if (d >= 8) cout << "Gioi";\n    else if (d >= 6.5) cout << "Kha";\n    else if (d >= 5) cout << "Trung binh";\n    else cout << "Yeu";')},
+p2d:{lv:2,h:'Tiền điện bậc thang',desc:'<p>Giá điện tính theo bậc: 50 số đầu giá 1800đ/số; từ số 51 đến 100 giá 1900đ; từ số 101 đến 200 giá 2200đ; từ số 201 trở đi giá 2800đ.</p><p>Đọc số điện đã dùng k (0 ≤ k ≤ 10⁶). In số tiền phải trả.</p>',
+ inp:[['120','Ví dụ'],['0','Không dùng'],['50','Hết bậc 1'],['51','Sang bậc 2'],['200','Hết bậc 3'],['1000000','Lớn nhất']],
+ ref:s=>{const k=+s;let t=Math.min(k,50)*1800;if(k>50)t+=(Math.min(k,100)-50)*1900;if(k>100)t+=(Math.min(k,200)-100)*2200;if(k>200)t+=(k-200)*2800;return String(t);},
+ sol:PW('    long long k, tien = 0;\n    cin >> k;\n    if (k <= 50) tien = k * 1800;\n    else if (k <= 100) tien = 50 * 1800 + (k - 50) * 1900;\n    else if (k <= 200) tien = 50 * 1800 + 50 * 1900 + (k - 100) * 2200;\n    else tien = 50 * 1800 + 50 * 1900 + 100 * 2200 + (k - 200) * 2800;\n    cout << tien;')},
+p2e:{lv:2,h:'Số ngày của tháng',desc:'<p>Đọc tháng m (1 ≤ m ≤ 12) và năm y (1 ≤ y ≤ 10⁹). In số ngày của tháng đó.</p><p class="muted">Năm nhuận: chia hết cho 400, hoặc chia hết cho 4 nhưng không chia hết cho 100.</p>',
+ inp:[['2 2024','Ví dụ'],['2 2023','Tháng 2 thường'],['2 1900','Chia hết 100 — không nhuận'],['2 2000','Chia hết 400 — nhuận'],['4 2026','Tháng 30 ngày'],['12 1','Tháng 31 ngày']],
+ ref:s=>{const [m,y]=NB(s);if(m===2)return (y%400===0||y%4===0&&y%100!==0)?'29':'28';return [4,6,9,11].includes(m)?'30':'31';},
+ sol:PW('    int m, y;\n    cin >> m >> y;\n    if (m == 2) {\n        bool nhuan = (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n        cout << (nhuan ? 29 : 28);\n    }\n    else if (m == 4 || m == 6 || m == 9 || m == 11) cout << 30;\n    else cout << 31;')},
+p2c:{lv:3,h:'Loại tam giác',desc:'<p>Đọc ba số nguyên dương a, b, c (≤ 10⁹). In:</p><ul><li><code>KHONG</code> nếu không phải ba cạnh tam giác</li><li><code>DEU</code> nếu tam giác đều</li><li><code>VUONG CAN</code>, <code>VUONG</code>, <code>CAN</code> nếu là tam giác vuông cân / vuông / cân</li><li><code>THUONG</code> nếu là tam giác thường</li></ul><p class="muted">Cạnh tới 10⁹ thì bình phương tới 10¹⁸ — dùng <code>long long</code>. (Vuông cân với cạnh nguyên không xảy ra, nhưng vẫn kiểm tra đúng thứ tự.)</p>',
+ inp:[['3 4 5','Ví dụ'],['1 2 3','Suy biến — không phải'],['5 5 5','Đều'],['5 5 8','Cân'],['4 6 7','Thường'],['600000000 800000000 1000000000','Vuông, số lớn'],['13 5 12','Vuông, cạnh dài đứng đầu']],
+ ref:s=>{const [a,b,c]=tk(s).map(BigInt);if(a+b<=c||a+c<=b||b+c<=a)return 'KHONG';if(a===b&&b===c)return 'DEU';const v=a*a+b*b===c*c||a*a+c*c===b*b||b*b+c*c===a*a,cn=a===b||b===c||a===c;return v&&cn?'VUONG CAN':v?'VUONG':cn?'CAN':'THUONG';},
+ sol:PW('    long long a, b, c;\n    cin >> a >> b >> c;\n    if (a + b <= c || a + c <= b || b + c <= a) { cout << "KHONG"; return 0; }\n    if (a == b && b == c) { cout << "DEU"; return 0; }\n    bool vuong = a*a + b*b == c*c || a*a + c*c == b*b || b*b + c*c == a*a;\n    bool can = a == b || b == c || a == c;\n    if (vuong && can) cout << "VUONG CAN";\n    else if (vuong) cout << "VUONG";\n    else if (can) cout << "CAN";\n    else cout << "THUONG";')},
+p2f:{lv:3,h:'Ngày hôm sau',desc:'<p>Đọc một ngày hợp lệ d m y (năm 1 ≤ y ≤ 9999). In ngày hôm sau theo dạng <code>d m y</code>.</p>',
+ inp:[['13 12 2026','Ví dụ'],['31 12 2026','Sang năm mới'],['28 2 2024','Năm nhuận'],['28 2 2023','Năm thường'],['29 2 2000','Hết tháng 2 nhuận'],['30 4 2026','Hết tháng 30 ngày'],['31 1 1900','Hết tháng 1']],
+ ref:s=>{let [d,m,y]=NB(s);const L=(y%400===0||y%4===0&&y%100!==0);const nd=m===2?(L?29:28):[4,6,9,11].includes(m)?30:31;d++;if(d>nd){d=1;m++;if(m>12){m=1;y++;}}return d+' '+m+' '+y;},
+ sol:PW('    int d, m, y;\n    cin >> d >> m >> y;\n    bool nhuan = (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n    int soNgay;\n    if (m == 2) soNgay = nhuan ? 29 : 28;\n    else if (m == 4 || m == 6 || m == 9 || m == 11) soNgay = 30;\n    else soNgay = 31;\n    d++;\n    if (d > soNgay) {\n        d = 1;\n        m++;\n        if (m > 12) { m = 1; y++; }\n    }\n    cout << d << " " << m << " " << y;')},
+/* ---------- 3. Vòng lặp ---------- */
+p3a:{lv:1,h:'Bảng cửu chương',desc:'<p>Đọc n (1 ≤ n ≤ 1000). In 10 dòng, dòng thứ i có dạng <code>n x i = kết quả</code>.</p>',
+ inp:[['3','Ví dụ'],['1','Nhỏ nhất'],['9','Bảng 9'],['1000','Lớn nhất']],
+ ref:s=>{const n=+s,o=[];for(let i=1;i<=10;i++)o.push(`${n} x ${i} = ${n*i}`);return o.join('\n');},
+ sol:PW('    int n;\n    cin >> n;\n    for (int i = 1; i <= 10; i++)\n        cout << n << " x " << i << " = " << n * i << "\\n";')},
+p3b:{lv:1,h:'Tổng các bội của 3 hoặc 5',desc:'<p>Đọc n (1 ≤ n ≤ 10⁶). Tính tổng các số từ 1 đến n chia hết cho 3 <b>hoặc</b> 5.</p>',
+ inp:[['10','Ví dụ'],['1','Không có số nào'],['15','Có số 15 chia hết cả hai'],['1000000','Lớn nhất — cần long long']],
+ ref:s=>{const n=+s;let t=0;for(let i=1;i<=n;i++)if(i%3===0||i%5===0)t+=i;return String(t);},
+ sol:PW('    int n;\n    cin >> n;\n    long long tong = 0;\n    for (int i = 1; i <= n; i++)\n        if (i % 3 == 0 || i % 5 == 0) tong += i;\n    cout << tong;')},
+p3d:{lv:2,h:'Số Fibonacci',desc:'<p>Dãy Fibonacci: F₁ = F₂ = 1, Fₙ = Fₙ₋₁ + Fₙ₋₂. Đọc n (1 ≤ n ≤ 90), in Fₙ.</p>',
+ inp:[['10','Ví dụ'],['1','F1'],['2','F2'],['3','F3'],['50','Vượt int'],['90','Lớn nhất']],
+ ref:s=>{const n=+s;let a=1n,b=1n;for(let i=3;i<=n;i++){[a,b]=[b,a+b];}return String(n<=2?1n:b);},
+ sol:PW('    int n;\n    cin >> n;\n    long long a = 1, b = 1;\n    for (int i = 3; i <= n; i++) {\n        long long c = a + b;\n        a = b;\n        b = c;\n    }\n    cout << b;')},
+p3c:{lv:2,h:'Giai thừa chia dư',desc:'<p>Đọc n (0 ≤ n ≤ 10⁶). In n! chia lấy dư cho 1 000 000 007.</p><p class="muted">Lấy dư sau <b>mỗi</b> phép nhân để không bị tràn số. Quy ước 0! = 1.</p>',
+ inp:[['5','Ví dụ'],['0','0! = 1'],['12','Vừa hết int'],['20','Đã cần lấy dư'],['1000000','Lớn nhất']],
+ ref:s=>{const n=+s,M=1000000007n;let r=1n;for(let i=2n;i<=BigInt(n);i++)r=r*i%M;return String(r);},
+ sol:PW('    int n;\n    cin >> n;\n    const long long MOD = 1000000007;\n    long long kq = 1;\n    for (int i = 2; i <= n; i++) kq = kq * i % MOD;\n    cout << kq;')},
+p3e:{lv:2,h:'Đếm ước số',desc:'<p>Đọc n (1 ≤ n ≤ 10¹²). In số lượng ước dương của n.</p><p class="muted">Duyệt i đến √n: mỗi ước i cho thêm ước n / i (cẩn thận khi i * i = n).</p>',
+ inp:[['12','Ví dụ'],['1','n = 1'],['13','Số nguyên tố'],['36','Số chính phương'],['1000000000000','Lớn nhất'],['999999999989','Nguyên tố lớn']],
+ ref:s=>{const n=+s;let c=0;for(let i=1;i*i<=n;i++)if(n%i===0)c+=(i*i===n?1:2);return String(c);},
+ sol:PW('    long long n;\n    cin >> n;\n    int dem = 0;\n    for (long long i = 1; i * i <= n; i++)\n        if (n % i == 0) dem += (i * i == n) ? 1 : 2;\n    cout << dem;')},
+p3f:{lv:3,h:'Đếm số đẹp',desc:'<p>Một số gọi là <b>đẹp</b> nếu tổng các chữ số của nó chia hết cho 10. Đọc a, b (1 ≤ a ≤ b ≤ 10⁶), đếm số đẹp trong đoạn [a, b].</p>',
+ inp:[['1 100','Ví dụ'],['19 19','Một số đẹp'],['1 18','Không có'],['1 1000000','Lớn nhất'],['999990 1000000','Đoạn cuối']],
+ ref:s=>{const [a,b]=NB(s);let c=0;for(let x=a;x<=b;x++){let t=0,y=x;while(y){t+=y%10;y=Math.floor(y/10);}if(t%10===0)c++;}return String(c);},
+ sol:PW('    int a, b, dem = 0;\n    cin >> a >> b;\n    for (int x = a; x <= b; x++) {\n        int tong = 0, y = x;\n        while (y > 0) { tong += y % 10; y /= 10; }\n        if (tong % 10 == 0) dem++;\n    }\n    cout << dem;')},
+/* ---------- 4. Chữ số & số học ---------- */
+p4a:{lv:2,h:'Chữ số lớn nhất, nhỏ nhất',desc:'<p>Đọc n (0 ≤ n ≤ 10¹⁸). In chữ số lớn nhất và chữ số nhỏ nhất của n, cách nhau dấu cách.</p>',
+ inp:[['3729','Ví dụ'],['0','n = 0'],['7','Một chữ số'],['1000000000000000000','Lớn nhất'],['555','Giống nhau']],
+ ref:s=>{const d=s.trim().split('').map(Number);return Math.max(...d)+' '+Math.min(...d);},
+ sol:PW('    long long n;\n    cin >> n;\n    int lon = n % 10, nho = n % 10;\n    while (n > 0) {\n        int c = n % 10;\n        lon = max(lon, c);\n        nho = min(nho, c);\n        n /= 10;\n    }\n    cout << lon << " " << nho;')},
+p4b:{lv:2,h:'Đếm số chính phương',desc:'<p>Đọc a, b (1 ≤ a ≤ b ≤ 10¹²). Đếm số chính phương trong đoạn [a, b].</p><p class="muted">Không duyệt từng số! Đếm các số k có a ≤ k² ≤ b.</p>',
+ inp:[['1 20','Ví dụ'],['1 1','Chỉ số 1'],['2 3','Không có'],['16 16','Đúng một số'],['1 1000000000000','Lớn nhất'],['999999999999 1000000000000','Đoạn cuối']],
+ ref:s=>{const [a,b]=NB(s);const fl=x=>{let k=Math.floor(Math.sqrt(x));while(k*k>x)k--;while((k+1)*(k+1)<=x)k++;return k;};return String(fl(b)-fl(a-1));},
+ sol:PW('    long long a, b;\n    cin >> a >> b;\n    long long dem = 0;\n    for (long long k = 1; k * k <= b; k++)\n        if (k * k >= a) dem++;\n    cout << dem;')},
+p4d:{lv:3,h:'Tổng các số nguyên tố',desc:'<p>Đọc n (1 ≤ n ≤ 10⁶). In tổng các số nguyên tố không vượt quá n.</p><p class="muted">Gợi ý: sàng Eratosthenes; tổng có thể vượt int.</p>',
+ inp:[['10','Ví dụ'],['1','Không có'],['2','Chỉ số 2'],['100','n = 100'],['1000000','Lớn nhất']],
+ ref:s=>{const n=+s,p=new Uint8Array(n+1).fill(1);let t=0;for(let i=2;i<=n;i++)if(p[i]){t+=i;for(let j=i*i;j<=n;j+=i)p[j]=0;}return String(t);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<bool> nt(n + 1, true);\n    long long tong = 0;\n    for (int i = 2; i <= n; i++)\n        if (nt[i]) {\n            tong += i;\n            for (long long j = (long long)i * i; j <= n; j += i) nt[j] = false;\n        }\n    cout << tong;')},
+p4c:{lv:3,h:'Phân tích thừa số nguyên tố',desc:'<p>Đọc n (2 ≤ n ≤ 10¹²). Mỗi dòng in một thừa số nguyên tố p và số mũ k của nó, theo p tăng dần.</p>',
+ inp:[['360','Ví dụ'],['2','Nhỏ nhất'],['97','Số nguyên tố'],['1024','Lũy thừa của 2'],['999999999989','Nguyên tố lớn'],['1000000000000','10¹²']],
+ ref:s=>{let n=+s;const o=[];for(let p=2;p*p<=n;p++)if(n%p===0){let k=0;while(n%p===0){n/=p;k++;}o.push(p+' '+k);}if(n>1)o.push(n+' 1');return o.join('\n');},
+ sol:PW('    long long n;\n    cin >> n;\n    for (long long p = 2; p * p <= n; p++) {\n        if (n % p == 0) {\n            int k = 0;\n            while (n % p == 0) { n /= p; k++; }\n            cout << p << " " << k << "\\n";\n        }\n    }\n    if (n > 1) cout << n << " 1\\n";')},
+p4e:{lv:4,h:'Số có đúng 3 ước',desc:'<p>Đọc n (1 ≤ n ≤ 10¹²). Đếm các số từ 1 đến n có <b>đúng 3 ước</b> dương.</p><p class="muted">Thử vài số: 4 có ước 1, 2, 4… Số nào có đúng 3 ước? Duyệt tới 10¹² sẽ quá thời gian.</p>',
+ inp:[['30','Ví dụ'],['1','Không có'],['4','Đúng số 4'],['1000','n = 1000'],['1000000000000','Lớn nhất']],
+ ref:s=>{const n=+s;let m=Math.floor(Math.sqrt(n));while(m*m>n)m--;const p=new Uint8Array(m+1).fill(1);let c=0;for(let i=2;i<=m;i++)if(p[i]){c++;for(let j=i*i;j<=m;j+=i)p[j]=0;}return String(c);},
+ sol:PW('    long long n;\n    cin >> n;\n    // số có đúng 3 ước là bình phương của số nguyên tố\n    long long m = sqrtl(n);\n    while (m * m > n) m--;\n    while ((m + 1) * (m + 1) <= n) m++;\n    vector<bool> nt(m + 1, true);\n    int dem = 0;\n    for (long long i = 2; i <= m; i++)\n        if (nt[i]) {\n            dem++;\n            for (long long j = i * i; j <= m; j += i) nt[j] = false;\n        }\n    cout << dem;')},
+/* ---------- 5. Mảng cơ bản ---------- */
+p5a:{lv:1,h:'Tổng các số dương',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). In tổng các số dương (bằng 0 nếu không có).</p>',
+ inp:[['5\n3 -2 0 7 -1','Ví dụ'],['1\n-5','Không có số dương'],['3\n0 0 0','Toàn số 0'],['4\n1000000000 1000000000 1000000000 1000000000','Vượt int']],
+ big:()=>{const a=prnd(51,100000,-1e9,1e9);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1);return String(a.filter(x=>x>0).reduce((x,y)=>x+y,0));},
+ sol:PW('    int n;\n    cin >> n;\n    long long tong = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        if (x > 0) tong += x;\n    }\n    cout << tong;')},
+p5b:{lv:1,h:'Số nhỏ nhất xuất hiện mấy lần',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). In giá trị nhỏ nhất và số lần nó xuất hiện.</p>',
+ inp:[['6\n4 2 7 2 9 2','Ví dụ'],['1\n5','Một số'],['3\n-1 -1 -1','Giống nhau'],['4\n9 8 7 -1000000000','Ở cuối']],
+ big:()=>{const a=prnd(52,100000,-50,1e9);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1);const m=Math.min(...a);return m+' '+a.filter(x=>x===m).length;},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int mn = a[0], dem = 0;\n    for (int i = 1; i < n; i++) mn = min(mn, a[i]);\n    for (int i = 0; i < n; i++) if (a[i] == mn) dem++;\n    cout << mn << " " << dem;')},
+p5c:{lv:2,h:'In dãy ngược',desc:'<p>Dòng 1: n (1 ≤ n ≤ 1000). Dòng 2: n số nguyên. In dãy theo thứ tự ngược lại.</p>',
+ inp:[['5\n1 2 3 4 5','Ví dụ'],['1\n42','Một số'],['4\n-1 0 -1 0','Có số âm']],
+ big:()=>{const a=prnd(53,1000,-1e6,1e6);return [[a.length+'\n'+a.join(' '),'n = 1000']];},
+ ref:s=>NB(s).slice(1).reverse().join(' '),
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = n - 1; i >= 0; i--) cout << a[i] << " ";')},
+p5d:{lv:2,h:'Đếm cặp liền kề tăng',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên. Đếm số vị trí i mà aᵢ &lt; aᵢ₊₁.</p>',
+ inp:[['6\n1 3 2 4 5 5','Ví dụ'],['1\n7','Một số — không có cặp'],['4\n4 3 2 1','Giảm dần'],['5\n1 1 1 1 1','Bằng nhau']],
+ big:()=>{const a=prnd(54,100000,1,100);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1);let c=0;for(let i=0;i+1<a.length;i++)if(a[i]<a[i+1])c++;return String(c);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int dem = 0;\n    for (int i = 0; i + 1 < n; i++)\n        if (a[i] < a[i + 1]) dem++;\n    cout << dem;')},
+p5e:{lv:2,h:'Dãy đối xứng',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên. In <code>YES</code> nếu dãy đọc xuôi và ngược giống nhau, ngược lại in <code>NO</code>.</p>',
+ inp:[['5\n1 2 3 2 1','Ví dụ'],['1\n9','Một số'],['4\n1 2 2 1','Độ dài chẵn'],['4\n1 2 3 1','Sai ở giữa'],['2\n5 6','Hai số khác nhau']],
+ big:()=>{const h=prnd(55,50000,1,9);const a=h.concat(h.slice().reverse());const b=a.slice();b[70000]=b[70000]%9+1;return [[a.length+'\n'+a.join(' '),'n = 10⁵, đối xứng'],[b.length+'\n'+b.join(' '),'n = 10⁵, sai một chỗ']];},
+ ref:s=>{const a=NB(s).slice(1);return a.join(',')===a.slice().reverse().join(',')?'YES':'NO';},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    bool ok = true;\n    for (int i = 0; i < n / 2; i++)\n        if (a[i] != a[n - 1 - i]) ok = false;\n    cout << (ok ? "YES" : "NO");')},
+p5f:{lv:3,h:'Đoạn tăng dài nhất',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên. In độ dài đoạn liên tiếp <b>tăng ngặt</b> dài nhất.</p>',
+ inp:[['8\n1 2 3 2 3 4 5 1','Ví dụ'],['1\n5','Một số'],['4\n3 3 3 3','Bằng nhau — độ dài 1'],['5\n1 2 3 4 5','Cả dãy']],
+ big:()=>{const a=prnd(56,100000,1,1000);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1);let b=1,c=1;for(let i=1;i<a.length;i++){c=a[i]>a[i-1]?c+1:1;b=Math.max(b,c);}return String(b);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int best = 1, cur = 1;\n    for (int i = 1; i < n; i++) {\n        if (a[i] > a[i - 1]) cur++;\n        else cur = 1;\n        best = max(best, cur);\n    }\n    cout << best;')},
+/* ---------- 6. Sắp xếp ---------- */
+p6a:{lv:2,h:'Số trung vị',desc:'<p>Dòng 1: n <b>lẻ</b> (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên. In số đứng giữa khi xếp dãy tăng dần.</p>',
+ inp:[['5\n7 1 9 3 5','Ví dụ'],['1\n4','Một số'],['3\n2 2 1','Có số trùng'],['3\n-5 -9 -1','Số âm']],
+ big:()=>{const a=prnd(61,99999,-1e9,1e9);return [[a.length+'\n'+a.join(' '),'n = 99999']];},
+ ref:s=>{const a=NB(s).slice(1).sort((x,y)=>x-y);return String(a[(a.length-1)/2]);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a.begin(), a.end());\n    cout << a[n / 2];')},
+p6b:{lv:3,h:'Hai số gần nhau nhất',desc:'<p>Dòng 1: n (2 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). In hiệu nhỏ nhất |aᵢ − aⱼ| với i ≠ j.</p><p class="muted">Sau khi sắp xếp, hai số gần nhau nhất luôn đứng cạnh nhau. Hiệu có thể tới 2·10⁹.</p>',
+ inp:[['5\n10 3 18 7 15','Ví dụ'],['2\n-1000000000 1000000000','Hiệu 2·10⁹'],['3\n4 9 4','Có số trùng → 0'],['4\n1 5 9 13','Cách đều']],
+ big:()=>{const a=prnd(62,100000,-1e9,1e9);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1).sort((x,y)=>x-y);let b=Infinity;for(let i=1;i<a.length;i++)b=Math.min(b,a[i]-a[i-1]);return String(b);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a.begin(), a.end());\n    long long best = a[1] - a[0];\n    for (int i = 2; i < n; i++) best = min(best, a[i] - a[i - 1]);\n    cout << best;')},
+/* ---------- 7. Mảng nâng cao ---------- */
+p7a:{lv:3,h:'Số chỉ xuất hiện một lần',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (0 ≤ aᵢ ≤ 10⁶). Đếm số <b>giá trị</b> chỉ xuất hiện đúng một lần.</p><p class="muted">Gợi ý: mảng đếm <code>dem[1000001]</code> khai báo ngoài main.</p>',
+ inp:[['7\n1 2 2 3 4 4 4','Ví dụ'],['1\n0','Một số'],['4\n5 5 5 5','Không có'],['3\n1000000 0 7','Biên giá trị']],
+ big:()=>{const a=prnd(71,100000,0,120000);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1),m=new Map();a.forEach(x=>m.set(x,(m.get(x)||0)+1));let c=0;m.forEach(v=>{if(v===1)c++;});return String(c);},
+ sol:PW('    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        dem[x]++;\n    }\n    int kq = 0;\n    for (int v = 0; v <= 1000000; v++)\n        if (dem[v] == 1) kq++;\n    cout << kq;','int dem[1000001];\n\n')},
+p7b:{lv:4,h:'Đếm cặp có tổng bằng S',desc:'<p>Dòng 1: n, S (1 ≤ n ≤ 10⁵, |S| ≤ 2·10⁹). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). Đếm số cặp (i, j) với i &lt; j và aᵢ + aⱼ = S.</p><p class="muted">Hai vòng lặp lồng nhau là 10¹⁰ phép — quá chậm. Dùng <code>map</code> đếm các số đã gặp. Kết quả có thể rất lớn.</p>',
+ inp:[['5 6\n1 5 3 3 2','Ví dụ'],['1 2\n1','Một số'],['4 2\n1 1 1 1','Nhiều số trùng'],['3 0\n-5 5 0','Số âm'],['2 2000000000\n1000000000 1000000000','Tổng 2·10⁹']],
+ big:()=>{const a=prnd(72,100000,1,1000);return [[a.length+' 1000\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const v=NB(s),S=v[1],a=v.slice(2),m=new Map();let c=0;a.forEach(x=>{c+=m.get(S-x)||0;m.set(x,(m.get(x)||0)+1);});return String(c);},
+ sol:PW('    int n;\n    long long S;\n    cin >> n >> S;\n    map<long long, long long> daGap;\n    long long dem = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        if (daGap.count(S - x)) dem += daGap[S - x];\n        daGap[x]++;\n    }\n    cout << dem;')},
+p7c:{lv:4,h:'Đoạn con có tổng lớn nhất',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên (|aᵢ| ≤ 10⁹). In tổng lớn nhất của một đoạn liên tiếp (khác rỗng).</p><p class="muted">Gợi ý: duyệt một lần, giữ “tổng tốt nhất kết thúc tại i”. Nếu tổng đó âm thì bắt đầu lại.</p>',
+ inp:[['8\n-2 1 -3 4 -1 2 1 -5','Ví dụ'],['1\n-7','Một số âm'],['3\n-3 -1 -2','Toàn số âm'],['3\n1000000000 1000000000 1000000000','Vượt int']],
+ big:()=>{const a=prnd(73,100000,-1e9,1e9);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1).map(BigInt);let b=a[0],c=0n;for(const x of a){c=c>0n?c+x:x;if(c>b)b=c;}return String(b);},
+ sol:PW('    int n;\n    cin >> n;\n    long long best = LLONG_MIN, cur = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        cur = (cur > 0) ? cur + x : x;\n        best = max(best, cur);\n    }\n    cout << best;')},
+p7d:{lv:4,h:'Đoạn dài nhất có tổng ≤ S',desc:'<p>Dòng 1: n, S (1 ≤ n ≤ 10⁵, 1 ≤ S ≤ 10¹⁴). Dòng 2: n số nguyên <b>dương</b> (≤ 10⁹). In độ dài đoạn liên tiếp dài nhất có tổng không vượt quá S (in 0 nếu không có).</p><p class="muted">Gợi ý: hai con trỏ.</p>',
+ inp:[['6 7\n2 1 3 4 1 1','Ví dụ'],['1 5\n9','Không có đoạn nào'],['3 100\n1 2 3','Cả dãy'],['4 3\n3 3 3 3','Mỗi đoạn một số']],
+ big:()=>{const a=prnd(74,100000,1,1e9);return [[a.length+' 50000000000\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const v=NB(s),S=v[1],a=v.slice(2);let l=0,t=0,b=0;for(let r=0;r<a.length;r++){t+=a[r];while(t>S){t-=a[l];l++;}b=Math.max(b,r-l+1);}return String(b);},
+ sol:PW('    int n;\n    long long S;\n    cin >> n >> S;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    long long tong = 0;\n    int l = 0, best = 0;\n    for (int r = 0; r < n; r++) {\n        tong += a[r];\n        while (tong > S) { tong -= a[l]; l++; }\n        best = max(best, r - l + 1);\n    }\n    cout << best;')},
+/* ---------- 8. Mảng hai chiều ---------- */
+p8a:{lv:1,h:'Tổng ma trận',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). m dòng tiếp, mỗi dòng n số nguyên (|aᵢⱼ| ≤ 10⁹). In tổng mọi phần tử.</p>',
+ inp:[['2 3\n1 2 3\n4 5 6','Ví dụ'],['1 1\n-7','Một ô'],['2 2\n1000000000 1000000000\n1000000000 1000000000','Vượt int']],
+ big:()=>[[mat(81,300,300,-1e9,1e9),'300 × 300']],
+ ref:s=>{const v=tk(s).slice(2).map(BigInt);return String(v.reduce((x,y)=>x+y,0n));},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    long long tong = 0;\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) {\n            long long x;\n            cin >> x;\n            tong += x;\n        }\n    cout << tong;')},
+p8b:{lv:1,h:'Ô lớn nhất',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). Tiếp theo là ma trận m dòng, n cột. In giá trị lớn nhất và vị trí (hàng, cột — đánh số từ 1). Nếu nhiều ô cùng lớn nhất, lấy ô ở hàng nhỏ nhất, rồi cột nhỏ nhất.</p>',
+ inp:[['3 3\n1 8 3\n8 5 6\n7 2 0','Ví dụ'],['1 1\n5','Một ô'],['2 2\n-1 -1\n-1 -1','Bằng nhau'],['2 3\n0 0 0\n0 0 9','Ở góc cuối']],
+ big:()=>[[mat(82,300,300,-1e9,1e9),'300 × 300']],
+ ref:s=>{const v=NB(s),m=v[0],n=v[1];let b=-Infinity,bi=0,bj=0;for(let i=0;i<m;i++)for(let j=0;j<n;j++){const x=v[2+i*n+j];if(x>b){b=x;bi=i;bj=j;}}return b+' '+(bi+1)+' '+(bj+1);},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    long long best = LLONG_MIN;\n    int h = 0, c = 0;\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++) {\n            long long x;\n            cin >> x;\n            if (x > best) { best = x; h = i; c = j; }\n        }\n    cout << best << " " << h << " " << c;')},
+p8c:{lv:2,h:'Tổng từng hàng',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). Tiếp theo là ma trận. In m số: tổng của từng hàng.</p>',
+ inp:[['2 3\n1 2 3\n4 5 6','Ví dụ'],['1 1\n-3','Một ô'],['3 1\n5\n-5\n0','Một cột']],
+ big:()=>[[mat(83,300,300,-1e9,1e9),'300 × 300']],
+ ref:s=>{const v=tk(s),m=+v[0],n=+v[1],o=[];for(let i=0;i<m;i++){let t=0n;for(let j=0;j<n;j++)t+=BigInt(v[2+i*n+j]);o.push(t);}return o.join(' ');},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    for (int i = 0; i < m; i++) {\n        long long tong = 0;\n        for (int j = 0; j < n; j++) {\n            long long x;\n            cin >> x;\n            tong += x;\n        }\n        cout << tong << " ";\n    }')},
+p8d:{lv:2,h:'Tổng từng cột',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). Tiếp theo là ma trận. In n số: tổng của từng cột.</p><p class="muted">Phải đọc hết ma trận vào mảng hai chiều (hoặc cộng dồn vào mảng tổng cột).</p>',
+ inp:[['2 3\n1 2 3\n4 5 6','Ví dụ'],['1 3\n7 8 9','Một hàng'],['3 1\n5\n-5\n0','Một cột']],
+ big:()=>[[mat(84,300,300,-1e9,1e9),'300 × 300']],
+ ref:s=>{const v=tk(s),m=+v[0],n=+v[1],o=[];for(let j=0;j<n;j++){let t=0n;for(let i=0;i<m;i++)t+=BigInt(v[2+i*n+j]);o.push(t);}return o.join(' ');},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    vector<long long> cot(n, 0);\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) {\n            long long x;\n            cin >> x;\n            cot[j] += x;\n        }\n    for (int j = 0; j < n; j++) cout << cot[j] << " ";')},
+p8e:{lv:2,h:'Hai đường chéo',desc:'<p>Dòng 1: n (1 ≤ n ≤ 500). Tiếp theo là ma trận vuông n × n. In tổng đường chéo chính và tổng đường chéo phụ.</p><p class="muted">Ô (i, j) nằm trên chéo chính khi i = j, trên chéo phụ khi i + j = n − 1 (đánh số từ 0).</p>',
+ inp:[['3\n1 2 3\n4 5 6\n7 8 9','Ví dụ'],['1\n5','Một ô — thuộc cả hai chéo'],['2\n1 2\n3 4','n chẵn']],
+ big:()=>[[mat(85,300,300,-1e9,1e9).replace(/^300 300/,'300'),'300 × 300']],
+ ref:s=>{const v=tk(s),n=+v[0];let a=0n,b=0n;for(let i=0;i<n;i++){a+=BigInt(v[1+i*n+i]);b+=BigInt(v[1+i*n+n-1-i]);}return a+' '+b;},
+ sol:PW('    int n;\n    cin >> n;\n    long long chinh = 0, phu = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) {\n            long long x;\n            cin >> x;\n            if (i == j) chinh += x;\n            if (i + j == n - 1) phu += x;\n        }\n    cout << chinh << " " << phu;')},
+p8f:{lv:2,h:'Ma trận chuyển vị',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 100). Tiếp theo là ma trận m × n. In ma trận chuyển vị (n dòng, m cột): hàng thành cột.</p>',
+ inp:[['2 3\n1 2 3\n4 5 6','Ví dụ'],['1 1\n9','Một ô'],['1 3\n7 8 9','Một hàng thành một cột']],
+ big:()=>[[mat(86,60,60,0,999),'60 × 60']],
+ ref:s=>{const v=tk(s),m=+v[0],n=+v[1],o=[];for(let j=0;j<n;j++){const r=[];for(let i=0;i<m;i++)r.push(v[2+i*n+j]);o.push(r.join(' '));}return o.join('\n');},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    for (int j = 0; j < n; j++) {\n        for (int i = 0; i < m; i++) cout << a[i][j] << " ";\n        cout << "\\n";\n    }','int a[105][105];\n\n')},
+p8g:{lv:3,h:'Hàng có tổng lớn nhất',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). Tiếp theo là ma trận. In số thứ tự hàng (từ 1) có tổng lớn nhất và tổng đó. Nếu nhiều hàng bằng nhau, in hàng đứng trước.</p>',
+ inp:[['3 3\n1 2 3\n9 0 0\n4 4 1','Ví dụ'],['1 1\n-5','Một ô'],['2 2\n-1 -2\n-3 0','Toàn số âm'],['3 2\n5 5\n5 5\n1 1','Bằng nhau — lấy hàng đầu']],
+ big:()=>[[mat(87,300,300,-1e9,1e9),'300 × 300']],
+ ref:s=>{const v=tk(s),m=+v[0],n=+v[1];let b=null,bi=0;for(let i=0;i<m;i++){let t=0n;for(let j=0;j<n;j++)t+=BigInt(v[2+i*n+j]);if(b===null||t>b){b=t;bi=i;}}return (bi+1)+' '+b;},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    long long best = LLONG_MIN;\n    int hang = 0;\n    for (int i = 1; i <= m; i++) {\n        long long tong = 0;\n        for (int j = 0; j < n; j++) {\n            long long x;\n            cin >> x;\n            tong += x;\n        }\n        if (tong > best) { best = tong; hang = i; }\n    }\n    cout << hang << " " << best;')},
+p8h:{lv:3,h:'Ma trận đối xứng',desc:'<p>Dòng 1: n (1 ≤ n ≤ 500). Tiếp theo là ma trận vuông n × n. In <code>YES</code> nếu aᵢⱼ = aⱼᵢ với mọi i, j; ngược lại in <code>NO</code>.</p>',
+ inp:[['3\n1 2 3\n2 5 6\n3 6 9','Ví dụ'],['1\n7','Một ô'],['2\n1 2\n3 1','Không đối xứng'],['3\n1 2 3\n2 5 6\n3 7 9','Sai một ô']],
+ big:()=>{const n=300,r=RNG(88),a=[];for(let i=0;i<n;i++){a.push([]);for(let j=0;j<n;j++)a[i].push(j<i?a[j][i]:RI(r,0,9));}const s1=n+'\n'+a.map(x=>x.join(' ')).join('\n');a[299][3]=(a[299][3]+1)%10;return [[s1,'300 × 300, đối xứng'],[n+'\n'+a.map(x=>x.join(' ')).join('\n'),'300 × 300, sai một ô']];},
+ ref:s=>{const v=tk(s),n=+v[0];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(v[1+i*n+j]!==v[1+j*n+i])return 'NO';return 'YES';},
+ sol:PW('    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    bool ok = true;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            if (a[i][j] != a[j][i]) ok = false;\n    cout << (ok ? "YES" : "NO");','int a[505][505];\n\n')},
+p8i:{lv:3,h:'Đếm đỉnh núi',desc:'<p>Dòng 1: m, n (1 ≤ m, n ≤ 500). Tiếp theo là bản đồ độ cao m × n. Một ô là <b>đỉnh núi</b> nếu nó <b>lớn hơn hẳn</b> mọi ô kề cạnh (trên, dưới, trái, phải — ô nào có). Đếm số đỉnh núi.</p><p class="muted">Cẩn thận ô ở biên: không được truy cập ra ngoài ma trận.</p>',
+ inp:[['3 3\n1 2 1\n2 5 2\n1 2 3','Ví dụ'],['1 1\n0','Một ô — luôn là đỉnh'],['2 2\n4 4\n4 4','Bằng nhau — không có'],['1 4\n3 1 2 5','Một hàng']],
+ big:()=>[[mat(89,300,300,0,1000),'300 × 300']],
+ ref:s=>{const v=NB(s),m=v[0],n=v[1],g=(i,j)=>v[2+i*n+j];let c=0;for(let i=0;i<m;i++)for(let j=0;j<n;j++){let ok=true;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=i+di,y=j+dj;if(x>=0&&x<m&&y>=0&&y<n&&g(x,y)>=g(i,j))ok=false;}if(ok)c++;}return String(c);},
+ sol:PW('    int m, n;\n    cin >> m >> n;\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) cin >> a[i][j];\n    int dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};\n    int dem = 0;\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) {\n            bool dinh = true;\n            for (int k = 0; k < 4; k++) {\n                int x = i + dx[k], y = j + dy[k];\n                if (x >= 0 && x < m && y >= 0 && y < n && a[x][y] >= a[i][j]) dinh = false;\n            }\n            if (dinh) dem++;\n        }\n    cout << dem;','int a[505][505];\n\n')},
+p8j:{lv:4,h:'Tổng hình chữ nhật con',desc:'<p>Dòng 1: m, n, q (1 ≤ m, n ≤ 500; 1 ≤ q ≤ 10⁵). Tiếp theo là ma trận (|aᵢⱼ| ≤ 10⁹). Sau đó q dòng, mỗi dòng x1 y1 x2 y2 (đánh số từ 1, x1 ≤ x2, y1 ≤ y2). Với mỗi truy vấn, in tổng các ô trong hình chữ nhật từ (x1, y1) đến (x2, y2).</p><p class="muted">Gợi ý: mảng cộng dồn hai chiều S[i][j] = tổng hình chữ nhật từ (1,1) đến (i,j).</p>',
+ inp:[['3 3 2\n1 2 3\n4 5 6\n7 8 9\n1 1 2 2\n2 2 3 3','Ví dụ'],['1 1 1\n-5\n1 1 1 1','Một ô'],['2 3 2\n1 1 1\n1 1 1\n1 1 2 3\n2 3 2 3','Cả ma trận, một ô']],
+ big:()=>{const r=RNG(90),M=mat(90,300,300,-1e9,1e9).replace(/^300 300/,'300 300 2000'),q=[];for(let i=0;i<2000;i++){let a=RI(r,1,300),b=RI(r,1,300),c=RI(r,1,300),d=RI(r,1,300);q.push(Math.min(a,c)+' '+Math.min(b,d)+' '+Math.max(a,c)+' '+Math.max(b,d));}return [[M+'\n'+q.join('\n'),'300 × 300, 2000 truy vấn']];},
+ ref:s=>{const v=tk(s),m=+v[0],n=+v[1],q=+v[2];const P=[];for(let i=0;i<=m;i++)P.push(new Array(n+1).fill(0n));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)P[i][j]=BigInt(v[3+(i-1)*n+j-1])+P[i-1][j]+P[i][j-1]-P[i-1][j-1];let k=3+m*n;const o=[];for(let t=0;t<q;t++){const [a,b,c,d]=v.slice(k,k+4).map(Number);k+=4;o.push(P[c][d]-P[a-1][d]-P[c][b-1]+P[a-1][b-1]);}return o.join('\n');},
+ sol:PW('    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m, n, q;\n    cin >> m >> n >> q;\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++) {\n            long long x;\n            cin >> x;\n            S[i][j] = x + S[i - 1][j] + S[i][j - 1] - S[i - 1][j - 1];\n        }\n    while (q--) {\n        int x1, y1, x2, y2;\n        cin >> x1 >> y1 >> x2 >> y2;\n        cout << S[x2][y2] - S[x1 - 1][y2] - S[x2][y1 - 1] + S[x1 - 1][y1 - 1] << "\\n";\n    }','long long S[505][505];\n\n')},
+/* ---------- 9. Xâu ---------- */
+p9a:{lv:1,h:'Đếm nguyên âm',desc:'<p>Đọc một dòng văn bản (có thể có dấu cách, dài không quá 10⁵ ký tự, chỉ gồm chữ cái tiếng Anh, chữ số, dấu câu). Đếm số nguyên âm <code>a e i o u</code> (cả chữ hoa và chữ thường).</p>',
+ inp:[['Hoc C++ That Vui','Ví dụ'],['xyz','Không có'],['AEIOU aeiou','Hoa và thường'],['  a  ','Có dấu cách đầu cuối']],
+ big:()=>{let t='';const r=RNG(91),c='abcdeiouxyz ABEIO';for(let i=0;i<100000;i++)t+=c[RI(r,0,c.length-1)];return [[t.trim()||'a','Dài 10⁵']];},
+ ref:s=>{const L=s.replace(/\n$/,'');return String((L.match(/[aeiouAEIOU]/g)||[]).length);},
+ sol:PW('    string s;\n    getline(cin, s);\n    int dem = 0;\n    for (char c : s) {\n        char t = tolower(c);\n        if (t == \'a\' || t == \'e\' || t == \'i\' || t == \'o\' || t == \'u\') dem++;\n    }\n    cout << dem;')},
+p9b:{lv:2,h:'Đảo ngược xâu',desc:'<p>Đọc một từ s (không có dấu cách, độ dài ≤ 10⁴). In s viết ngược.</p>',
+ inp:[['NhonMy','Ví dụ'],['a','Một ký tự'],['abba','Đối xứng'],['C++2026','Có ký hiệu, chữ số']],
+ big:()=>{let t='';const r=RNG(92);for(let i=0;i<10000;i++)t+=String.fromCharCode(97+RI(r,0,25));return [[t,'Dài 10⁴']];},
+ ref:s=>s.trim().split('').reverse().join(''),
+ sol:PW('    string s;\n    cin >> s;\n    reverse(s.begin(), s.end());\n    cout << s;')},
+p9c:{lv:2,h:'Tổng các chữ số trong xâu',desc:'<p>Đọc một dòng (độ dài ≤ 10⁵, có thể có dấu cách). In tổng các <b>chữ số</b> xuất hiện trong dòng.</p><p class="muted">Ký tự <code>\'7\'</code> có giá trị là <code>\'7\' - \'0\'</code> = 7.</p>',
+ inp:[['Lop 6A1 co 35 ban','Ví dụ'],['khong co so','Không có chữ số'],['9999','Toàn chữ số'],['0 0 0','Toàn số 0']],
+ big:()=>{let t='';const r=RNG(93);for(let i=0;i<100000;i++)t+=RI(r,0,1)?String(RI(r,0,9)):'x';return [[t,'Dài 10⁵']];},
+ ref:s=>{let t=0;for(const c of s)if(c>='0'&&c<='9')t+=+c;return String(t);},
+ sol:PW('    string s;\n    getline(cin, s);\n    long long tong = 0;\n    for (char c : s)\n        if (isdigit(c)) tong += c - \'0\';\n    cout << tong;')},
+p9d:{lv:3,h:'Nén xâu',desc:'<p>Đọc một từ s gồm chữ cái thường (độ dài ≤ 10⁵). Mỗi nhóm ký tự giống nhau liên tiếp được viết thành ký tự đó kèm số lần lặp; nếu chỉ có 1 lần thì không ghi số.</p><p>Ví dụ: <code>aaabccdddd</code> → <code>a3bc2d4</code>.</p>',
+ inp:[['aaabccdddd','Ví dụ'],['a','Một ký tự'],['abc','Không có lặp'],['zzzzzzzzzzzz','Một nhóm dài (12)']],
+ big:()=>{let t='';const r=RNG(94);while(t.length<99990){t+=String.fromCharCode(97+RI(r,0,3)).repeat(RI(r,1,15));}return [[t,'Dài ~10⁵']];},
+ ref:s=>{s=s.trim();let o='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=s[i]+(j-i>1?j-i:'');i=j;}return o;},
+ sol:PW('    string s, kq = "";\n    cin >> s;\n    int n = s.size();\n    for (int i = 0; i < n; ) {\n        int j = i;\n        while (j < n && s[j] == s[i]) j++;\n        kq += s[i];\n        if (j - i > 1) kq += to_string(j - i);\n        i = j;\n    }\n    cout << kq;')},
+p9e:{lv:3,h:'Từ dài nhất',desc:'<p>Đọc một dòng gồm các từ cách nhau bởi <b>một hoặc nhiều</b> dấu cách (độ dài ≤ 10⁵, có ít nhất một từ). In từ dài nhất; nếu nhiều từ dài bằng nhau, in từ xuất hiện trước.</p><p class="muted">Gợi ý: <code>stringstream ss(s); while (ss &gt;&gt; w) …</code> tự bỏ qua dấu cách thừa.</p>',
+ inp:[['hoc lap trinh that vui','Ví dụ'],['   xin    chao   ','Dấu cách thừa'],['an em','Bằng nhau — lấy từ đầu'],['abc','Một từ']],
+ big:()=>{const r=RNG(95),w=[];let L=0;while(L<99000){const x='q'.repeat(RI(r,1,20));w.push(x);L+=x.length+1;}w.push('z'.repeat(25));return [[w.join(' '),'Dài ~10⁵']];},
+ ref:s=>{const w=s.trim().split(/\s+/);let b='';w.forEach(x=>{if(x.length>b.length)b=x;});return b;},
+ sol:PW('    string s, w, best = "";\n    getline(cin, s);\n    stringstream ss(s);\n    while (ss >> w)\n        if (w.size() > best.size()) best = w;\n    cout << best;')},
+/* ---------- 10. Tổng hợp HSG ---------- */
+p10i:{lv:3,h:'Rút gọn phân số',desc:'<p>Đọc hai số nguyên dương a, b (≤ 10¹⁸). In phân số a/b tối giản dưới dạng <code>p/q</code>.</p>',
+ inp:[['12 18','Ví dụ'],['7 7','Bằng 1 → 1/1'],['5 3','Đã tối giản'],['1000000000000000000 4','Số lớn'],['6 3','Mẫu thành 1']],
+ ref:s=>{let [a,b]=tk(s).map(BigInt);const g=(x,y)=>y?g(y,x%y):x;const d=g(a,b);return (a/d)+'/'+(b/d);},
+ sol:PW('    long long a, b;\n    cin >> a >> b;\n    long long g = __gcd(a, b);\n    cout << a / g << "/" << b / g;')},
+p10b:{lv:3,h:'ƯCLN của cả dãy',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên dương (≤ 10⁹). In ước chung lớn nhất của cả dãy.</p><p class="muted">ƯCLN(a, b, c) = ƯCLN(ƯCLN(a, b), c).</p>',
+ inp:[['4\n12 18 24 30','Ví dụ'],['1\n7','Một số'],['3\n7 11 13','Nguyên tố cùng nhau'],['2\n1000000000 500000000','Số lớn']],
+ big:()=>{const a=prnd(102,100000,1,1e5).map(x=>x*6);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1);const g=(x,y)=>y?g(y,x%y):x;return String(a.reduce(g));},
+ sol:PW('    int n;\n    cin >> n;\n    long long g = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        g = __gcd(g, x);\n    }\n    cout << g;')},
+p10a:{lv:3,h:'Bội số trong đoạn',desc:'<p>Đọc a, b, k (1 ≤ a ≤ b ≤ 10¹⁸, 1 ≤ k ≤ 10¹⁸). Đếm số các số trong đoạn [a, b] chia hết cho k.</p><p class="muted">Số bội của k trong [1, x] là x / k. Vậy trong [a, b]: b / k − (a − 1) / k.</p>',
+ inp:[['5 20 3','Ví dụ'],['1 1 1','Nhỏ nhất'],['7 7 7','a = b là bội'],['8 13 7','Không có bội'],['1 1000000000000000000 1','Lớn nhất'],['999999999999999999 1000000000000000000 1000000000000000000','k lớn']],
+ ref:s=>{const [a,b,k]=tk(s).map(BigInt);return String(b/k-(a-1n)/k);},
+ sol:PW('    long long a, b, k;\n    cin >> a >> b >> k;\n    cout << b / k - (a - 1) / k;')},
+p10f:{lv:3,h:'Đếm chữ số từ 1 đến n',desc:'<p>Đọc n (1 ≤ n ≤ 10⁶). Viết liên tiếp các số 1, 2, …, n. In 10 số: số lần xuất hiện của chữ số 0, 1, …, 9.</p>',
+ inp:[['12','Ví dụ'],['1','Chỉ số 1'],['9','Mỗi chữ số một lần (trừ 0)'],['100','n = 100'],['1000000','Lớn nhất']],
+ ref:s=>{const n=+s,c=new Array(10).fill(0);for(let i=1;i<=n;i++){let x=i;while(x){c[x%10]++;x=Math.floor(x/10);}}return c.join(' ');},
+ sol:PW('    int n;\n    cin >> n;\n    long long dem[10] = {0};\n    for (int i = 1; i <= n; i++) {\n        int x = i;\n        while (x > 0) { dem[x % 10]++; x /= 10; }\n    }\n    for (int d = 0; d < 10; d++) cout << dem[d] << " ";')},
+p10c:{lv:3,h:'Số nguyên tố gần nhất',desc:'<p>Đọc n (1 ≤ n ≤ 10¹²). In số nguyên tố <b>nhỏ nhất lớn hơn hoặc bằng</b> n.</p><p class="muted">Viết hàm kiểm tra nguyên tố duyệt đến √n, rồi thử n, n + 1, n + 2, … (khoảng cách giữa các số nguyên tố rất nhỏ).</p>',
+ inp:[['20','Ví dụ'],['1','n = 1 → 2'],['2','Chính nó'],['24','Phải nhảy xa'],['1000000000000','Lớn nhất'],['999999999989','Nguyên tố lớn']],
+ ref:s=>{let n=+s;const ip=x=>{if(x<2)return false;for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true;};while(!ip(n))n++;return String(n);},
+ sol:PW('    long long n;\n    cin >> n;\n    while (!laNguyenTo(n)) n++;\n    cout << n;','bool laNguyenTo(long long x) {\n    if (x < 2) return false;\n    for (long long i = 2; i * i <= x; i++)\n        if (x % i == 0) return false;\n    return true;\n}\n\n')},
+p10j:{lv:3,h:'Chọn k bạn đồng đều nhất',desc:'<p>Dòng 1: n, k (1 ≤ k ≤ n ≤ 10⁵). Dòng 2: chiều cao n bạn (≤ 10⁹). Chọn k bạn sao cho <b>chênh lệch</b> giữa bạn cao nhất và thấp nhất là nhỏ nhất. In chênh lệch đó.</p><p class="muted">Sau khi sắp xếp, k bạn tốt nhất luôn đứng liền nhau.</p>',
+ inp:[['6 3\n10 100 300 200 1000 20','Ví dụ'],['1 1\n5','Một bạn'],['5 5\n4 1 9 3 7','Chọn hết'],['4 2\n8 8 1 20','Có hai bạn bằng nhau']],
+ big:()=>{const a=prnd(110,100000,1,1e9);return [['100000 500\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const v=NB(s),k=v[1],a=v.slice(2).sort((x,y)=>x-y);let b=Infinity;for(let i=0;i+k-1<a.length;i++)b=Math.min(b,a[i+k-1]-a[i]);return String(b);},
+ sol:PW('    int n, k;\n    cin >> n >> k;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a.begin(), a.end());\n    int best = INT_MAX;\n    for (int i = 0; i + k - 1 < n; i++)\n        best = min(best, a[i + k - 1] - a[i]);\n    cout << best;')},
+p10d:{lv:4,h:'Đoạn có tổng chia hết cho k',desc:'<p>Dòng 1: n, k (1 ≤ n, k ≤ 10⁵). Dòng 2: n số nguyên không âm (≤ 10⁹). Đếm số đoạn liên tiếp có tổng chia hết cho k.</p><p class="muted">Gợi ý: tổng đoạn (l, r] = S[r] − S[l] chia hết cho k ⟺ S[r] và S[l] có cùng số dư khi chia k. Đếm số tiền tố theo số dư.</p>',
+ inp:[['5 3\n1 2 3 4 5','Ví dụ'],['1 1\n7','k = 1'],['3 5\n1 1 1','Không có'],['4 2\n2 2 2 2','Mọi đoạn']],
+ big:()=>{const a=prnd(104,100000,0,1e9);return [['100000 97\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const v=NB(s),k=v[1],a=v.slice(2),c=new Array(k).fill(0);c[0]=1;let p=0,t=0;for(const x of a){p=(p+x)%k;t+=c[p];c[p]++;}return String(t);},
+ sol:PW('    int n, k;\n    cin >> n >> k;\n    vector<long long> dem(k, 0);\n    dem[0] = 1;              // tiền tố rỗng\n    long long du = 0, kq = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        du = (du + x) % k;\n        kq += dem[du];\n        dem[du]++;\n    }\n    cout << kq;')},
+p10h:{lv:4,h:'Ngày ấm hơn tiếp theo',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: nhiệt độ n ngày. Với mỗi ngày, in số ngày phải chờ đến khi có ngày <b>nóng hơn hẳn</b>; nếu không có thì in 0.</p><p class="muted">Duyệt từ trái sang, dùng <code>stack</code> giữ các ngày chưa tìm được đáp án — mỗi ngày vào và ra stack một lần, O(n).</p>',
+ inp:[['8\n23 24 25 21 19 22 26 23','Ví dụ'],['1\n30','Một ngày'],['4\n30 30 30 30','Không có ngày nóng hơn'],['5\n5 4 3 2 1','Giảm dần']],
+ big:()=>{const a=prnd(108,2000,0,50);return [['2000\n'+a.join(' '),'n = 2000']];},
+ ref:s=>{const a=NB(s).slice(1),o=new Array(a.length).fill(0),st=[];a.forEach((x,i)=>{while(st.length&&a[st[st.length-1]]<x){const j=st.pop();o[j]=i-j;}st.push(i);});return o.join(' ');},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> a(n), kq(n, 0);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    stack<int> st;             // các ngày đang chờ\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && a[st.top()] < a[i]) {\n            kq[st.top()] = i - st.top();\n            st.pop();\n        }\n        st.push(i);\n    }\n    for (int i = 0; i < n; i++) cout << kq[i] << " ";')},
+p10g:{lv:4,h:'Đổi tiền ít đồng xu nhất',desc:'<p>Dòng 1: n, S (1 ≤ n ≤ 100, 1 ≤ S ≤ 10⁵). Dòng 2: n mệnh giá đồng xu (≤ 10⁵), mỗi loại có <b>vô hạn</b>. In số đồng xu ít nhất để tạo đúng tổng S, hoặc −1 nếu không thể.</p><p class="muted">Tham lam (lấy xu lớn trước) có thể sai! Ví dụ xu 1, 3, 4 và S = 6: tham lam cho 4+1+1 (3 xu), đúng là 3+3 (2 xu). Dùng quy hoạch động: f[s] = min(f[s − c] + 1).</p>',
+ inp:[['3 6\n1 3 4','Ví dụ — tham lam sai'],['1 7\n2','Không thể → -1'],['2 10\n5 10','Một xu'],['3 11\n1 5 7','Kết hợp'],['3 100000\n7 13 29','S lớn']],
+ big:()=>[['5 99991\n2 7 13 101 997','S ≈ 10⁵']],
+ ref:s=>{const v=NB(s),n=v[0],S=v[1],c=v.slice(2,2+n),f=new Array(S+1).fill(Infinity);f[0]=0;for(let x=1;x<=S;x++)for(const y of c)if(y<=x&&f[x-y]+1<f[x])f[x]=f[x-y]+1;return String(f[S]===Infinity?-1:f[S]);},
+ sol:PW('    int n, S;\n    cin >> n >> S;\n    vector<int> c(n);\n    for (int i = 0; i < n; i++) cin >> c[i];\n    const int INF = 1e9;\n    vector<int> f(S + 1, INF);\n    f[0] = 0;\n    for (int s = 1; s <= S; s++)\n        for (int i = 0; i < n; i++)\n            if (c[i] <= s && f[s - c[i]] + 1 < f[s]) f[s] = f[s - c[i]] + 1;\n    cout << (f[S] >= INF ? -1 : f[S]);')},
+p10e:{lv:4,h:'Dãy con tăng dài nhất',desc:'<p>Dòng 1: n (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên. Chọn ra một số phần tử (giữ nguyên thứ tự, không cần liền nhau) tạo thành dãy <b>tăng ngặt</b>. In độ dài lớn nhất.</p><p class="muted">O(n²) quá chậm với n = 10⁵. Cách O(n log n): giữ mảng d, d[k] = phần tử cuối nhỏ nhất của dãy tăng độ dài k + 1; dùng <code>lower_bound</code>.</p>',
+ inp:[['8\n10 9 2 5 3 7 101 18','Ví dụ'],['1\n5','Một số'],['4\n7 7 7 7','Bằng nhau → 1'],['5\n1 2 3 4 5','Tăng sẵn']],
+ big:()=>{const a=prnd(105,100000,-1e9,1e9);return [[a.length+'\n'+a.join(' '),'n = 10⁵']];},
+ ref:s=>{const a=NB(s).slice(1),d=[];for(const x of a){let lo=0,hi=d.length;while(lo<hi){const m=(lo+hi)>>1;if(d[m]<x)lo=m+1;else hi=m;}d[lo]=x;}return String(d.length);},
+ sol:PW('    int n;\n    cin >> n;\n    vector<int> d;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        auto it = lower_bound(d.begin(), d.end(), x);\n        if (it == d.end()) d.push_back(x);\n        else *it = x;\n    }\n    cout << d.size();')}
+};
+function mat(seed,m,n,a,b){const r=RNG(seed),o=[m+' '+n];for(let i=0;i<m;i++){const row=[];for(let j=0;j<n;j++)row.push(RI(r,a,b));o.push(row.join(' '));}return o.join('\n');}
+/* tạo bộ test: đầu vào + đáp án tính bằng lời giải mẫu viết bằng JS */
+function pbTests(p){if(p._t)return p._t;const io=p.inp.concat(p.big?p.big():[]);p._t=io.map(([i,l])=>[i,p.ref(i),l]);return p._t;}
+function pbCard(id){const p=PB[id];if(!p)return null;return {t:'code',id,lv:p.lv,h:'✍️ '+p.h,desc:p.desc,tests:pbTests(p),sol:p.sol};}
+
+/* tìm bài: bài trong bài học (EX) hoặc bài mới của kho (PB) */
+function bankItem(id){if(PB[id]){const p=PB[id];return {id,h:p.h,lv:p.lv,pb:1,n:pbTests(p).length};}
+  for(const l of LESSONS){const ci=l.cards.findIndex(c=>c.t==='code'&&c.id===id);if(ci>=0){const c=l.cards[ci];return {id,h:c.h.replace(/^✍️ (Bài tập( thi thử)?: )?/,'').replace('✍️ ',''),lv:c.lv||Math.min(4,STAGE[l.id]+(c.tests.length>7?1:0)),l:l.id,ci,lt:l.title,n:c.tests.length+(c.gen?1:0)};}}return null;}
+const LVS=['','⭐','⭐⭐','⭐⭐⭐','⭐⭐⭐⭐'];
 function renderBank(){
   cur=null;$('#bottom').hidden=true;
-  const all=[];LESSONS.forEach((l,li)=>l.cards.forEach((c,ci)=>{if(c.t==='code')all.push({l,li,c,ci,lv:c.lv||STAGE[l.id]+(c.tests.length+(c.gen?1:0)>7?1:0)});}));
-  const lvName={1:'⭐ Dễ — làm quen',2:'⭐⭐ Trung bình',3:'⭐⭐⭐ Khá — cần suy nghĩ',4:'⭐⭐⭐⭐ Khó — mức thi HSG'};
-  all.forEach(x=>{x.lv=Math.min(4,x.lv);});
-  all.sort((a,b)=>a.lv-b.lv||a.li-b.li);
-  let h=`<section class="hero"><h1>📚 Kho bài tập</h1><p>Các bài viết code xếp <b>từ dễ đến khó</b>. Mỗi bài có test nhỏ nhất, test lớn nhất và các trường hợp đặc biệt — giống máy chấm khi thi. Làm lần lượt từ trên xuống nhé!</p></section>`,lv=0;
-  all.forEach(x=>{if(x.lv!==lv){lv=x.lv;h+=`<h3 class="stage">${lvName[lv]}</h3>`;}
-    const ok=S.solved&&S.solved[x.c.id];
-    h+=`<button type="button" class="lcard${ok?' done':''}" data-l="${x.l.id}" data-c="${x.ci}" style="margin-top:10px"><span class="ic">${x.l.ic}</span><span><h3>${esc(x.c.h.replace('✍️ Bài tập: ','').replace('✍️ ',''))}</h3><p>${esc(x.l.title)} · ${x.c.tests.length+(x.c.gen?x.c.gen.length||1:0)} test</p></span><span class="st">${ok?'✅':'▶'}</span></button>`;});
-  $('#app').innerHTML=h+`<div class="row" style="justify-content:center;margin-top:20px"><button type="button" id="hm">← Trang chủ</button></div>`;
-  $('#app').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{history.pushState(null,'','#'+b.dataset.l);openLesson(b.dataset.l);cur.idx=+b.dataset.c;renderCard();});
+  const open=S.bankOpen||'c1';let tot=0,okAll=0;
+  let h='';PB_CATS.forEach((c,ci)=>{const its=c.items.map(bankItem).filter(Boolean);const ok=its.filter(x=>S.solved&&S.solved[x.id]).length;tot+=its.length;okAll+=ok;
+    h+=`<details class="card bcat" data-cat="${c.id}"${c.id===open?' open':''}><summary><span class="ic">${c.ic}</span><span><b>Dạng ${ci+1}. ${esc(c.title)}</b><small>${esc(c.sub)}</small></span><span class="bprog"><i style="width:${ok/its.length*100}%"></i></span><b class="bnum">${ok}/${its.length}</b></summary>
+     ${its.map((x,i)=>{const ok=S.solved&&S.solved[x.id];return `<button type="button" class="bitem${ok?' done':''}" data-id="${x.id}"><span class="bno">${i+1}</span><span><b>${esc(x.h)}</b><small>${LVS[x.lv]} · ${x.n} test${x.lt?' · trong bài “'+esc(x.lt)+'”':''}</small></span><span>${ok?'✅':'▶'}</span></button>`;}).join('')}</details>`;});
+  $('#app').innerHTML=`<section class="hero"><h1>📚 Kho bài tập theo dạng</h1><p>${PB_CATS.length} dạng, mỗi dạng ${PB_CATS[0].items.length} bài xếp <b>từ dễ đến khó</b> (⭐ dễ → ⭐⭐⭐⭐ mức thi HSG). Mỗi bài có test nhỏ nhất, test lớn nhất và các trường hợp đặc biệt — giống máy chấm khi thi.</p>
+    <div class="row" style="margin-top:10px"><div class="prog"><i style="width:${okAll/tot*100}%"></i></div><b>Em đã làm đúng ${okAll}/${tot} bài</b></div></section>${h}
+    <div class="row" style="justify-content:center;margin-top:20px"><button type="button" id="hm">← Trang chủ</button></div>`;
+  $('#app').querySelectorAll('details.bcat').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){S.bankOpen=d.dataset.cat;save();}}));
+  $('#app').querySelectorAll('.bitem').forEach(b=>b.onclick=()=>{const x=bankItem(b.dataset.id);if(x.pb){go('luyen='+x.id);return;}
+    history.pushState(null,'','#'+x.l);openLesson(x.l);cur.idx=x.ci;renderCard();});
   $('#hm').onclick=()=>go('');window.scrollTo(0,0);
+}
+function renderPractice(id){
+  const c=pbCard(id);if(!c){go('baitap');return;}cur=null;$('#bottom').hidden=true;
+  const cat=PB_CATS.find(k=>k.items.includes(id)),i=cat.items.indexOf(id),nx=cat.items[i+1];
+  $('#app').innerHTML=`<div class="row" style="margin:6px 0 10px"><button type="button" id="bk">← ${cat.ic} ${esc(cat.title)}</button><span class="muted">Bài ${i+1}/${cat.items.length} · ${LVS[c.lv]}</span></div>
+   <div class="card"><h2 style="margin-top:0">✍️ ${esc(PB[id].h)}</h2><div id="pbody"></div></div>
+   <div class="row" style="justify-content:space-between;margin-top:12px"><button type="button" id="sol" style="display:none">💡 Xem lời giải mẫu</button><span></span>${nx?`<button type="button" class="btn-pri" id="nx">Bài tiếp theo →</button>`:''}</div><div id="solb"></div>`;
+  const was=!!(S.solved&&S.solved[id]);
+  mountCode($('#pbody'),c,(xp)=>{if(!was&&xp>=20&&typeof addXP==='function')addXP(xp);save();$('#sol').style.display='';});
+  if(was)$('#sol').style.display='';
+  $('#sol').onclick=()=>{$('#solb').innerHTML=`<div class="card">${codeBlock(c.sol)}</div>`;};
+  $('#bk').onclick=()=>{S.bankOpen=cat.id;go('baitap');};
+  if(nx)$('#nx').onclick=()=>{const x=bankItem(nx);if(x.pb)go('luyen='+nx);else{history.pushState(null,'','#'+x.l);openLesson(x.l);cur.idx=x.ci;renderCard();}};
+  window.scrollTo(0,0);
 }
 
 /* ================= HỌC SINH · THỐNG KÊ · GIÁO VIÊN ================= */
@@ -3603,6 +3919,7 @@ function route(){
   if(h==='thongke'){renderStats();return;}
   if(h==='arcade')renderArcade();
   else if(h==='baitap')renderBank();
+  else if(h.startsWith('luyen='))renderPractice(h.slice(6));
   else if(h==='thithu')renderExam();
   else if(LESSONS.some(l=>l.id===h))openLesson(h);
   else renderHome();
