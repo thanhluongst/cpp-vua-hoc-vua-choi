@@ -53,6 +53,24 @@ function doGet(e) {
     .setMimeType(ContentService.MimeType.JSON);
   if (!e.parameter || e.parameter.key !== MAT_KHAU) return ra({ error: 'Sai mật khẩu' });
   const sh = layTrang_();
+  // Xoá một học sinh: ?xoa=<mã HS>
+  if (e.parameter.xoa) {
+    const m = sh.getLastRow() - 1;
+    if (m > 0) {
+      const ma = sh.getRange(2, 1, m, 1).getValues();
+      for (let i = m - 1; i >= 0; i--) if (ma[i][0] === e.parameter.xoa) sh.deleteRow(i + 2);
+    }
+    return ra({ ok: 1 });
+  }
+  // Kết thúc năm học: chép sang trang lưu trữ rồi xoá hết
+  if (e.parameter.xoahet) {
+    if (sh.getLastRow() > 1) {
+      const luu = sh.copyTo(SpreadsheetApp.getActive());
+      luu.setName('LuuTru ' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH.mm'));
+      sh.deleteRows(2, sh.getLastRow() - 1);
+    }
+    return ra({ ok: 1 });
+  }
   const n = sh.getLastRow() - 1;
   if (n <= 0) return ra([]);
   const cot = sh.getRange(2, TIEU_DE.length, n, 1).getValues();

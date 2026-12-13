@@ -226,6 +226,10 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
 .wkd{border:2px solid;border-radius:12px;padding:6px 6px;display:flex;flex-direction:column;font-size:12px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
 .wkd b{font-size:13.5px}.wkd i{font-style:normal;font-weight:800;font-size:12px;margin-top:2px}
 .wkdots{display:inline-flex;gap:2px;vertical-align:middle}.wkdots i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.ycal{overflow-x:auto}.ycal table{border-collapse:separate;border-spacing:1.5px;font-size:10px}
+.ycal th{font-weight:600;color:#6b7280;padding:0 2px;white-space:nowrap}.ycal td{width:12px;height:14px;min-width:12px;border-radius:3px;cursor:pointer;padding:0}
+.ycal td.na{background:none;cursor:default}.ycal td.fu{background:#f3f4f6;cursor:default}.ycal .ys{font-size:12px;padding:0 6px;color:#374151;white-space:nowrap;width:auto;background:none;cursor:default}
 </style>
 </head>
 <body>
@@ -282,7 +286,7 @@ const KEY='cpp-vhvc-v1';
 let SKEY='';try{SKEY=localStorage.getItem('cpp-vhvc-cur')||'';}catch(e){}
 let S;
 function blankS(){return {xp:0,done:{},best:0,log:[],days:{},solved:{}};}
-function loadS(k){S=blankS();try{Object.assign(S,JSON.parse(localStorage.getItem(k)||'{}'));}catch(e){}S.log=S.log||[];S.days=S.days||{};S.done=S.done||{};S.solved=S.solved||{};}
+function loadS(k){S=blankS();try{Object.assign(S,JSON.parse(localStorage.getItem(k)||'{}'));}catch(e){}S.log=S.log||[];S.days=S.days||{};S.done=S.done||{};S.solved=S.solved||{};if(!S.ds){S.ds={};S.log.forEach(x=>{const k=dayKey(new Date(x[0]));S.ds[k]=S.ds[k]||[0,0,0];S.ds[k][0]++;if(x[3])S.ds[k][1]++;});Object.values(S.solved).forEach(t=>{if(+t>1){const k=dayKey(new Date(+t));S.ds[k]=S.ds[k]||[0,0,0];S.ds[k][2]++;}});}}
 if(SKEY)loadS(SKEY);else S=blankS();
 function save(){if(SKEY){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}} $('#xp').textContent=`⭐ ${S.xp} XP`;}
 /* ===== ÂM THANH + HIỆU ỨNG + LINH VẬT ===== */
@@ -1964,7 +1968,7 @@ function mountCode(el,c,pass){
     if(ce){res.innerHTML=showDiags(ce);react('bad');busy(false);return;}
     const line='<div class="tst">'+tests.map((t,i)=>chip(i)).join('')+'</div>';
     const fi=rs.findIndex(r=>r.st==='x'),okAll=fi<0,fail=okAll?null:{i:fi,why:rs[fi].why,inp:tests[fi][0],exp:tests[fi][1],got:rs[fi].got,label:tests[fi][2]};
-    if(okAll){res.innerHTML=line+`<div class="fb ok">🎉 Đúng hết ${tests.length}/${tests.length} test! Code của em đã sẵn sàng đi thi.</div>`;S.solved=S.solved||{};S.solved[c.id]=Date.now();save();syncNow();pass(subs===1?30:20,'code');}
+    if(okAll){res.innerHTML=line+`<div class="fb ok">🎉 Đúng hết ${tests.length}/${tests.length} test! Code của em đã sẵn sàng đi thi.</div>`;S.solved=S.solved||{};if(!S.solved[c.id])bumpDay(0,0,1);S.solved[c.id]=Date.now();save();syncNow();pass(subs===1?30:20,'code');}
     else{react('bad');res.innerHTML=line+`<div class="err"><b>Test #${fail.i+1} (${esc(fail.label||'')}): ${fail.why}</b>${fail.label==='Ví dụ'||subs>=2?`<br>Vào: <pre style="margin:4px 0;white-space:pre-wrap;word-break:break-all">${esc(short(fail.inp))}</pre>Đáp án đúng: <pre style="margin:4px 0;white-space:pre-wrap;word-break:break-all">${esc(short(fail.exp))}</pre>Em in ra: <pre style="margin:4px 0;white-space:pre-wrap;word-break:break-all">${esc(short(fail.got))||'(không in gì)'}</pre>`:'<br>Đây là test ẩn — hãy nghĩ thêm các trường hợp đặc biệt (số 0, số âm, số rất lớn…). Nộp lần nữa sẽ hiện chi tiết test.'}</div>`;
       help.innerHTML=c.hint?`<div class="fb info" style="display:block;width:100%">💡 Gợi ý: ${c.hint}</div>`:'';
       if(subs>=3)help.innerHTML+=`<button type="button" id="sol">👀 Xem lời giải mẫu</button>`;
@@ -2147,11 +2151,15 @@ function renderBank(){
    Để trống '' thì học sinh gửi kết quả bằng mã (copy qua Zalo). Xem HUONG_DAN_GOOGLE_SHEET.md */
 const SHEET_URL='https://script.google.com/macros/s/AKfycby3ngyLrVhrnyoPO9_ZNET9pau3v5G8bMihbLci6S5inoOaMQ1gdSyti74rsVV1wC1d/exec';
 const PROFS='cpp-vhvc-profiles';
-const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function bumpDay(a,o,c){S.ds=S.ds||{};const k=dayKey(new Date());const x=S.ds[k]=S.ds[k]||[0,0,0];x[0]+=a;x[1]+=o;x[2]+=c;}
+/* năm học: 1/8 năm nay đến 31/7 năm sau */
+function yearStart(t){const d=new Date(t||Date.now());const y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return new Date(y,7,1);}
+const yearLabel=t=>{const y=yearStart(t).getFullYear();return y+'–'+(y+1);};
 const today=()=>dayKey(new Date());
 const ANS_T=['mcq','fill','order','code'];
 function logAns(ok){if(!cur||!S.profile)return;const c=cur.lesson.cards[cur.idx];if(!ANS_T.includes(c.t))return;
-  S.log.push([Date.now(),cur.lesson.id,cur.idx,ok?1:0]);if(S.log.length>3000)S.log=S.log.slice(-3000);save();}
+  S.log.push([Date.now(),cur.lesson.id,cur.idx,ok?1:0]);bumpDay(1,ok?1:0,0);if(S.log.length>3000)S.log=S.log.slice(-3000);save();}
 function getProfiles(){try{return JSON.parse(localStorage.getItem(PROFS)||'[]');}catch(e){return [];}}
 function setProfiles(a){try{localStorage.setItem(PROFS,JSON.stringify(a));}catch(e){}}
 function fmtDur(sec){const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?`${h} giờ ${m} phút`:`${m} phút`;}
@@ -2175,7 +2183,7 @@ function calcStats(s){
 }
 
 /* ---- thống kê theo ngày: mỗi ngày làm bao nhiêu câu, đúng/sai, bao nhiêu bài code ---- */
-function dayDetail(s){const o={},from=Date.now()-14*864e5;
+function dayDetail(s){if(s.ds){const o={},f=dayKey(new Date(Date.now()-15*864e5));Object.keys(s.ds).forEach(k=>{if(k>=f)o[k]=s.ds[k];});return o;}const o={},from=Date.now()-14*864e5;
   (s.log||[]).forEach(x=>{if(x[0]<from)return;const k=dayKey(new Date(x[0]));o[k]=o[k]||[0,0,0];o[k][0]++;if(x[3])o[k][1]++;});
   Object.values(s.solved||{}).forEach(t=>{t=+t;if(!(t>from))return;const k=dayKey(new Date(t));o[k]=o[k]||[0,0,0];o[k][2]++;});return o;}
 function wrongTop(s){const m={};(s.log||[]).forEach(x=>{const k=x[1]+':'+x[2];m[k]=m[k]||[0,0];m[k][1]++;if(!x[3])m[k][0]++;});
@@ -2187,6 +2195,20 @@ function weekGrid(d,dd,n){n=n||7;let h='<div class="wk">';for(let i=n-1;i>=0;i--
   h+=`<div class="wkd" style="background:${bg};border-color:${fg}"><b style="color:${fg}">${DAYN[dt.getDay()]} ${dt.getDate()}/${dt.getMonth()+1}</b><span>⏱️ ${min} phút</span><span>📝 ${x[0]} câu</span><span>✅ ${x[1]} · ❌ ${x[0]-x[1]}</span><span>💻 ${x[2]} bài code</span><i style="color:${fg}">${lb}</i></div>`;}
   return h+'</div><p class="muted" style="font-size:12px;margin:4px 0">🟩 Tốt: học từ 15 phút, đúng từ 60% · 🟨 Học ít hoặc sai nhiều · 🟥 Không học</p>';}
 function weekDots(d,dd){let h='<span class="wkdots">';for(let i=6;i>=0;i--){const dt=new Date(Date.now()-i*864e5),k=dayKey(dt),min=Math.round(((d||{})[k]||0)/60),x=(dd||{})[k]||[0,0,0],[bg,fg,lb]=dayColor(min,x[0],x[1]);h+=`<i title="${DAYN[dt.getDay()]} ${dt.getDate()}/${dt.getMonth()+1}: ${lb}, ${min} phút, ${x[0]} câu" style="background:${fg}"></i>`;}return h+'</span>';}
+
+const MON=['Th1','Th2','Th3','Th4','Th5','Th6','Th7','Th8','Th9','Th10','Th11','Th12'];
+/* y: {ngày:[phút, số câu, số đúng, bài code]} — vẽ mỗi tháng một hàng, mỗi ngày một ô màu */
+function yearCal(y,d,dd){y=Object.assign({},y||{});Object.keys(d||{}).forEach(k=>{if(!y[k]){const x=(dd||{})[k]||[0,0,0];y[k]=[Math.round(d[k]/60),x[0],x[1],x[2]];}});
+  const st=yearStart(),now=new Date();let h='<div class="ycal"><table><tr><th></th>'+Array.from({length:31},(_,i)=>`<th>${i+1}</th>`).join('')+'<th class="ys">Ngày học</th><th class="ys">Phút</th><th class="ys">Câu (đúng)</th><th class="ys">Code</th></tr>';
+  for(let m=0;m<12;m++){const md=new Date(st.getFullYear(),st.getMonth()+m,1);if(md>now)break;const nd=new Date(md.getFullYear(),md.getMonth()+1,0).getDate();let row=`<tr><th>${MON[md.getMonth()]}/${String(md.getFullYear()).slice(2)}</th>`,sd=0,sm=0,sa=0,so=0,sc=0;
+    for(let i=1;i<=31;i++){if(i>nd){row+='<td class="na"></td>';continue;}const dt=new Date(md.getFullYear(),md.getMonth(),i),k=dayKey(dt);if(dt>now){row+='<td class="fu"></td>';continue;}
+      const x=y[k]||[0,0,0,0],[bg,fg,lb]=dayColor(x[0],x[1],x[2]);if(x[0]>=1||x[1])sd++;sm+=x[0];sa+=x[1];so+=x[2];sc+=x[3];
+      const tip=`${DAYN[dt.getDay()]} ${i}/${md.getMonth()+1}: ${lb} · ${x[0]} phút · ${x[1]} câu (đúng ${x[2]}, sai ${x[1]-x[2]}) · ${x[3]} bài code`;
+      row+=`<td title="${tip}" data-tip="${tip}" style="background:${lb==='Không học'?'#fecaca':fg}${dt.getDay()===0?';outline:1px solid #9ca3af':''}"></td>`;}
+    h+=row+`<td class="ys"><b>${sd}</b></td><td class="ys">${sm}</td><td class="ys">${sa}${sa?` (${Math.round(so*100/sa)}%)`:''}</td><td class="ys">${sc}</td></tr>`;}
+  return h+'</table></div><p class="muted" style="font-size:12px;margin:4px 0">Chạm vào một ô để xem chi tiết ngày đó. 🟩 Tốt · 🟨 Học ít / sai nhiều · 🟥 Không học · ô viền xám là Chủ nhật.</p><div class="ytip muted" style="font-size:14px;min-height:20px"></div>';}
+function bindCal(root){root.querySelectorAll('.ycal td[data-tip]').forEach(td=>td.onclick=()=>{const t=root.querySelector('.ytip');if(t)t.textContent='📅 '+td.dataset.tip;});}
+function yearsHist(a){return (a||[]).length?`<p style="font-size:14px">📚 Các năm học trước: ${a.map(x=>`<b>${esc(x.yl)}</b>: ${x.days} ngày học, ${x.lessons} bài học, ${x.ex} bài code, đúng lần đầu ${x.facc}%`).join(' · ')}</p>`:'';}
 function cardName(l,i){const L=LESSONS.find(x=>x.id===l);if(!L)return l;const c=L.cards[i];return `${esc(L.title)} → ${c?c.h:'thẻ '+(i+1)}`;}
 function nudge(r){const out=[],d=r.d||{},ld=Object.keys(d).filter(k=>d[k]>=60).sort().pop(),last=Math.max(r.s.last||0,ld?new Date(ld+'T12:00').getTime():0),ago=Math.max(0,Math.round((new Date(dayKey(new Date())+'T12:00')-new Date(dayKey(new Date(last||0))+'T12:00'))/864e5));
   if(!last)out.push('Em chưa bắt đầu học — nhắc em đăng nhập và học bài 1.');else if(ago>=3)out.push(`Đã <b>${ago} ngày</b> không học — nên nhắc nhở.`);
@@ -2195,8 +2217,9 @@ function nudge(r){const out=[],d=r.d||{},ld=Object.keys(d).filter(k=>d[k]>=60).s
   const w=(r.wr||[])[0];if(w&&w[2]>=3)out.push(`Sai nhiều nhất ở: <b>${cardName(w[0],w[1])}</b> (${w[2]} lần) — nên giảng lại phần này.`);
   if((r.s.lessons||0)>=5&&!(r.s.ex>0))out.push('Đã học nhiều bài nhưng chưa làm bài code nào — khuyến khích em tự viết code.');
   return out.length?'<ul style="margin:4px 0 0 18px;padding:0">'+out.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p class="muted">Chưa có gì cần lưu ý.</p>';}
-function makeReport(){const st=calcStats(S),d={};for(let i=0;i<40;i++){const k=dayKey(new Date(Date.now()-i*864e5));if(S.days[k])d[k]=S.days[k];}
-  return {v:1,p:S.profile,s:{sec:st.sec,days:st.nDays,last7:st.last7,ans:st.ans,acc:st.acc,qs:st.qs,facc:st.facc,lessons:st.lessons,ex:st.ex,status:st.status,xp:st.xp,best:st.best,last:st.lastSeen},d,dd:dayDetail(S),wr:wrongTop(S),xh:(S.examHist||[]).slice(-5).map(x=>[x.score,x.at]),per:st.per,L:Object.keys(S.done||{}),E:Object.keys(S.solved||{}),t:Date.now()};}
+function makeReport(short){const st=calcStats(S),d={},y={},ys=dayKey(yearStart());for(let i=0;i<40;i++){const k=dayKey(new Date(Date.now()-i*864e5));if(S.days[k])d[k]=S.days[k];}
+  if(!short){const ks=new Set([...Object.keys(S.days||{}),...Object.keys(S.ds||{})]);ks.forEach(k=>{if(k<ys)return;const a=S.ds&&S.ds[k]||[0,0,0];y[k]=[Math.round((S.days[k]||0)/60),a[0],a[1],a[2]];});}
+  return {v:1,p:S.profile,s:{sec:st.sec,days:st.nDays,last7:st.last7,ans:st.ans,acc:st.acc,qs:st.qs,facc:st.facc,lessons:st.lessons,ex:st.ex,status:st.status,xp:st.xp,best:st.best,last:st.lastSeen},d,dd:dayDetail(S),wr:wrongTop(S),xh:(S.examHist||[]).slice(-5).map(x=>[x.score,x.at]),y:short?undefined:y,yl:yearLabel(),yrs:(S.years||[]).slice(-4),per:st.per,L:Object.keys(S.done||{}),E:Object.keys(S.solved||{}),t:Date.now()};}
 const encRep=r=>'CPP1-'+btoa(unescape(encodeURIComponent(JSON.stringify(r))));
 function decRep(code){return JSON.parse(decodeURIComponent(escape(atob(code.replace(/^CPP1-/,'')))));}
 const b64u=u8=>{let b='';u8.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
@@ -2265,6 +2288,10 @@ function useProfile(id,newProf){SKEY=KEY+':'+id;try{localStorage.setItem('cpp-vh
 function updateWho(){const w=$('#who');if(!w)return;if(S.profile){w.hidden=false;w.textContent='🧑‍🎓 '+S.profile.ten.split(' ').pop();}else w.hidden=true;}
 
 /* ---- trang thống kê của học sinh ---- */
+
+function newYear(){if(!confirm('Bắt đầu năm học mới?\n\nTiến độ bài học, bài code, thời gian học sẽ về 0. Kết quả năm cũ được lưu tóm tắt lại. Nên gửi kết quả cho thầy cô trước.'))return;
+  const st=calcStats(S);S.years=S.years||[];S.years.push({yl:yearLabel(st.lastSeen||Date.now()),days:st.nDays,lessons:st.lessons,ex:st.ex,facc:st.facc,xp:st.xp});
+  Object.assign(S,{xp:0,done:{},log:[],days:{},ds:{},solved:{},code:{},exam:{},examHist:[]});save();renderStats();}
 function renderStats(){
   cur=null;$('#bottom').hidden=true;const st=calcStats(S),p=S.profile;
   const col={'Tốt':'var(--ok)','Đạt':'var(--pri)','Chưa đạt':'var(--bad)','Chưa đủ dữ liệu':'var(--muted)'}[st.status];
@@ -2274,6 +2301,7 @@ function renderStats(){
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0">
     ${[['⏱️','Thời gian học',fmtDur(st.sec)],['📅','Số ngày học',st.nDays+' ngày'],['🔥','7 ngày qua',st.last7+'/7 ngày'],['🎯','Đúng ngay lần đầu',st.qs?st.facc+'%':'—'],['✍️','Lượt trả lời',st.ans+' ('+st.acc+'% đúng)'],['📘','Bài học xong',st.lessons+'/'+LESSONS.length],['💻','Bài code đạt',st.ex+'/'+Object.values(EX).flat().length],['🏅','Kết quả',`<span style="color:${col}">${st.status}</span>`]].map(([ic,t,v])=>`<div class="card" style="padding:12px;animation:none"><div class="muted" style="font-size:13px;font-weight:600">${ic} ${t}</div><div style="font-size:20px;font-weight:800">${v}</div></div>`).join('')}</div>
    <div class="card" style="animation:none"><h4 style="margin:0 0 8px">📅 7 ngày gần nhất của em</h4>${weekGrid(S.days,dayDetail(S),7)}</div>
+   <div class="card" style="animation:none"><h4 style="margin:0 0 8px">🗓️ Cả năm học ${yearLabel()}</h4>${yearCal(makeReport().y)}${yearsHist(S.years)}<div class="row" style="margin-top:8px"><button type="button" id="newYear">🔄 Bắt đầu năm học mới</button></div></div>
    <div class="card" style="animation:none"><h4 style="margin:0 0 8px">Số phút học mỗi ngày (30 ngày gần nhất)</h4><div style="display:flex;gap:3px;align-items:flex-end;height:120px">${bars}</div></div>
    <p class="muted" style="font-size:13.5px">Kết quả tính theo tỉ lệ <b>đúng ngay lần đầu</b> (cần làm ít nhất 15 câu): ≥ 85% là <b>Tốt</b>, ≥ 65% là <b>Đạt</b>. Thời gian chỉ tính khi em đang thao tác trên trang.</p>
    <div class="card" style="animation:none;margin-top:12px;overflow-x:auto"><table class="tbl" style="width:100%"><tr><th>Bài học</th><th>Xong</th><th>Số câu đã làm</th><th>Đúng lần đầu</th></tr>${rows}</table></div>
@@ -2295,7 +2323,7 @@ function renderStats(){
   const msg=$('#cpMsg');
   let link='';
   $('#mk').onclick=async()=>{const b=$('#mk');b.disabled=true;b.textContent='Đang tạo…';
-    const code=await encRep2(makeReport());link=repLink(code);$('#qrBox').hidden=false;$('#qrT').textContent='Tạo lúc '+new Date().toLocaleString('vi-VN');
+    const code=await encRep2(makeReport(1));link=repLink(code);$('#qrBox').hidden=false;$('#qrT').textContent='Tạo lúc '+new Date().toLocaleString('vi-VN');
     try{$('#qr').innerHTML=await qrSvg(link);$('#qr svg').style.cssText='width:100%;height:100%';}
     catch(e){$('#qr').innerHTML='<p class="muted" style="padding:20px;font-size:14px">Không tải được công cụ vẽ QR (mất mạng?). Em bấm “Gửi qua Zalo” để gửi link kết quả.</p>';}
     b.disabled=false;b.textContent='🔄 Tạo lại mã QR';syncNow();FX.ok&&FX.ok();$('#qrBox').scrollIntoView({behavior:'smooth',block:'center'});};
@@ -2306,6 +2334,7 @@ function renderStats(){
   if($('#syncB'))$('#syncB').onclick=()=>{syncNow();msg.className='fb ok';msg.textContent='☁️ Đã gửi!';};
   $('#hm').onclick=()=>go('');$('#sw').onclick=()=>{SKEY='';try{localStorage.removeItem('cpp-vhvc-cur');}catch(e){}S=blankS();updateWho();save();renderLogin();};
   window.scrollTo(0,0);
+  bindCal($('#app'));if($('#newYear'))$('#newYear').onclick=newYear;
 }
 
 /* ---- trang giáo viên ---- */
@@ -2387,6 +2416,15 @@ function gvCompare(r,rows){
   const me=rows.find(x=>x.r.p.id===r.p.id);if(!me)return '';
   return `<h4 style="margin:12px 0 4px">So với trung bình nhóm đang xem</h4>`+Object.keys(GV_MET).map(k=>{const [t,get,fmt]=GV_MET[k];const vs=rows.map(get),a=vs.reduce((x,y)=>x+y,0)/vs.length,v=get(me),mx=Math.max(...vs,k==='facc'?100:k==='last7'?7:1);return hbar(t,v,mx,fmt(v),v>=a?'#16a34a':'#f59e0b',a);}).join('')+`<p class="muted" style="font-size:12px">Xanh = bằng hoặc hơn trung bình · cam = dưới trung bình · vạch đen = trung bình.</p>`;
 }
+
+/* xoá một học sinh (máy này + Google Sheet nếu có) */
+async function gvDelete(r){if(!confirm(`Xoá ${r.p.ten} (lớp ${r.p.lop}) khỏi danh sách?\n\nLưu ý: nếu em vẫn tiếp tục học, máy em sẽ tự gửi lại và em sẽ hiện lại.`))return;
+  const d=gvData();delete d[r.p.id];gvSave(d);
+  if(SHEET_URL&&gvGetKey()){try{const j=await (await fetch(SHEET_URL+'?key='+encodeURIComponent(gvGetKey())+'&xoa='+encodeURIComponent(r.p.id))).json();if(j&&j.error)alert('Đã xoá trên máy này. Google Sheet báo: '+j.error+'\nHãy cập nhật mã Apps Script mới (xem hướng dẫn).');}catch(e){}}
+  gvLoadedAt=Date.now();renderTeacher();}
+async function gvEndYear(){const t=prompt('KẾT THÚC NĂM HỌC: xoá toàn bộ học sinh khỏi danh sách (cả Google Sheet).\nNên bấm "Tải CSV" để lưu lại trước.\n\nGõ chữ XOA để xác nhận:');if((t||'').trim().toUpperCase()!=='XOA')return;
+  gvSave({});if(SHEET_URL&&gvGetKey()){try{const j=await (await fetch(SHEET_URL+'?key='+encodeURIComponent(gvGetKey())+'&xoahet=1')).json();if(j&&j.error)alert('Đã xoá trên máy này. Google Sheet báo: '+j.error);}catch(e){}}
+  gvLoadedAt=Date.now();renderTeacher();}
 function renderTeacher(){
   if(SHEET_URL&&!gvSessKey()){renderTeacherLogin();return;}
   cur=null;$('#bottom').hidden=true;
@@ -2409,7 +2447,7 @@ function renderTeacher(){
    ${gvCharts(rows)}
    <div class="card" style="animation:none;margin-top:12px">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">2. Bảng thống kê (${n} học sinh)</h3>
-     <div class="row" style="margin:0"><select id="fl"><option value="">Tất cả lớp</option>${lops.map(l=>`<option${l===gvLop?' selected':''}>${esc(l)}</option>`).join('')}</select><button type="button" id="csv">⬇️ Xuất Excel</button><button type="button" id="clr">🗑️</button></div></div>
+     <div class="row" style="margin:0"><select id="fl"><option value="">Tất cả lớp</option>${lops.map(l=>`<option${l===gvLop?' selected':''}>${esc(l)}</option>`).join('')}</select><button type="button" id="csv">⬇️ Xuất Excel</button><button type="button" id="clr" title="Kết thúc năm học: xoá hết học sinh">🗑️ Kết thúc năm học</button></div></div>
     ${n?`<p class="muted" style="font-size:14px">Trung bình: ${fmtDur(avg('sec'))} học · ${avg('days')} ngày · đúng lần đầu ${avg('facc')}% · ${avg('lessons')}/${LESSONS.length} bài học · ${avg('ex')}/${totalEx} bài code. Dòng <span style="color:var(--bad);font-weight:700">đỏ</span> = quá 7 ngày chưa học.</p>`:''}
     <div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:14px;white-space:nowrap"><tr>${H.map(([key,t])=>`<th data-k="${key}" style="cursor:pointer">${t}${gvSort.k===key?(gvSort.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr>
      ${rows.map(x=>{const old=Date.now()-x.last>7*864e5;return `<tr data-id="${esc(x.r.p.id)}" style="cursor:pointer;${old?'color:var(--bad)':''}"><td><b>${esc(x.ten)}</b></td><td>${esc(x.lop)}</td><td>${fmtAgo(x.last)}</td><td>${weekDots(x.r.d,x.r.dd)} ${x.last7}/7</td><td>${x.days}</td><td>${fmtDur(x.sec)}</td><td>${x.ans}</td><td>${x.facc<0?'—':x.facc+'%'}</td><td>${x.lessons}/${LESSONS.length}</td><td>${x.ex}/${totalEx}</td><td style="font-weight:700;color:${col[x.status]||'var(--muted)'}">${esc(x.status)}</td><td>${new Date(x.sent).toLocaleDateString('vi-VN')}</td></tr>`;}).join('')||`<tr><td colspan="12" class="muted">Chưa có dữ liệu. Dán mã kết quả của học sinh ở trên.</td></tr>`}</table></div>
@@ -2425,13 +2463,14 @@ function renderTeacher(){
   $('#app').querySelectorAll('[data-rid]').forEach(el=>el.onclick=()=>{const tr=$('#app').querySelector(`tr[data-id="${CSS.escape(el.dataset.rid)}"]`);if(tr)tr.click();});
   $('#app').querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{gvSort=gvSort.k===th.dataset.k?{k:th.dataset.k,dir:-gvSort.dir}:{k:th.dataset.k,dir:1};renderTeacher();});
   $('#app').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>{const r=d[tr.dataset.id];let bars='';for(let i=29;i>=0;i--){const dd=new Date(Date.now()-i*864e5),m=Math.round(((r.d||{})[dayKey(dd)]||0)/60);bars+=`<div title="${dd.getDate()}/${dd.getMonth()+1}: ${m} phút" style="flex:1;height:${Math.min(80,m*2)}px;min-height:2px;background:${m?'var(--pri)':'var(--line)'};border-radius:3px"></div>`;}
-    $('#det').innerHTML=`<div class="panel" style="margin-top:12px"><h4>${esc(r.p.ten)} · ${esc(r.p.lop)} · ${esc(r.p.truong||'')}</h4><h4 style="margin:10px 0 4px">📅 7 ngày gần nhất</h4>${weekGrid(r.d,r.dd,7)}<h4 style="margin:12px 0 4px">📣 Gợi ý đôn đốc</h4>${nudge(r)}${(r.wr||[]).length?`<h4 style="margin:12px 0 4px">❌ Câu em sai nhiều nhất</h4><table class="tbl" style="width:100%;font-size:14px"><tr><th>Câu hỏi</th><th>Số lần sai</th><th>Số lần làm</th></tr>${r.wr.map(w=>`<tr><td>${cardName(w[0],w[1])}</td><td style="color:var(--bad);font-weight:700">${w[2]}</td><td>${w[3]}</td></tr>`).join('')}</table>`:''}${(r.xh||[]).length?`<p style="font-size:14px;margin-top:8px">📝 Thi thử: ${r.xh.map(x=>`<b>${x[0]}/20</b> (${new Date(x[1]).toLocaleDateString('vi-VN')})`).join(' · ')}</p>`:''}${gvCompare(r,rows)}<p class="muted" style="font-size:13px;margin:4px 0">Số phút học mỗi ngày, 30 ngày gần nhất:</p><div style="display:flex;gap:2px;align-items:flex-end;height:84px">${bars}</div>
+    $('#det').innerHTML=`<div class="panel" style="margin-top:12px"><h4>${esc(r.p.ten)} · ${esc(r.p.lop)} · ${esc(r.p.truong||'')}</h4><h4 style="margin:10px 0 4px">📅 7 ngày gần nhất</h4>${weekGrid(r.d,r.dd,7)}<h4 style="margin:12px 0 4px">🗓️ Cả năm học ${esc(r.yl||yearLabel())}</h4>${yearCal(r.y,r.d,r.dd)}${yearsHist(r.yrs)}<h4 style="margin:12px 0 4px">📣 Gợi ý đôn đốc</h4>${nudge(r)}${(r.wr||[]).length?`<h4 style="margin:12px 0 4px">❌ Câu em sai nhiều nhất</h4><table class="tbl" style="width:100%;font-size:14px"><tr><th>Câu hỏi</th><th>Số lần sai</th><th>Số lần làm</th></tr>${r.wr.map(w=>`<tr><td>${cardName(w[0],w[1])}</td><td style="color:var(--bad);font-weight:700">${w[2]}</td><td>${w[3]}</td></tr>`).join('')}</table>`:''}${(r.xh||[]).length?`<p style="font-size:14px;margin-top:8px">📝 Thi thử: ${r.xh.map(x=>`<b>${x[0]}/20</b> (${new Date(x[1]).toLocaleDateString('vi-VN')})`).join(' · ')}</p>`:''}${gvCompare(r,rows)}<p class="muted" style="font-size:13px;margin:4px 0">Số phút học mỗi ngày, 30 ngày gần nhất:</p><div style="display:flex;gap:2px;align-items:flex-end;height:84px">${bars}</div>
      <table class="tbl" style="width:100%;font-size:14px;margin-top:10px"><tr><th>Bài học</th><th>Xong</th><th>Số câu</th><th>Đúng lần đầu</th></tr>${LESSONS.map((l,i)=>{const pp=(r.per||{})[l.id];return `<tr><td>${i+1}. ${esc(l.title)}</td><td>${(r.L||[]).includes(l.id)?'✅':'—'}</td><td>${pp?pp[1]:0}</td><td>${pp?Math.round(pp[0]*100/pp[1])+'%':'—'}</td></tr>`;}).join('')}</table>
-     <p style="font-size:14px">Bài code đã đạt: ${(r.E||[]).length?(r.E||[]).map(id=>{const e=Object.values(EX).flat().find(x=>x.id===id);return e?esc(e.h.replace(/^✍️ (Bài tập( thi thử)?: )?/,'')):id;}).join(', '):'chưa có'}</p></div>`;$('#det').scrollIntoView({behavior:'smooth'});});
+     <p style="font-size:14px">Bài code đã đạt: ${(r.E||[]).length?(r.E||[]).map(id=>{const e=Object.values(EX).flat().find(x=>x.id===id);return e?esc(e.h.replace(/^✍️ (Bài tập( thi thử)?: )?/,'')):id;}).join(', '):'chưa có'}</p></div>`;$('#det').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:10px"><button type="button" id="delOne" style="color:var(--bad)">🗑️ Xoá học sinh này khỏi danh sách</button></div>`);bindCal($('#det'));
+    $('#delOne').onclick=()=>gvDelete(r);$('#det').scrollIntoView({behavior:'smooth'});});
   $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const lines=[['Họ tên','Lớp','Trường','Học lần cuối','Số ngày học (7 ngày qua)','Tổng số ngày học','Tổng thời gian (phút)','Lượt trả lời','Tỉ lệ đúng lần đầu (%)','Bài học xong','Bài code đạt','Kết quả','Ngày gửi'].map(q).join(',')];
     rows.forEach(x=>lines.push([x.ten,x.lop,x.r.p.truong||'',x.last?new Date(x.last).toLocaleDateString('vi-VN'):'chưa học',x.last7,x.days,Math.round(x.sec/60),x.ans,x.facc<0?'':x.facc,x.lessons,x.ex,x.status,new Date(x.sent).toLocaleDateString('vi-VN')].map(q).join(',')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='MrLuongCpp-thong-ke-hoc-sinh-'+today()+'.csv';a.click();};
-  $('#clr').onclick=()=>{if(confirm('Xoá toàn bộ dữ liệu học sinh đã nhận trên máy này?')){gvSave({});renderTeacher();}};
+  $('#clr').onclick=()=>gvEndYear();
   $('#hm').onclick=()=>go('');window.scrollTo(0,0);
 }
 

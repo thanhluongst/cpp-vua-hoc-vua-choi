@@ -38,3 +38,13 @@ Dán link vào giữa hai dấu nháy, rồi đưa bản mới lên GitHub. Th�
 - **Thời gian học** chỉ được tính khi trang đang mở và học sinh có thao tác trong 90 giây gần nhất. Mở trang rồi bỏ đó thì không được tính.
 - **Kết quả** được tính theo tỉ lệ *đúng ngay lần đầu* trên các câu hỏi và bài tập, cần làm ít nhất 15 câu: từ 85% trở lên là **Tốt**, từ 65% là **Đạt**, dưới 65% là **Chưa đạt**.
 - Dữ liệu gốc nằm trên trình duyệt của học sinh. Nếu em xoá dữ liệu trình duyệt hoặc đổi máy thì sẽ bắt đầu lại từ đầu, nhưng các lần đã gửi lên Sheet vẫn còn.
+
+## Cập nhật (12/2026): xoá học sinh và kết thúc năm học
+
+Để nút **🗑️ Xoá học sinh này** và **🗑️ Kết thúc năm học** xoá được cả trên Google Sheet:
+
+1. Mở Google Sheet → **Tiện ích mở rộng → Apps Script**.
+2. Dán đè toàn bộ nội dung file `google-apps-script.js` mới. **Giữ nguyên dòng `MAT_KHAU`** của thầy cô.
+3. Bấm **Triển khai → Quản lý triển khai → ✏️ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai**. Đường link giữ nguyên.
+
+Khi bấm "Kết thúc năm học", dữ liệu cũ được **chép sang một trang lưu trữ** (tên `LuuTru ngày-giờ`) rồi mới xoá, nên không bị mất.
