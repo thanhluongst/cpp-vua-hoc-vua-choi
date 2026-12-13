@@ -190,6 +190,8 @@ input[type=number]{width:80px}
 footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-height:1.7}
 .copy{max-width:860px;margin:10px auto 0;padding:14px 16px 110px;text-align:center;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line)}
 .copy b{color:var(--ink)}
+.donate{display:inline}.donate summary{display:inline;cursor:pointer;color:var(--pri);font-weight:700;list-style:none}.donate summary::-webkit-details-marker{display:none}
+.donate .dn{max-width:300px;margin:8px auto 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}.donate img{display:block;width:180px;margin:0 auto 6px;border-radius:10px}.donate p{margin:4px 0;font-size:13px}
 .wrap{padding-bottom:30px!important}
 .ed{width:100%;min-height:260px;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.55;background:var(--code);color:var(--code-ink);border:2px solid var(--line);border-radius:14px;padding:12px;tab-size:4;resize:vertical;white-space:pre;overflow:auto}
 .ed:focus{outline:none;border-color:var(--pri)}
@@ -250,7 +252,7 @@ footer{color:var(--muted);text-align:center;font-size:14px;margin-top:30px;line-
   <span class="badge14" title="Mọi code chuẩn C++14 / C++17">C++14/17</span><button type="button" class="snd" id="snd" aria-label="Bật/tắt âm thanh">🔊</button><a class="pill" id="who" href="#thongke" hidden style="text-decoration:none"></a><span class="pill" id="xp">⭐ 0 XP</span>
 </div></header>
 <main class="wrap" id="app"></main>
-<div class="copy" id="copy">© 2026 <b>Nguyễn Thanh Lương</b> — Giáo viên Trường THCS Nhơn Mỹ, TP. Cần Thơ · ĐT/Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a><br>Bản quyền nội dung thuộc tác giả. Vui lòng ghi rõ nguồn khi chia sẻ.<br><a href="#giaovien">👩‍🏫 Trang giáo viên (xem thống kê học sinh)</a></div>
+<div class="copy" id="copy">© 2026 <b>Nguyễn Thanh Lương</b> — Giáo viên Trường THCS Nhơn Mỹ, TP. Cần Thơ · ĐT/Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a><br>Bản quyền nội dung thuộc tác giả. Vui lòng ghi rõ nguồn khi chia sẻ.<br><a href="#giaovien">👩‍🏫 Trang giáo viên</a> · <details class="donate" ontoggle="var i=this.querySelector('img');if(i&&!i.getAttribute('src'))i.src='ung-ho.jpg'"><summary>☕ Ủng hộ tác giả</summary><div class="dn"><img alt="Mã QR ủng hộ" onerror="this.remove()"><p>Trang học <b>miễn phí</b> cho học sinh. Nếu thấy hữu ích, thầy cô và phụ huynh có thể ủng hộ để tác giả duy trì máy chủ, giọng đọc và soạn thêm bài mới. Cảm ơn rất nhiều! 💙</p><p>Liên hệ Zalo: <a href="https://zalo.me/0907654137" target="_blank" rel="noopener">0907 654 137</a></p></div></details></div>
 <div class="mascot" id="mascot"><div class="say" id="say"></div><div class="face" id="face">🤖</div></div>
 <canvas id="confetti"></canvas>
 <div class="bottom" id="bottom" hidden><div class="bottom-in">
