@@ -378,6 +378,7 @@ function mountTracer(el,card,onEnd){
 const R=String.raw;
 const LESSONS=[
 {id:'l1',ic:'👋',title:'Chương trình đầu tiên',sub:'cout, endl và thứ tự chạy lệnh',cards:[
+ {t:'video',h:'📺 Video bài giảng: Cấu trúc chương trình C++ & thư viện bits/stdc++.h',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l1'},
  {t:'text',h:'Máy tính làm việc như một người rất… nghe lời',html:`<p>Chương trình C++ là một <b>danh sách lệnh</b>. Máy chạy <b>từ trên xuống dưới</b>, mỗi lần một lệnh, bắt đầu ở trong <code>main()</code>.</p><p>Lệnh <code>cout &lt;&lt;</code> nghĩa là “đẩy thứ này ra màn hình”. Hãy xem máy chạy từng dòng ở thẻ tiếp theo.</p>`},
  {t:'trace',h:'Chạy thử từng dòng',p:'Bấm <b>Chạy dòng tiếp ▶</b> và quan sát màn hình bên phải.',code:R`
 #include <iostream>
@@ -395,6 +396,7 @@ cout << "C";`,q:'Màn hình trông như thế nào?',opts:['A\nBC','ABC','A\nB\n
  {t:'order',h:'Ghép chương trình',p:'Chạm các khối theo đúng thứ tự để tạo chương trình in ra <code>Hello</code>.',lines:['#include <iostream>','using namespace std;','int main() {','    cout << "Hello";','    return 0;','}']}
 ]},
 {id:'l2',ic:'📦',title:'Biến — chiếc hộp nhớ',sub:'Khai báo, gán, kiểu int có giới hạn',cards:[
+ {t:'video',h:'📺 Video bài giảng: Biến: khai báo, gán, kiểu dữ liệu',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l2'},
  {t:'text',h:'Biến là một chiếc hộp có tên',html:`<p><code>int a = 5;</code> nghĩa là: tạo một hộp tên <b>a</b>, chỉ đựng <b>số nguyên</b> (int), bỏ số <b>5</b> vào.</p><p>Dấu <code>=</code> trong C++ <b>không</b> phải “bằng nhau” mà là <b>“lấy giá trị bên phải bỏ vào hộp bên trái”</b>. Vì vậy <code>a = a + 2</code> hoàn toàn hợp lệ!</p>`},
  {t:'trace',h:'Theo dõi các chiếc hộp',p:'Hộp nào vừa đổi giá trị sẽ <b>sáng vàng</b>.',code:R`
 int a = 5;
@@ -414,6 +416,7 @@ b = a;
 cout << a << " " << b;`,q:'Kết quả là gì?',opts:['8 8','8 3','3 8','3 3'],a:0,why:'Sau <code>a = b</code>, a đã là 8 — giá trị 3 bị mất! Muốn đổi chỗ cần hộp tạm: <code>t = a; a = b; b = t;</code>'}
 ]},
 {id:'l3',ic:'➗',title:'Phép chia & chia lấy dư',sub:'/ và % — bí kíp số 1 của học sinh giỏi',cards:[
+ {t:'video',h:'📺 Video bài giảng: Phép chia nguyên và chia lấy dư',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l3'},
  {t:'text',h:'Chia trong C++ có “mẹo”',html:`<p>Với hai số nguyên, <code>a / b</code> cho <b>phần nguyên</b> (bỏ phần thập phân), còn <code>a % b</code> cho <b>số dư</b>.</p><table class="tbl"><tr><th>Biểu thức</th><th>Kết quả</th></tr><tr><td><code>17 / 5</code></td></tr><tr><td><code>17 % 5</code></td></tr><tr><td><code>17.0 / 5</code></td><td>3.4</td></tr></table>`},
  {t:'lab',h:'🧪 Thí nghiệm: chia kẹo',lab:'div'},
  {t:'mcq',h:'Thử nhanh',code:R`cout << 29 / 4 << " " << 29 % 4;`,q:'In ra gì?',opts:['7 1','7.25 1','7 4','1 7'],a:0,why:'29 = 4 × 7 + 1.'},
@@ -430,6 +433,7 @@ double x = a / b;
 cout << x;`,q:'x bằng bao nhiêu?',opts:['3','3.5','4','Báo lỗi'],a:0,why:'<code>a / b</code> là chia <b>hai số nguyên</b> nên ra 3 trước, rồi mới bỏ vào x. Muốn 3.5 phải viết <code>(double)a / b</code>.'}
 ]},
 {id:'l4',ic:'🔀',title:'Rẽ nhánh if / else',sub:'Cho máy biết “nếu… thì…”',cards:[
+ {t:'video',h:'📺 Video bài giảng: Câu lệnh if / else',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l4'},
  {t:'text',h:'Ngã ba đường',html:`<p><code>if (điều kiện)</code> kiểm tra điều kiện đúng hay sai. Đúng thì làm khối lệnh của nó, sai thì nhảy sang <code>else</code>.</p><p>Trong chuỗi <code>if … else if … else</code>, máy kiểm tra <b>lần lượt từ trên xuống</b> và <b>dừng ở điều kiện đúng đầu tiên</b>.</p><p>So sánh bằng phải dùng <code>==</code> (hai dấu bằng)!</p>`},
  {t:'lab',h:'🧪 Thí nghiệm: xếp loại học lực',lab:'if'},
  {t:'trace',h:'Số chẵn hay lẻ?',code:R`
@@ -449,6 +453,7 @@ if (t > 5) cout << "B";`,q:'Còn bây giờ?',opts:['AB','A','B','BA'],a:0,why:'
  {t:'order',h:'Ghép lệnh tìm số lớn hơn',p:'Ghép để in ra số lớn hơn trong a và b.',lines:['int a = 4, b = 9;','if (a > b)','    cout << a;','else','    cout << b;']}
 ]},
 {id:'l5',ic:'🔁',title:'Vòng lặp for',sub:'Lặp lại mà không cần chép code',cards:[
+ {t:'video',h:'📺 Video bài giảng: Vòng lặp for',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l5'},
  {t:'text',h:'Ba phần của for',html:`<p><code>for (int i = 1; i &lt;= 5; i++)</code> gồm 3 phần:</p><p>① <b>Khởi tạo</b> <code>i = 1</code> (chạy 1 lần) → ② <b>Kiểm tra</b> <code>i &lt;= 5</code>, đúng thì chạy thân vòng lặp → ③ <b>Bước nhảy</b> <code>i++</code>, rồi quay lại ②.</p><p>Khi điều kiện sai, vòng lặp kết thúc.</p>`},
  {t:'trace',h:'Tính tổng 1 + 2 + … + 4',p:'Để ý thứ tự: kiểm tra → thân → tăng i → kiểm tra…',code:R`
 int s = 0;
@@ -467,6 +472,7 @@ for (int i = 2; i <= 10; ___)
     cout << i << " ";`,q:'Điền bước nhảy:',ans:['i+=2','i=i+2','i = i + 2','i += 2'],why:'Mỗi lần tăng 2: <code>i += 2</code>.'}
 ]},
 {id:'l6',ic:'⏳',title:'Vòng lặp while',sub:'Lặp khi chưa biết trước số lần',cards:[
+ {t:'video',h:'📺 Video bài giảng: while và do…while',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l6'},
  {t:'text',h:'Lặp “chừng nào còn…”',html:`<p><code>while (điều kiện) { … }</code> lặp lại <b>chừng nào điều kiện còn đúng</b>. Dùng khi không biết trước phải lặp bao nhiêu lần — ví dụ tách từng chữ số của một số.</p><p>Cẩn thận: nếu điều kiện không bao giờ sai, chương trình <b>lặp vô hạn</b>!</p>`},
  {t:'trace',h:'Tổng các chữ số',code:R`
 int n = 1234, tong = 0;
@@ -489,7 +495,39 @@ cout << a;`,run(c){let a=48,b=18;c.v={a,b};c.step(0,'a = 48, b = 18.');while(tru
  {t:'mcq',h:'Lặp vô hạn?',code:R`int i = 1;
 while (i != 10) i += 2;`,q:'Vòng lặp này chạy bao nhiêu lần?',opts:['Vô hạn','5 lần','4 lần','10 lần'],a:0,why:'i = 1, 3, 5, 7, 9, 11, … luôn lẻ, <b>không bao giờ</b> bằng 10. Dùng <code>i &lt; 10</code> sẽ an toàn hơn.'}
 ]},
+{id:'d1',ic:'🔎',title:'Đọc hiểu & phân tích đề bài',sub:'Gắn nhãn dữ liệu vào, yêu cầu, giới hạn · làm tay trước khi code',cards:[
+ {t:'video',h:'📺 Video bài giảng: 5 bước đọc đề',p:'Xem video của Mr. Lương. Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'d1'},
+ {t:'text',h:'5 bước đọc đề (dán lên bàn học!)',html:`<ol style="font-size:17px;line-height:1.9;padding-left:22px">
+  <li><b>Đọc lướt</b> câu chuyện, đừng sợ đề dài.</li>
+  <li>Tô <b style="color:#2563eb">📥 Dữ liệu vào</b>: đề cho mình những gì?</li>
+  <li>Tô <b style="color:#16a34a">🎯 Yêu cầu</b>: đề hỏi gì, in ra gì?</li>
+  <li>Tô <b style="color:#d97706">📏 Giới hạn</b>: số lớn cỡ nào → chọn <code>int</code> hay <code>long long</code>, chọn cách làm kịp giờ.</li>
+  <li><b>Làm tay ví dụ</b> bằng giấy bút, rồi mới <b>dịch sang code</b>.</li></ol>
+  <p class="muted">Phần <b style="color:#6b7280">💬 Chuyện kể</b> (trời nắng, cửa hàng mở cửa…) chỉ để đề sinh động, <b>không cần đưa vào code</b>.</p>`},
+ {t:'analyze',h:'🔎 Phân tích đề: Mua vở',story:`Đầu năm học, mẹ cho An [[m đồng|in]] để mua vở. Mỗi quyển vở có giá [[a đồng|in]]. [[Cửa hàng sách gần trường mở cửa từ 7 giờ sáng.|x]] Hỏi An mua được [[nhiều nhất bao nhiêu quyển vở|out]] và [[còn thừa bao nhiêu tiền|out]]?\nGiới hạn: [[1 ≤ a ≤ m ≤ 10⁹|lim]].`,
+  steps:[{t:'num',q:'Làm tay: m = 50000, a = 7000. An mua được mấy quyển?',a:7,why:'7 quyển × 7000 = 49000 ≤ 50000, mua quyển thứ 8 thì thiếu tiền.'},
+   {t:'num',q:'Vẫn ví dụ đó, An còn thừa bao nhiêu tiền?',a:1000,why:'50000 − 49000 = 1000.'},
+   {t:'mcq',q:'Hai kết quả trên ứng với phép toán nào trong C++?',opts:['<code>m / a</code> và <code>m % a</code>','<code>m - a</code> và <code>m + a</code>','<code>a / m</code> và <code>a % m</code>','<code>m * a</code>'],a:0,why:'"Được mấy phần" là chia nguyên <code>/</code>; "còn thừa" là chia lấy dư <code>%</code>.'},
+   {t:'mcq',q:'m ≤ 10⁹ thì khai báo kiểu gì?',opts:['<code>int</code> là đủ (tới khoảng 2·10⁹)','Bắt buộc <code>double</code>','<code>char</code>','<code>bool</code>'],a:0,why:'10⁹ vẫn nằm trong giới hạn của <code>int</code>, và ở đây không có phép nhân làm số lớn thêm.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">int m, a;            // 📥 dữ liệu vào\ncin >> m >> a;\ncout << m / a << " "  // 🎯 số quyển\n     << m % a;        // 🎯 tiền thừa</pre>'}]},
+ {t:'analyze',h:'🔎 Phân tích đề: Xe đưa đón',story:`Trường tổ chức cho [[n học sinh|in]] đi tham quan. Mỗi xe chở được tối đa [[k học sinh|in]]. [[Các bạn rất háo hức, ai cũng mang theo nước uống.|x]] Hỏi cần thuê [[ít nhất bao nhiêu xe|out]] để chở hết học sinh?\nGiới hạn: [[1 ≤ n, k ≤ 2·10⁹|lim]].`,
+  steps:[{t:'num',q:'Làm tay: n = 45, k = 16. Cần mấy xe?',a:3,why:'2 xe chở 32 bạn, còn 13 bạn nên cần thêm 1 xe: 3 xe.'},
+   {t:'num',q:'Làm tay: n = 32, k = 16. Cần mấy xe?',a:2,why:'Vừa đủ 2 xe, không thừa ai.'},
+   {t:'mcq',q:'Công thức nào đúng cho <b>cả hai</b> ví dụ trên?',opts:['<code>n / k</code>','<code>n / k + 1</code>','<code>(n + k - 1) / k</code>','<code>n % k</code>'],a:2,why:'<code>n / k</code> thiếu xe khi còn dư (45 → 2). <code>n / k + 1</code> thừa xe khi chia hết (32 → 3). <code>(n + k − 1) / k</code> là chia <b>làm tròn lên</b>, đúng cả hai.'},
+   {t:'mcq',q:'n = k = 2·10⁹ thì n + k − 1 gần 4·10⁹. Nên khai báo kiểu gì?',opts:['<code>int</code>','<code>long long</code>','<code>double</code>','Kiểu nào cũng được'],a:1,why:'4·10⁹ vượt giới hạn <code>int</code> (2 147 483 647) → bị tràn, ra số âm. Đọc kỹ giới hạn → dùng <code>long long</code>.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">long long n, k;               // 📏 giới hạn lớn\ncin >> n >> k;\ncout << (n + k - 1) / k;      // 🎯 chia làm tròn lên</pre>'}]},
+ {t:'analyze',h:'🔎 Phân tích đề: Ngày nắng nóng',story:`Bạn Bình ghi lại nhiệt độ trong [[n ngày|in]] liên tiếp, ngày thứ i có nhiệt độ [[tᵢ độ|in]]. [[Mùa hè năm nay oi bức, Bình rất thích ăn kem.|x]] Một ngày được gọi là nắng nóng nếu [[nhiệt độ lớn hơn 30 độ|out]]. Hãy [[đếm số ngày nắng nóng|out]].\nGiới hạn: [[1 ≤ n ≤ 10⁵|lim]], [[0 ≤ tᵢ ≤ 50|lim]].`,
+  steps:[{t:'num',q:'Làm tay với n = 5, nhiệt độ: 28 31 30 35 33. Có mấy ngày nắng nóng?',a:3,why:'31, 35, 33 lớn hơn 30. Ngày 30 độ <b>không</b> tính vì "lớn hơn" chứ không phải "lớn hơn hoặc bằng".'},
+   {t:'mcq',q:'"Lớn hơn 30" viết trong C++ là?',opts:['<code>t &gt; 30</code>','<code>t &gt;= 30</code>','<code>t &lt; 30</code>','<code>t == 30</code>'],a:0,why:'Đọc kỹ từng chữ: "lớn hơn" là <code>&gt;</code>, "không nhỏ hơn" mới là <code>&gt;=</code>.'},
+   {t:'mcq',q:'Cấu trúc chương trình nào phù hợp?',opts:['Một vòng <code>for</code> đọc từng t, gặp <code>t &gt; 30</code> thì <code>dem++</code>','Chỉ cần một câu <code>if</code>','Hai vòng for lồng nhau','Không cần vòng lặp'],a:0,why:'Có n số → một vòng lặp đọc lần lượt; mỗi số kiểm tra một lần.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">int n, t, dem = 0;\ncin >> n;                      // 📥 số ngày\nfor (int i = 1; i <= n; i++) {\n    cin >> t;                  // 📥 nhiệt độ ngày i\n    if (t > 30) dem++;         // 🎯 ngày nắng nóng\n}\ncout << dem;</pre>'}]},
+ {t:'analyze',h:'🔎 Phân tích đề: Bạn cao nhất',story:`Lớp có [[n bạn|in]] xếp thành một hàng, bạn thứ i cao [[hᵢ cm|in]]. [[Sáng nay cả lớp tập thể dục giữa giờ dưới sân trường.|x]] Thầy muốn biết [[chiều cao lớn nhất|out]] và [[vị trí của bạn đầu tiên có chiều cao đó|out]].\nGiới hạn: [[1 ≤ n ≤ 1000|lim]], [[100 ≤ hᵢ ≤ 200|lim]].`,
+  steps:[{t:'num',q:'Làm tay: n = 4, chiều cao: 150 162 158 162. In ra hai số (cách nhau một dấu cách)?',a:'162 2',why:'Cao nhất 162; bạn <b>đầu tiên</b> cao 162 đứng ở vị trí 2.'},
+   {t:'mcq',q:'Muốn giữ vị trí <b>đầu tiên</b>, cập nhật khi nào?',opts:['<code>if (h &gt; mx)</code>','<code>if (h &gt;= mx)</code>','<code>if (h == mx)</code>','<code>if (h &lt; mx)</code>'],a:0,why:'Dùng <code>&gt;</code>: gặp bạn cao bằng sau đó thì không cập nhật, nên giữ được vị trí đầu tiên. Dùng <code>&gt;=</code> sẽ ra vị trí cuối cùng.'},
+   {t:'code',html:'<pre class="code" style="padding:10px 14px">int n, h, mx = 0, vt = 0;\ncin >> n;\nfor (int i = 1; i <= n; i++) {\n    cin >> h;\n    if (h > mx) { mx = h; vt = i; }   // 🎯 lần đầu gặp lớn hơn\n}\ncout << mx << " " << vt;</pre>'}]}
+]},
 {id:'l7',ic:'🗄️',title:'Mảng',sub:'Một dãy hộp đánh số từ 0',cards:[
+ {t:'video',h:'📺 Video bài giảng: Mảng một chiều',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l7'},
  {t:'text',h:'Dãy hộp liền nhau',html:`<p><code>int a[5];</code> tạo <b>5 hộp</b> liền nhau tên a, đánh số <b>từ 0 đến 4</b> (không phải 1 đến 5!).</p><p><code>a[2]</code> là hộp thứ <b>ba</b>. Truy cập <code>a[5]</code> là đi ra ngoài mảng — lỗi rất nguy hiểm vì máy <b>không báo</b>!</p>`},
  {t:'lab',h:'🧪 Thí nghiệm: con trỏ chỉ số',lab:'arr'},
  {t:'trace',h:'Tìm số lớn nhất',code:R`
@@ -508,6 +546,7 @@ for (int i = 1; i <= 5; i++)
     cout << a[i] << " ";`,q:'Đoạn code có vấn đề gì?',opts:['Bỏ sót a[0] và đọc ra ngoài a[5]','In ngược mảng','Không có lỗi gì','Thiếu dấu chấm phẩy'],a:0,why:'Mảng 5 phần tử có chỉ số 0..4. Đúng phải là <code>for (int i = 0; i &lt; 5; i++)</code>.'}
 ]},
 {id:'l8',ic:'🧰',title:'Hàm',sub:'Đóng gói lệnh, gọi lại nhiều lần',cards:[
+ {t:'video',h:'📺 Video bài giảng: Hàm — chia nhỏ chương trình',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l8'},
  {t:'text',h:'Hàm như một cỗ máy nhỏ',html:`<p>Hàm nhận <b>đầu vào</b> (tham số), xử lý, rồi <code>return</code> <b>kết quả</b>.</p><p>Mỗi lần gọi hàm, máy mở một <b>“phòng làm việc” riêng</b> (khung bộ nhớ). Biến trong phòng đó biến mất khi hàm kết thúc.</p>`},
  {t:'trace',h:'Gọi hàm bình phương',p:'Quan sát “phòng làm việc” của hàm mở ra rồi đóng lại.',code:R`
 int binhPhuong(int x) {
@@ -533,6 +572,7 @@ int main() { cout << f(f(1, 2), 3); }`,q:'In ra gì?',opts:['123','33','15','120
 int main() { int x = 1, y = 2; doi(x, y); cout << x << y; }`,q:'In ra gì?',opts:['12','21','11','22'],a:0,why:'Hàm chỉ đổi <b>bản sao</b>. Muốn đổi thật cần <code>void doi(int &amp;a, int &amp;b)</code>.'}
 ]},
 {id:'l9',ic:'📏',title:'vector — mảng co giãn',sub:'push_back, pop_back, size, duyệt vector',cards:[
+ {t:'video',h:'📺 Video bài giảng: vector — mảng co giãn',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l9'},
  {t:'text',h:'Mảng biết tự lớn lên',html:`<p>Mảng thường phải khai báo trước số phần tử. <code>vector</code> thì <b>tự co giãn</b>: thêm vào cuối bằng <code>push_back</code>, bỏ phần tử cuối bằng <code>pop_back</code>, hỏi số phần tử bằng <code>size()</code>.</p><p>Cần <code>#include &lt;vector&gt;</code>. Chỉ số vẫn đếm <b>từ 0</b> như mảng.</p>`},
  {t:'trace',h:'vector lớn dần lên',code:R`
 vector<int> v;
@@ -558,6 +598,7 @@ cout << dem;`,run(c){const a=[3,8,6,5];c.v.v={T:'vector',a};c.step(0,'vector có
 v.___(10);   // thêm 10 vào cuối`,q:'Điền tên hàm:',ans:['push_back'],why:'<code>push_back</code> = đẩy vào cuối.'}
 ]},
 {id:'l10',ic:'👫',title:'pair — cặp đôi',sub:'first, second, sắp xếp cặp',cards:[
+ {t:'video',h:'📺 Video bài giảng: pair — cặp đôi',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l10'},
  {t:'text',h:'Gói hai giá trị làm một',html:`<p><code>pair&lt;string, int&gt; p = {"An", 9};</code> gói <b>hai giá trị</b> (có thể khác kiểu) vào một biến. Lấy ra bằng <code>p.first</code> và <code>p.second</code>.</p><p>So sánh hai pair: so <b>first</b> trước, nếu bằng nhau mới so <b>second</b>. Nhờ vậy <code>sort</code> một vector pair rất tiện.</p>`},
  {t:'trace',h:'Làm việc với pair',code:R`
 pair<string, int> p = {"An", 7};
@@ -575,6 +616,7 @@ cout << v[0].second << " " << v[1].second;`,run(c){const P=(f,s)=>({T:'pair',f,s
 cout << v[1].first + v[0].second;`,q:'In ra gì?',opts:['6','8','5','3'],a:0,why:'v[1].first = 2, v[0].second = 4 → 6.'}
 ]},
 {id:'l11',ic:'🎯',title:'set — tập hợp',sub:'Tự sắp xếp, không trùng lặp',cards:[
+ {t:'video',h:'📺 Video bài giảng: set — tập hợp',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l11'},
  {t:'text',h:'Hộp tự dọn dẹp',html:`<p><code>set</code> là tập hợp: phần tử <b>không bao giờ trùng nhau</b> và <b>luôn được sắp xếp tăng dần</b>.</p><p><code>insert(x)</code> thêm, <code>erase(x)</code> xoá, <code>count(x)</code> hỏi có x không (1 hoặc 0). Cần <code>#include &lt;set&gt;</code>.</p>`},
  {t:'trace',h:'Thêm vào set',code:R`
 set<int> s;
@@ -592,6 +634,7 @@ cout << s.size();`,q:'In ra gì?',opts:['3','6','2','4'],a:0,why:'Chỉ còn {1,
 for (int x : s) cout << x << " ";`,q:'In ra gì?',opts:['3 7 9 ','7 3 9 ','7 3 9 3 ','9 7 3 '],a:0,mono:1,why:'set luôn duyệt theo thứ tự <b>tăng dần</b> và bỏ số 3 trùng.'}
 ]},
 {id:'l12',ic:'🗺️',title:'map — từ điển',sub:'Khoá → giá trị, đếm tần suất',cards:[
+ {t:'video',h:'📺 Video bài giảng: map — từ điển',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l12'},
  {t:'text',h:'Tra từ điển',html:`<p><code>map&lt;string, int&gt; m;</code> lưu các cặp <b>khoá → giá trị</b>, giống từ điển: tra khoá ra giá trị. Khoá không trùng và được <b>sắp xếp tăng dần</b>.</p><p><code>m["An"] = 9;</code> gán. Đặc biệt: truy cập một khoá <b>chưa có</b> bằng <code>m[k]</code> sẽ tự tạo khoá đó với giá trị <b>0</b> — rất tiện để đếm!</p>`},
  {t:'trace',h:'Đếm số lần xuất hiện',p:'Bài toán kinh điển: đếm tần suất bằng map.',code:R`
 vector<int> v = {4, 1, 4, 4, 1};
@@ -610,6 +653,7 @@ for (auto p : m) cout << p.first << p.second;`,q:'In ra gì?',opts:['a2b3c1','c1
  {t:'fill',h:'Kiểm tra khoá có tồn tại',code:R`if (m.___("Lan")) cout << "Co";`,q:'Điền hàm kiểm tra mà không tự tạo khoá mới:',ans:['count','find'],why:'<code>m.count(k)</code> trả 1 nếu có, 0 nếu không, và <b>không</b> tạo khoá mới như <code>m[k]</code>.'}
 ]},
 {id:'l13',ic:'🔢',title:'Hàm kiểm tra số',sub:'Số nguyên tố, chính phương, hoàn hảo',cards:[
+ {t:'video',h:'📺 Video bài giảng: Hàm kiểm tra số: nguyên tố, chính phương, hoàn hảo',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l13'},
  {t:'text',h:'Viết hàm trả về đúng / sai',html:`<p>Đề thi HSG rất hay hỏi “đếm / in / xoá các số nguyên tố, số chính phương, số hoàn hảo…”. Cách làm chuẩn: viết <b>một hàm <code>bool</code></b> kiểm tra một số, rồi gọi hàm đó trong vòng lặp.</p><table class="tbl"><tr><th>Loại số</th><th>Định nghĩa</th><th>Ví dụ</th></tr><tr><td>Nguyên tố</td><td>&gt; 1, chỉ chia hết cho 1 và chính nó</td></tr><tr><td>Chính phương</td><td>Bằng bình phương một số nguyên</td></tr><tr><td>Hoàn hảo</td><td>Bằng tổng các ước nhỏ hơn nó</td><td>6 = 1+2+3, 28</td></tr></table>`},
  {t:'trace',h:'Kiểm tra số nguyên tố — chỉ cần thử đến √n',p:'Nếu n có ước thì luôn có một ước ≤ √n. Nhờ vậy kiểm tra n = 1 000 000 007 chỉ mất khoảng 31 623 phép thử thay vì 1 tỉ.',code:R`
 bool laNT(int n) {
@@ -639,6 +683,7 @@ cout << d;`,q:'In ra gì?',opts:['4','3','2','5'],a:0,why:'1, 16, 25, 0 đều l
  {t:'mcq',h:'Bẫy số nguyên tố',code:R`cout << laNT(1) << laNT(2) << laNT(9);`,q:'In ra gì?',opts:['010','110','011','111'],a:0,why:'1 <b>không</b> là số nguyên tố, 2 là số nguyên tố chẵn duy nhất, 9 = 3×3.'}
 ]},
 {id:'l14',ic:'🔟',title:'Xử lý chữ số',sub:'Tổng chữ số, đảo số, đối xứng, xoá chữ số',cards:[
+ {t:'video',h:'📺 Video bài giảng: Xử lý chữ số',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l14'},
  {t:'text',h:'Hai “phép thần”: % 10 và / 10',html:`<p>Mọi bài chữ số đều dùng vòng lặp:</p><p><code>while (n &gt; 0) { d = n % 10; … ; n /= 10; }</code></p><p><code>d = n % 10</code> lấy chữ số cuối, <code>n /= 10</code> bỏ chữ số cuối. Dùng <code>long long</code> nếu số có thể lớn.</p>`},
  {t:'trace',h:'Đảo số & kiểm tra số đối xứng',code:R`
 int n = 1221, x = n, dao = 0;
@@ -671,6 +716,7 @@ cout << dem;`,q:'Số 0 có mấy chữ số theo đoạn code này?',opts:['0 �
 }`,q:'Điền biểu thức cập nhật dao:',ans:['dao*10+x%10','dao * 10 + x % 10'],why:'Dịch dao sang trái một hàng rồi thêm chữ số cuối của x.'}
 ]},
 {id:'l15',ic:'📶',title:'Sắp xếp',sub:'Hai số, nổi bọt, sort tăng / giảm',cards:[
+ {t:'video',h:'📺 Video bài giảng: Sắp xếp',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l15'},
  {t:'trace',h:'Sắp xếp hai số',code:R`
 int a = 8, b = 3;
 if (a > b) {
@@ -704,6 +750,7 @@ sort(a, a + 4, cmp);
 cout << a[0] << " " << a[3];`,q:'Xếp theo chữ số hàng đơn vị tăng dần. In ra gì?',opts:['31 47','12 47','31 25','25 12'],a:0,why:'Chữ số cuối: 31→1, 12→2, 25→5, 47→7. Đầu là 31, cuối là 47.'}
 ]},
 {id:'l16',ic:'📂',title:'Đọc / ghi file khi đi thi',sub:'freopen, ifstream — bắt buộc phải thuộc',cards:[
+ {t:'video',h:'📺 Video bài giảng: Đọc / ghi file khi đi thi',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l16'},
  {t:'text',h:'Vì sao phải đọc file?',html:`<p>Ở kỳ thi HSG, máy chấm <b>không gõ bàn phím</b>. Nó tạo file vào (ví dụ <code>BAI1.INP</code>), chạy chương trình của em, rồi đọc file ra (<code>BAI1.OUT</code>) để so đáp án.</p><p>Sai tên file, sai đuôi, quên đọc file → <b>0 điểm cả bài</b> dù thuật toán đúng! Luôn đọc kỹ đề: tên file, viết hoa hay thường.</p>`},
  {t:'text',h:'Khung chương trình chuẩn (thuộc lòng!)',html:`${codeBlock(`#include <bits/stdc++.h>
 using namespace std;
@@ -750,6 +797,7 @@ for (int i = 0; i < n; i++) {
 for (int x : kq) cout << x << " ";`,run(c){c.step(1,'Mở file vào / ra.');c.v.n=6;c.step(2,'n = 6.');c.v.kq={T:'vector',a:[]};c.step(3,'vector kq chứa các số được giữ lại.');const P=x=>{if(x<2)return false;for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true;};[4,7,9,11,15,2].forEach(x=>{c.v.x=x;c.step(5,`Đọc x = ${x}.`);const nt=P(x);if(!nt)c.v.kq.a.push(x);c.step(6,`${x} ${nt?'là số nguyên tố → <b>xoá</b> (không cho vào kq)':'không nguyên tố → <b>giữ</b>'}.`,{hi:nt?null:{kq:c.v.kq.a.length-1}});});delete c.v.x;c.out('4 9 15 ');c.step(8,'Ghi kết quả: 4 9 15. “Xoá” trong đề thường làm bằng cách <b>chép những phần tử được giữ</b> sang dãy mới.');}}
 ]},
 {id:'l17',ic:'⏱️',title:'Độ phức tạp thuật toán',sub:'O(1), O(log n), O(n), O(n²) — chọn thuật toán kịp giờ',cards:[
+ {t:'video',h:'📺 Video bài giảng: Độ phức tạp thuật toán',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'l17'},
  {t:'text',h:'Chương trình chạy có kịp không?',html:`<p>Máy chấm thường cho mỗi test <b>1 giây</b>. Một máy tính làm được khoảng <b>10⁸ (100 triệu) phép tính mỗi giây</b>.</p><p><b>Độ phức tạp</b> cho biết số phép tính tăng thế nào khi dữ liệu n lớn lên. Ta chỉ quan tâm phần tăng nhanh nhất và bỏ hằng số: 3n + 5 → <b>O(n)</b>.</p><table class="tbl"><tr><th>Kiểu</th><th>Thường gặp ở</th></tr><tr><td>O(1)</td><td>Công thức tính thẳng: tổng 1..n = n(n+1)/2</td></tr><tr><td>O(log n)</td><td>Chia đôi: tìm kiếm nhị phân, đếm chữ số</td></tr><tr><td>O(√n)</td><td>Kiểm tra nguyên tố đến √n</td></tr><tr><td>O(n)</td><td>Một vòng lặp duyệt mảng</td></tr><tr><td>O(n log n)</td><td>sort</td></tr><tr><td>O(n²)</td><td>Hai vòng lặp lồng nhau, bubble sort</td></tr></table>`},
  {t:'lab',h:'🧪 Thí nghiệm: đua các độ phức tạp',lab:'bigO'},
  {t:'trace',h:'Tìm kiếm tuần tự vs nhị phân',p:'Tìm số 23 trong mảng đã sắp xếp. Đếm xem mỗi cách cần bao nhiêu bước.',code:R`
@@ -1023,6 +1071,7 @@ cout << diem;`,q:'Chương trình này thế nào?',opts:['Báo lỗi: diem chư
 cout << x;`,q:'In ra gì?',opts:['5','100','5100','Báo lỗi'],a:0,why:'Mọi thứ sau <code>//</code> là <b>chú thích</b>, máy bỏ qua hoàn toàn.'}
 ]},
 {id:'n2',ic:'🧮',title:'Các phép toán',sub:'Cộng trừ nhân chia, chia dư, lũy thừa, phần trăm',cards:[
+ {t:'video',h:'📺 Video bài giảng: Các phép toán trong C++',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'n2'},
  {t:'text',h:'5 phép toán số học',html:`<table class="tbl"><tr><th>Phép</th><th>Ký hiệu</th><th>Ví dụ</th><th>Kết quả</th></tr>
  <tr><td>Cộng</td><td><code>+</code></td><td><code>17 + 5</code></td></tr>
  <tr><td>Trừ</td><td><code>-</code></td><td><code>17 - 5</code></td></tr>
@@ -1064,6 +1113,7 @@ x--;
 cout << x;`,q:'In ra gì?',opts:['15','16','13','10'],a:0,why:'5 → 8 → 16 → 15.'}
 ]},
 {id:'n3',ic:'⚖️',title:'So sánh & logic',sub:'== != < > <= >=, và / hoặc / phủ định',cards:[
+ {t:'video',h:'📺 Video bài giảng: Phép so sánh và phép logic',p:'Xem video của Mr. Lương (có giọng đọc và phụ đề). Giữa video có câu hỏi — trả lời đúng mới xem tiếp.',vid:'n3'},
  {t:'text',h:'Phép so sánh cho ra Đúng / Sai',html:`<table class="tbl"><tr><th>Ký hiệu</th><th>Nghĩa</th><th>Ví dụ (a = 7, b = 3)</th></tr>
  <tr><td><code>==</code></td><td>bằng</td><td><code>a == b</code> → sai</td></tr><tr><td><code>!=</code></td><td>khác</td><td><code>a != b</code> → đúng</td></tr>
  <tr><td><code>&lt;</code> <code>&gt;</code></td><td>nhỏ hơn, lớn hơn</td><td><code>a &gt; b</code> → đúng</td></tr>
@@ -1078,10 +1128,27 @@ else cout << "B";`,q:'In ra gì?',opts:['B','A','AB','Báo lỗi'],a:0,why:'<cod
  {t:'mcq',h:'x nằm trong đoạn [10, 20]',q:'Điều kiện nào đúng để kiểm tra 10 ≤ x ≤ 20?',opts:['10 <= x && x <= 20','10 <= x <= 20','10 <= x || x <= 20','x >= 10 & 20'],a:0,mono:1,why:'Phải tách thành hai so sánh nối bằng <code>&amp;&amp;</code>. Cách viết <code>10 &lt;= x &lt;= 20</code> như toán học <b>luôn đúng</b> trong C++ — một lỗi rất khó phát hiện!'},
  {t:'mcq',h:'Phủ định',q:'<code>!(a > b)</code> tương đương với điều kiện nào?',opts:['a <= b','a < b','a >= b','a != b'],a:0,mono:1,why:'Không lớn hơn nghĩa là nhỏ hơn <b>hoặc bằng</b>.'}
 ]});
-const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','l7','l8','l13','l14','l15','l16','l9','l10','l11','l12','l17'];
+const ORDER=['l1','l2','n1','n2','n3','l3','l4','l5','l6','d1','l7','l8','l13','l14','l15','l16','l9','l10','l11','l12','l17'];
 LESSONS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
-const STAGE={l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3};
+const STAGE={d1:2,l1:1,l2:1,n1:1,n2:1,n3:1,l3:2,l4:2,l5:2,l6:2,l7:2,l8:2,l13:3,l14:3,l15:3,l16:3,l9:3,l10:3,l11:3,l12:3,l17:3};
 const STAGE_NAME={1:'🌱 Chặng 1 · Khởi động — dành cho học sinh mới học',2:'🌿 Chặng 2 · Nền tảng lập trình',3:'🌳 Chặng 3 · Ôn thi học sinh giỏi'};
+Object.assign(EX,{
+ d1:[{id:'ed1a',lv:2,h:'✍️ Bài tập: Xe đưa đón',desc:'<p>Có <b>n</b> học sinh, mỗi xe chở tối đa <b>k</b> học sinh. In số xe <b>ít nhất</b> cần thuê.</p><p>Dữ liệu vào: một dòng gồm n và k (1 ≤ n, k ≤ 2·10⁹).</p><p class="muted">Gợi ý: em đã phân tích đề này ở thẻ trước. Chú ý giới hạn!</p>',
+  tests:[['45 16','3','Ví dụ'],['32 16','2','Chia hết'],['5 10','1','Ít hơn sức chở'],['1 1','1','Nhỏ nhất'],['1000000000 1','1000000000','k = 1'],['2000000000 2000000000','1','Lớn nhất — tràn int'],['2000000000 3','666666667','n lớn, dư 2'],['1999999999 2000000000','1','Sát giới hạn']],
+  sol:SOL(`    long long n, k;
+    cin >> n >> k;
+    cout << (n + k - 1) / k;`)},
+ {id:'ed1b',lv:2,h:'✍️ Bài tập: Ngày nắng nóng',desc:'<p>Dòng 1: số ngày <b>n</b> (1 ≤ n ≤ 10⁵). Dòng 2: n số nguyên tᵢ (0 ≤ tᵢ ≤ 50) là nhiệt độ từng ngày.</p><p>In số ngày có nhiệt độ <b>lớn hơn 30</b>.</p>',
+  tests:[['5\n28 31 30 35 33','3','Ví dụ'],['1\n30','0','Đúng 30 độ không tính'],['1\n31','1','Một ngày'],['3\n0 0 0','0','Không ngày nào'],['4\n50 50 50 50','4','Tất cả']],
+  gen(){const r=RNG(77),n=100000,a=[];let c=0;for(let i=0;i<n;i++){const t=RI(r,0,50);a.push(t);if(t>30)c++;}return [[n+'\n'+a.join(' '),String(c),'n = 10⁵']];},
+  sol:SOL(`    int n, t, dem = 0;
+    cin >> n;
+    for (int i = 1; i <= n; i++) {
+        cin >> t;
+        if (t > 30) dem++;
+    }
+    cout << dem;`)}]
+});
 Object.assign(EX,{
  n1:[{id:'en1',lv:1,h:'✍️ Bài tập: Hình chữ nhật',desc:'<p>Đọc chiều dài và chiều rộng (số nguyên từ 1 đến 10⁴). In <b>chu vi</b> trên dòng 1 và <b>diện tích</b> trên dòng 2.</p><p class="muted">Hãy đặt tên biến có nghĩa: <code>dai</code>, <code>rong</code>, <code>chuVi</code>, <code>dienTich</code>.</p>',tests:[['5 3','16\n15','Ví dụ'],['1 1','4\n1','Nhỏ nhất'],['7 7','28\n49','Đặc biệt: hình vuông'],['10000 10000','40000\n100000000','Lớn nhất']],hint:'Chu vi = (dài + rộng) × 2; diện tích = dài × rộng.',sol:SOL(`    int dai, rong;
     cin >> dai >> rong;
@@ -1432,7 +1499,8 @@ function renderCard(){
   const pass=(xp,kind)=>{if(!cur.unlocked){cur.unlocked=true;if(xp){addXP(xp);logAns(1);}if(kind)react(kind);else if(xp>=15)react('win');else if(xp>=10)react('ok');else if(xp>0)react('soft');}setNext(true,'');};
   setNext(false,'');cur.unlocked=false;
   if(window._vidStop){window._vidStop();window._vidStop=null;}
-  if(c.t==='video'){setNext(false,'Xem hết video để tiếp tục');mountVideo(body,VIDEOS[c.vid],()=>pass(5));}
+  if(c.t==='analyze'){setNext(false,'Phân tích xong đề để tiếp tục');mountAnalyze(body,c,()=>pass(10));}
+  else if(c.t==='video'){setNext(false,'Xem hết video để tiếp tục');mountVideo(body,VIDEOS[c.vid],()=>pass(5));}
   else if(c.t==='text'){body.innerHTML=c.html;pass(0);}
   else if(c.t==='trace'){setNext(false,'Chạy hết chương trình để tiếp tục');mountTracer(body,c,()=>pass(5));}
   else if(c.t==='lab'){setNext(false,'Hoàn thành nhiệm vụ 🎯 để tiếp tục');LABS[c.lab](body,()=>pass(15));}
@@ -1498,7 +1566,7 @@ function renderHome(){
    <button type="button" class="lcard bank" data-id="baitap" style="margin-top:10px"><span class="ic">📚</span><span><h3>Kho bài tập — từ dễ đến khó</h3><p>${Object.values(EX).flat().length} bài viết code, chấm tự động · Em đã làm đúng ${Object.keys(S.solved||{}).length} bài</p></span><span class="st">▶</span></button>
    <div class="path">${LESSONS.map((l,i)=>`${i===0||STAGE[l.id]!==STAGE[LESSONS[i-1].id]?`<h3 class="stage">${STAGE_NAME[STAGE[l.id]]}</h3>`:''}<button type="button" class="lcard${S.done[l.id]?' done':''}" data-id="${l.id}"><span class="ic">${l.ic}</span><span><h3>Bài ${i+1}. ${esc(l.title)}</h3><p>${esc(l.sub)} · ${l.cards.length} thẻ</p></span><span class="st">${S.done[l.id]?'✅':'▶'}</span></button>`).join('')}
    <button type="button" class="lcard arcade" data-id="arcade"><span class="ic">⚡</span><span><h3>Đấu trường tốc độ</h3><p>60 giây · câu hỏi sinh ngẫu nhiên vô hạn · Kỷ lục: ${S.best||0}</p></span><span class="st">🎮</span></button></div>
-   <details class="card" style="margin-top:22px"><summary style="font-weight:800;font-size:18px;cursor:pointer">🗺️ Lộ trình ôn thi HSG Tin học THCS (cấp tỉnh / thành phố)</summary>
+   <details class="card" style="margin-top:22px"><summary style="font-weight:800;font-size:18px;cursor:pointer">🗺️ Lộ trình ôn thi HSG Tin học THCS cấp thành phố</summary>
    <p class="muted">Kiến thức nền tảng cần vững trước khi đi thi, xếp theo thứ tự học:</p>
    <table class="tbl"><tr><th>Nhóm</th><th>Nội dung cần nắm</th></tr>
    <tr><td>0. Khởi động</td><td>Đặt tên biến, thụt lề, các phép toán + − × ÷ % , lũy thừa, phần trăm, phép so sánh và logic</td></tr>
@@ -1849,63 +1917,563 @@ function renderTeacher(){
 /* ================= VIDEO BÀI GIẢNG HOẠT HÌNH (Mr. Lương C++) =================
    Mỗi cảnh: say (lời giảng, đọc bằng giọng máy + phụ đề), clear, code (các dòng gõ ra), mark [dòng, 'ok'|'bad', ghi chú],
    board (bảng bên phải), quiz {q,opts,a,why} (dừng lại chờ trả lời). */
+/* Cách đọc cho giọng nói: phần trong dấu `...` là code (phụ đề hiện dạng code), giọng đọc theo nghĩa tiếng Việt có dấu */
+const SPK={
+ 'tuoi':'tuổi','diemToan':'điểm Toán','điểm':'điểm','2so':'hai số','so2':'số hai','diem tb':'điểm, cách, tê bê','diem-tb':'điểm, trừ, tê bê','diem_tb':'điểm tê bê',
+ 'ban_1':'bạn một','Tong':'Tổng, tê viết hoa','tong':'tổng','x':'ích','soHocSinh':'số học sinh','diemTrungBinh':'điểm trung bình','diem_trung_binh':'điểm trung bình',
+ 'a':'a','A':'a viết hoa','b':'bê','i':'i','j':'gi','k':'ca','n':'en','m':'em','ans':'an','res':'rét','s':'ét','t':'tê','x2':'ích hai',
+ 'int':'int','long long':'long long','double':'đấp bồ','bool':'bun','char':'cha','string':'string','true':'tru','false':'phôn',
+ 'if':'íp','else':'en','else if':'en íp','for':'pho','while':'oai','do':'đu','do while':'đu oai','return':'ri tơn','main':'mên',
+ 'cout':'xi ao','cin':'xi in','endl':'en lai','break':'brếch','continue':'con ti niu',
+ '=':'bằng','==':'bằng bằng','!=':'khác','<':'nhỏ hơn','<=':'nhỏ hơn hoặc bằng','>':'lớn hơn','>=':'lớn hơn hoặc bằng','++':'cộng cộng','--':'trừ trừ','%':'chia lấy dư','&&':'và','||':'hoặc',
+ 'i++':'i cộng cộng','i <= 5':'i nhỏ hơn hoặc bằng năm','i = 1':'i bằng một','n % 2 == 0':'en chia dư hai bằng không','diem >= 5':'điểm lớn hơn hoặc bằng năm',
+ 'diem':'điểm','tien':'tiền','so':'số','soLe':'số lẻ','tuoi = 13':'tuổi bằng mười ba','int tuoi;':'int tuổi','{ }':'cặp ngoặc nhọn',';':'dấu chấm phẩy','n > 0':'en lớn hơn không','n /= 10':'en chia bằng mười','tong += i':'tổng cộng bằng i','x > 100':'ích lớn hơn một trăm','x <= 100':'ích nhỏ hơn hoặc bằng một trăm'
+};
+const toSpeech=t=>t.replace(/`([^`]+)`/g,(m,c)=>SPK[c]!==undefined?SPK[c]:c.split(/\s+/).map(w=>SPK[w]!==undefined?SPK[w]:w).join(' '));
+const toSub=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');
 const VIDEOS={
-n1:{title:'Quy tắc đặt tên biến',audio:1,scenes:[
+n1:{title:'Quy tắc đặt tên biến',audio:2,scenes:[
  {clear:1,board:`<div class="vb-t">🏷️ Đặt tên biến</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Bài giảng cho bạn mới học</div>`,
   say:'Chào các em! Thầy là Mr. Lương. Hôm nay mình học cách đặt tên biến trong C++. Bài này ngắn thôi, nhưng sai là chương trình báo lỗi ngay đó.'},
  {board:`<div class="vb-t">Biến là gì?</div><div class="vb-box"><span class="vb-lbl">tuoi</span><span class="vb-val">12</span></div><div class="vb-s">Biến = chiếc hộp đựng dữ liệu.<br>Tên biến = <b>nhãn dán</b> trên hộp.</div>`,
   say:'Các em hình dung biến giống một chiếc hộp đựng dữ liệu. Tên biến chính là cái nhãn dán bên ngoài hộp, để máy tính biết hộp nào là hộp nào.'},
- {code:['int tuoi = 12;'],mark:[0,'ok','tạo hộp tên tuoi, cất số 12'],
-  say:'Ví dụ dòng này: int tuoi bằng 12. Mình tạo một hộp số nguyên, dán nhãn là tuoi, rồi cất số 12 vào.'},
+ {code:['int tuoi = 12;'],mark:[0,'ok','hộp tuoi (tuổi) cất số 12'],
+  say:'Ví dụ dòng này: `int` `tuoi` bằng 12. Mình tạo một hộp số nguyên, dán nhãn là `tuoi`, nghĩa là tuổi, rồi cất số 12 vào.'},
  {board:`<div class="vb-t">Luật 1</div><div class="vb-rule">Chỉ dùng <b>chữ cái tiếng Anh</b>, <b>chữ số</b> và dấu <code>_</code></div><div class="vb-s">a–z · A–Z · 0–9 · _</div>`,
   code:['int diemToan = 9;'],mark:[1,'ok','chỉ có chữ cái'],
-  say:'Luật thứ nhất. Tên biến chỉ được dùng chữ cái tiếng Anh, chữ số, và dấu gạch dưới. Như diemToan là hợp lệ.'},
+  say:'Luật thứ nhất. Tên biến chỉ được dùng chữ cái tiếng Anh, chữ số, và dấu gạch dưới. Như `diemToan`, viết không dấu, là hợp lệ.'},
  {code:['int điểm = 9;'],mark:[2,'bad','có dấu tiếng Việt'],
-  say:'Còn viết điểm có dấu tiếng Việt là sai. C++ không hiểu chữ có dấu, nên mình luôn viết không dấu nhé.'},
+  say:'Còn viết chữ điểm có dấu tiếng Việt là sai. C++ không hiểu chữ có dấu, nên mình luôn viết không dấu nhé.'},
  {clear:1,board:`<div class="vb-t">Luật 2</div><div class="vb-rule"><b>Không</b> bắt đầu bằng chữ số</div><div class="vb-s">Số được đứng ở giữa hoặc cuối tên.</div>`,
   code:['int 2so = 5;','int so2 = 5;'],mark:[[0,'bad','bắt đầu bằng số 2'],[1,'ok','số đứng cuối thì được']],
-  say:'Luật thứ hai. Tên biến không được bắt đầu bằng chữ số. Hai so là sai. Nhưng so hai, số đứng ở cuối, thì hoàn toàn đúng.'},
+  say:'Luật thứ hai. Tên biến không được bắt đầu bằng chữ số. Viết `2so`, số hai đứng đầu, là sai. Nhưng `so2`, số hai đứng ở cuối, thì hoàn toàn đúng.'},
  {board:`<div class="vb-t">Luật 3</div><div class="vb-rule"><b>Không</b> có khoảng trắng, không dùng <code>- . @ #</code></div><div class="vb-s">Muốn tách chữ, dùng dấu <code>_</code></div>`,
   code:['int diem tb = 8;','int diem-tb = 8;','int diem_tb = 8;'],mark:[[2,'bad','có khoảng trắng'],[3,'bad','dấu trừ là phép trừ'],[4,'ok','dùng dấu gạch dưới']],
-  say:'Luật thứ ba. Tên không được có khoảng trắng, cũng không dùng dấu trừ hay dấu chấm. Vì máy sẽ hiểu dấu trừ là phép trừ. Muốn tách chữ, các em dùng dấu gạch dưới.'},
+  say:'Luật thứ ba. Tên không được có khoảng trắng, cũng không dùng dấu trừ hay dấu chấm, vì máy sẽ hiểu dấu trừ là phép trừ. Muốn tách chữ, các em dùng dấu gạch dưới, như `diem_tb`.'},
  {quiz:{q:'Tên biến nào <b>hợp lệ</b>?',opts:['1ban','ban-1','ban_1','bạn1'],a:2,why:'<code>ban_1</code> chỉ gồm chữ, số, dấu _ và không bắt đầu bằng số.'},
   say:'Dừng lại một chút. Các em thử chọn tên biến hợp lệ nhé.'},
  {clear:1,board:`<div class="vb-t">Luật 4</div><div class="vb-rule"><b>Không</b> trùng từ khoá của C++</div><div class="vb-kw"><code>int</code><code>double</code><code>if</code><code>else</code><code>for</code><code>while</code><code>return</code><code>main</code>*</div><div class="vb-s">* main không cấm, nhưng đừng dùng làm tên biến.</div>`,
   code:['int int = 3;','int return = 0;','int tong = 3;'],mark:[[0,'bad','int là từ khoá'],[1,'bad','return là từ khoá'],[2,'ok','tên bình thường']],
-  say:'Luật thứ tư. Không đặt tên trùng với từ khoá của C++, như int, if, for, return. Những từ này C++ đã giữ chỗ để dùng riêng rồi.'},
+  say:'Luật thứ tư. Không đặt tên trùng với từ khoá của C++, như `int`, `if`, `for`, `return`. Những từ này C++ đã giữ chỗ để dùng riêng rồi.'},
  {clear:1,board:`<div class="vb-t">Luật 5</div><div class="vb-rule">Phân biệt <b>chữ HOA</b> và <b>chữ thường</b></div><div class="vb-s"><code>a</code> và <code>A</code> là <b>hai hộp khác nhau</b>.</div>`,
   code:['int a = 1;','int A = 2;','cout << a + A;   // in ra 3'],mark:[[0,'ok','hộp a'],[1,'ok','hộp A, khác hộp a']],
-  say:'Luật thứ năm. C++ phân biệt chữ hoa và chữ thường. a thường và A hoa là hai biến hoàn toàn khác nhau.'},
+  say:'Luật thứ năm. C++ phân biệt chữ hoa và chữ thường. `a` thường và `A` là hai biến hoàn toàn khác nhau.'},
  {quiz:{q:'Đoạn code sau chạy ra gì?<pre class="vb-pre">int Tong = 5;\ncout << tong;</pre>',opts:['In ra 5','Lỗi: tong chưa được khai báo','In ra 0'],a:1,why:'Khai báo <code>Tong</code> (T hoa) nhưng dùng <code>tong</code> (t thường) — C++ coi là hai tên khác nhau nên báo lỗi <i>was not declared</i>.'},
   say:'Câu hỏi mẹo đây. Các em đoán xem đoạn code này chạy ra gì?'},
  {clear:1,board:`<div class="vb-t">Thói quen tốt ⭐</div><div class="vb-rule">Đặt tên <b>có nghĩa</b> — đọc là hiểu</div><div class="vb-s">Code dễ đọc thì dễ sửa lỗi.</div>`,
   code:['int x = 35;','int soHocSinh = 35;'],mark:[[0,'meh','đúng luật nhưng không rõ nghĩa'],[1,'ok','đọc là hiểu ngay']],
-  say:'Ngoài luật bắt buộc, thầy muốn các em tập thói quen tốt: đặt tên có nghĩa. x bằng 35 thì không ai hiểu là gì. Còn soHocSinh bằng 35, đọc là hiểu ngay.'},
+  say:'Ngoài luật bắt buộc, thầy muốn các em tập thói quen tốt: đặt tên có nghĩa. `x` bằng 35 thì không ai hiểu là gì. Còn `soHocSinh` bằng 35, đọc là hiểu ngay.'},
  {board:`<div class="vb-t">Hai kiểu viết phổ biến</div><div class="vb-two"><div><b>camelCase</b><code>diemTrungBinh</code></div><div><b>snake_case</b><code>diem_trung_binh</code></div></div><div class="vb-s">Chọn <b>một</b> kiểu và dùng thống nhất.</div>`,
   code:['double diemTrungBinh = 8.5;'],mark:[2,'ok','kiểu camelCase'],
-  say:'Tên dài nhiều chữ thì có hai kiểu viết. Kiểu lạc đà, viết hoa chữ đầu mỗi từ. Hoặc kiểu dùng dấu gạch dưới. Em chọn một kiểu và dùng thống nhất trong cả bài.'},
+  say:'Tên dài nhiều chữ thì có hai kiểu viết. Kiểu lạc đà, viết hoa chữ đầu mỗi từ, như `diemTrungBinh`. Hoặc kiểu dùng dấu gạch dưới. Em chọn một kiểu và dùng thống nhất trong cả bài.'},
  {board:`<div class="vb-t">Tên ngắn quen thuộc</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>i, j, k</code> — biến đếm vòng lặp<br><code>n, m</code> — số lượng phần tử<br><code>a[]</code> — mảng dữ liệu<br><code>res, ans</code> — kết quả</div>`,
   code:['for (int i = 1; i <= n; i++)'],mark:[3,'ok','i, n: quen thuộc khi thi'],
-  say:'Có vài tên ngắn mà dân lập trình ai cũng hiểu. i, j, k là biến đếm trong vòng lặp. n là số lượng phần tử. Khi đi thi học sinh giỏi, các em dùng những tên này thoải mái.'},
+  say:'Có vài tên ngắn mà dân lập trình ai cũng hiểu. `i`, `j`, `k` là biến đếm trong vòng lặp. `n` là số lượng phần tử. Khi đi thi học sinh giỏi, các em dùng những tên này thoải mái.'},
  {quiz:{q:'Tên nào <b>tốt nhất</b> để lưu điểm trung bình?',opts:['x','abc','diemTrungBinh','so1'],a:2,why:'Cả bốn đều đúng luật, nhưng <code>diemTrungBinh</code> đọc là hiểu ngay.'},
   say:'Câu cuối cùng. Tên nào tốt nhất để lưu điểm trung bình?'},
  {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li>Chỉ chữ cái, chữ số, <code>_</code></li><li>Không bắt đầu bằng số</li><li>Không khoảng trắng, không <code>- .</code></li><li>Không trùng từ khoá</li><li>Phân biệt HOA / thường</li></ol><div class="vb-s">⭐ Đặt tên có nghĩa!</div>`,
   say:'Tổng kết lại năm luật. Chỉ chữ cái, chữ số và gạch dưới. Không bắt đầu bằng số. Không khoảng trắng. Không trùng từ khoá. Và phân biệt chữ hoa chữ thường. Giờ các em làm bài tập bên dưới để luyện tay nhé. Chúc các em học tốt!'}
+]},
+
+l2:{title:'Biến: khai báo, gán giá trị, kiểu dữ liệu',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">📦 Biến</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Khai báo · gán · kiểu dữ liệu</div>`,
+  say:'Chào các em! Hôm nay thầy cùng các em tìm hiểu về biến, viên gạch đầu tiên của mọi chương trình.'},
+ {board:`<div class="vb-t">Cú pháp khai báo</div><div class="vb-rule"><code>kiểu</code> <code>tên</code> <code>=</code> <code>giá trị</code> <code>;</code></div><div class="vb-s">Kiểu: hộp đựng loại gì.<br>Tên: nhãn dán.<br>Giá trị: thứ bỏ vào hộp.</div>`,
+  code:['int tuoi = 12;'],mark:[0,'ok','kiểu int · tên tuoi · giá trị 12'],
+  say:'Muốn có một biến, em phải khai báo. Cú pháp gồm: kiểu, tên, dấu bằng, giá trị, và dấu chấm phẩy ở cuối. Ở đây: kiểu `int`, tên `tuoi`, giá trị 12.'},
+ {board:`<div class="vb-t">Các kiểu hay dùng</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>int</code> số nguyên (≈ ±2 tỉ)<br><code>long long</code> số nguyên rất lớn<br><code>double</code> số thực: 8.5<br><code>char</code> một ký tự: 'A'<br><code>string</code> chuỗi: "Nhon My"<br><code>bool</code> đúng/sai: true, false</div>`,
+  code:['long long dan = 9000000000;','double diem = 8.5;','char xepLoai = \'A\';','string ten = "An";','bool daNop = true;'],
+  mark:[[1,'ok','số rất lớn'],[2,'ok','số thực'],[3,'ok','một ký tự, nháy đơn'],[4,'ok','chuỗi, nháy kép'],[5,'ok','đúng / sai']],
+  say:'Mỗi loại dữ liệu cần một loại hộp. `int` cho số nguyên. `long long` cho số nguyên rất lớn. `double` cho số có phần thập phân. `char` cho một ký tự, đặt trong nháy đơn. `string` cho chuỗi chữ, đặt trong nháy kép. Và `bool` chỉ có đúng hoặc sai.'},
+ {quiz:{q:'Lưu điểm trung bình <b>8.75</b> thì dùng kiểu nào?',opts:['int','double','char','bool'],a:1,why:'Số có phần thập phân phải dùng <code>double</code>. Dùng <code>int</code> sẽ bị cắt mất phần .75.'},
+  say:'Thử nhé. Muốn lưu điểm trung bình 8 phẩy 75 thì em chọn kiểu nào?'},
+ {clear:1,board:`<div class="vb-t">Dấu = là phép GÁN</div><div class="vb-rule">Lấy giá trị bên <b>phải</b><br>bỏ vào hộp bên <b>trái</b></div><div class="vb-s">Không phải dấu "bằng" trong Toán!</div>`,
+  code:['int a = 5;','a = 7;','a = a + 1;'],mark:[[0,'run','a = 5'],[1,'run','a = 7 (5 bị thay)'],[2,'run','a = 8']],
+  say:'Chú ý dấu bằng. Trong C++, dấu bằng là phép gán: lấy giá trị bên phải, bỏ vào hộp bên trái. Gán 7 thì số 5 cũ bị thay. Còn `a` bằng `a` cộng 1, trong Toán là vô lý, nhưng trong C++ nghĩa là lấy a cũ cộng thêm 1, ra 8, rồi cất lại vào a.'},
+ {quiz:{q:'Sau 3 dòng sau, <code>b</code> bằng bao nhiêu?<pre class="vb-pre">int a = 3, b = 4;\na = b;\nb = a + 2;</pre>',opts:['5','6','4','8'],a:1,why:'<code>a = b</code> nên a = 4. Sau đó <code>b = a + 2</code> = 6.'},
+  say:'Câu này cần tính từng dòng. Sau ba dòng, `b` bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Nhập từ bàn phím</div><div class="vb-rule"><code>cin &gt;&gt; biến;</code></div><div class="vb-s">Mũi tên chỉ <b>vào</b> biến: dữ liệu đi <b>vào</b> hộp.</div>`,
+  code:['int a, b;','cin >> a >> b;','cout << a + b << endl;'],mark:[[0,'ok','khai báo 2 hộp, chưa có giá trị'],[1,'run','nhập 2 số từ bàn phím'],[2,'run','in tổng']],
+  say:'Thường thì giá trị không có sẵn mà do người dùng nhập. Ta dùng `cin` với mũi tên chỉ vào biến: dữ liệu đi từ bàn phím vào hộp. Nhập 3 và 4 thì máy in ra 7.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Hộp bị tràn</div><div class="vb-rule"><code>int</code> chỉ chứa tới khoảng <b>2 tỉ</b></div><div class="vb-s">Số lớn hơn → dùng <code>long long</code></div>`,
+  code:['int x = 50000 * 50000;','long long y = 50000LL * 50000;'],mark:[[0,'bad','2,5 tỉ: tràn, ra số âm'],[1,'ok','2 500 000 000 đúng']],
+  say:'Một lỗi rất hay gặp khi đi thi: tràn số. Hộp `int` chỉ chứa được khoảng 2 tỉ. 50 nghìn nhân 50 nghìn là 2 tỉ rưỡi, bị tràn, ra số âm kỳ lạ. Gặp số lớn, các em dùng `long long`.'},
+ {quiz:{q:'Biến nào phải dùng <code>long long</code>?',opts:['Số học sinh một lớp','Tổng 10⁵ số, mỗi số ≤ 10⁹','Điểm Toán','Tuổi'],a:1,why:'Tổng có thể tới 10⁵ × 10⁹ = 10¹⁴, vượt xa giới hạn 2 tỉ của int.'},
+  say:'Câu cuối. Trường hợp nào bắt buộc phải dùng `long long`?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>kiểu tên = giá trị;</code></li><li>Chọn đúng kiểu: int, long long, double, char, string, bool</li><li><code>=</code> là phép gán: phải → trái</li><li><code>cin &gt;&gt;</code> nhập, <code>cout &lt;&lt;</code> in</li><li>Số lớn → <code>long long</code></li></ol>`,
+  say:'Tổng kết. Khai báo: kiểu, tên, giá trị. Chọn đúng kiểu dữ liệu. Dấu bằng là phép gán từ phải sang trái. Dùng `cin` để nhập, `cout` để in. Và số lớn thì dùng `long long`. Các em làm tiếp phần mô phỏng bên dưới nhé!'}
+]},
+
+l4:{title:'Câu lệnh rẽ nhánh if / else',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🔀 if / else</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Dạy máy tính biết "nếu… thì…"</div>`,
+  say:'Chào các em! Trong cuộc sống ta luôn chọn lựa: nếu trời mưa thì mang áo mưa. Hôm nay thầy dạy máy tính biết chọn lựa, bằng câu lệnh `if`.'},
+ {board:`<div class="vb-t">Cú pháp if</div><pre class="vb-pre">if (điều kiện) {\n    lệnh khi ĐÚNG;\n}</pre><div class="vb-s">Điều kiện đặt trong <b>ngoặc tròn</b>.<br>Khối lệnh đặt trong <b>ngoặc nhọn</b>.</div>`,
+  code:['int diem;','cin >> diem;','if (diem >= 5) {','    cout << "Dat";','}'],mark:[[2,'run','kiểm tra điều kiện'],[3,'ok','chỉ chạy khi điều kiện đúng']],
+  say:'Cú pháp: chữ `if`, điều kiện đặt trong ngoặc tròn, rồi khối lệnh trong ngoặc nhọn. Ví dụ: nếu `diem >= 5` thì in ra chữ Đạt. Điều kiện sai thì máy bỏ qua cả khối.'},
+ {board:`<div class="vb-t">Thêm else</div><pre class="vb-pre">if (điều kiện) {\n    lệnh khi ĐÚNG;\n} else {\n    lệnh khi SAI;\n}</pre><div class="vb-s">Luôn chạy <b>đúng một</b> trong hai nhánh.</div>`,
+  code:['else {','    cout << "Chua dat";','}'],mark:[[6,'ok','chạy khi điều kiện sai']],
+  say:'Muốn làm việc khác khi điều kiện sai, ta thêm `else`, nghĩa là ngược lại. Lúc này máy luôn chạy đúng một trong hai nhánh, không bao giờ cả hai.'},
+ {clear:1,board:`<div class="vb-t">▶ Chạy thử</div><div class="vb-s">Nhập <b>diem = 3</b></div><div class="vb-out">Chua dat</div>`,
+  code:['if (diem >= 5) {','    cout << "Dat";','} else {','    cout << "Chua dat";','}'],mark:[[0,'meh','3 >= 5 → SAI'],[1,'meh','bỏ qua'],[3,'run','chạy nhánh else']],
+  say:'Chạy thử với điểm bằng 3. Ba lớn hơn hoặc bằng năm là sai, nên máy bỏ qua nhánh đầu, nhảy vào nhánh `else`, và in ra chữ Chưa đạt.'},
+ {quiz:{q:'Nhập <b>n = 7</b>. Chương trình in ra gì?<pre class="vb-pre">if (n % 2 == 0) cout << "Chan";\nelse cout << "Le";</pre>',opts:['Chan','Le','ChanLe','Không in gì'],a:1,why:'7 % 2 = 1, khác 0 → điều kiện sai → chạy else, in "Le".'},
+  say:'Đến lượt em. Nhập `n` bằng 7, chương trình in ra gì?'},
+ {clear:1,board:`<div class="vb-t">Nhiều nhánh: else if</div><div class="vb-s">Máy kiểm tra <b>từ trên xuống</b>.<br>Gặp điều kiện đúng <b>đầu tiên</b> → chạy nhánh đó, <b>bỏ qua</b> phần còn lại.</div>`,
+  code:['if (diem >= 8) cout << "Gioi";','else if (diem >= 6.5) cout << "Kha";','else if (diem >= 5) cout << "Trung binh";','else cout << "Yeu";'],
+  mark:[[0,'run','kiểm tra 1'],[1,'run','kiểm tra 2'],[2,'run','kiểm tra 3'],[3,'run','còn lại']],
+  say:'Khi có nhiều trường hợp, ta nối bằng `else if`. Máy kiểm tra lần lượt từ trên xuống. Gặp điều kiện đúng đầu tiên thì chạy nhánh đó, và bỏ qua toàn bộ phần còn lại.'},
+ {quiz:{q:'Nhập <b>diem = 9</b>. Chương trình trên in ra gì?',opts:['Gioi','Gioi Kha Trung binh','Kha','Yeu'],a:0,why:'9 >= 8 đúng ngay ở nhánh đầu → in "Gioi" và bỏ qua mọi nhánh sau.'},
+  say:'Điểm bằng 9 thì in ra gì? Nhớ quy tắc: gặp đúng đầu tiên là dừng.'},
+ {clear:1,board:`<div class="vb-t">Ghép điều kiện</div><div class="vb-s" style="line-height:2"><code>&amp;&amp;</code> và: cả hai cùng đúng<br><code>||</code> hoặc: chỉ cần một đúng<br><code>!</code> phủ định: đảo đúng ↔ sai</div>`,
+  code:['if (diem >= 5 && diem <= 10) cout << "Hop le";','if (x < 0 || x > 100) cout << "Sai";'],mark:[[0,'ok','5 ≤ diem ≤ 10'],[1,'ok','ngoài đoạn 0..100']],
+  say:'Muốn ghép nhiều điều kiện, ta dùng dấu `&&`, nghĩa là và: cả hai cùng đúng. Dấu `||`, nghĩa là hoặc: chỉ cần một cái đúng. Chú ý: trong C++ không viết 5 nhỏ hơn điểm nhỏ hơn 10 liền một mạch như Toán được.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Lỗi hay gặp</div><div class="vb-rule"><code>=</code> là gán<br><code>==</code> là so sánh</div><div class="vb-s">Và <b>không</b> đặt <code>;</code> ngay sau <code>if (...)</code></div>`,
+  code:['if (n = 5) cout << "Nam";','if (n == 5) cout << "Nam";','if (n == 5); cout << "Nam";'],mark:[[0,'bad','gán chứ không so sánh!'],[1,'ok','so sánh bằng'],[2,'bad','dấu ; làm if rỗng']],
+  say:'Hai lỗi kinh điển. Thứ nhất, so sánh bằng phải viết hai dấu bằng. Viết một dấu là phép gán, chương trình chạy sai mà không báo lỗi. Thứ hai, đừng đặt dấu chấm phẩy ngay sau ngoặc của `if`, vì khi đó lệnh in luôn chạy dù điều kiện đúng hay sai.'},
+ {quiz:{q:'Dòng nào kiểm tra đúng "n chia hết cho 3"?',opts:['if (n % 3 = 0)','if (n % 3 == 0)','if (n / 3 == 0)','if (n % 3 == 0);'],a:1,why:'Chia hết cho 3 ⇔ số dư bằng 0: <code>n % 3 == 0</code>, hai dấu bằng, không có dấu ; sau ngoặc.'},
+  say:'Câu cuối. Dòng nào kiểm tra đúng: `n` chia hết cho 3?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>if (đk) { … }</code></li><li><code>else</code>: khi điều kiện sai</li><li><code>else if</code>: gặp đúng đầu tiên là dừng</li><li><code>&amp;&amp;</code> và · <code>||</code> hoặc</li><li><code>==</code> so sánh, không có <code>;</code> sau <code>if</code></li></ol>`,
+  say:'Tổng kết. `if` kiểm tra điều kiện. `else` chạy khi sai. `else if` cho nhiều trường hợp, gặp đúng đầu tiên là dừng. Ghép điều kiện bằng và, hoặc. Và nhớ: so sánh dùng hai dấu bằng. Giờ các em làm thí nghiệm xếp loại bên dưới nhé!'}
+]},
+
+l5:{title:'Vòng lặp for',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🔁 Vòng lặp for</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Lặp lại mà không cần chép code</div>`,
+  say:'Chào các em! Nếu thầy bảo in các số từ 1 đến 1000, chẳng lẽ em viết 1000 dòng `cout`? Không cần! Ta có vòng lặp `for`.'},
+ {code:['cout << 1 << " ";','cout << 2 << " ";','cout << 3 << " ";','// ... 1000 dòng?'],mark:[[3,'bad','quá dài, dễ sai']],
+  board:`<div class="vb-t">Vấn đề</div><div class="vb-rule">Việc lặp lại → để máy làm</div>`,
+  say:'Viết như thế này vừa dài, vừa dễ sai. Việc gì lặp đi lặp lại, ta giao cho vòng lặp làm.'},
+ {clear:1,board:`<div class="vb-t">Cú pháp for</div><pre class="vb-pre">for (khởi tạo; điều kiện; bước nhảy) {\n    thân vòng lặp;\n}</pre><div class="vb-s">① khởi tạo (1 lần) → ② kiểm tra → ③ chạy thân → ④ bước nhảy → quay lại ②</div>`,
+  code:['for (int i = 1; i <= 5; i++) {','    cout << i << " ";','}'],mark:[[0,'ok','i = 1 · i <= 5 · i++']],
+  say:'Cú pháp `for` có ba phần, cách nhau bởi dấu chấm phẩy. Một, khởi tạo: `i = 1`, chỉ chạy một lần. Hai, điều kiện: `i <= 5`. Ba, bước nhảy: `i++`, nghĩa là tăng i thêm 1.'},
+ {board:`<div class="vb-t">▶ Máy chạy thế nào?</div><div class="vb-s" style="text-align:left;line-height:1.8">i = 1 → 1 ≤ 5 đúng → in 1 → i = 2<br>i = 2 → đúng → in 2 → i = 3<br>…<br>i = 5 → đúng → in 5 → i = 6<br>i = 6 → 6 ≤ 5 <b>sai → dừng</b></div><div class="vb-out">1 2 3 4 5</div>`,
+  mark:[[1,'run','chạy 5 lần']],
+  say:'Máy chạy như sau. `i` bằng 1, kiểm tra đúng, in 1, rồi tăng `i` lên 2. Cứ thế đến khi `i` bằng 6, điều kiện sai, vòng lặp dừng. Kết quả in ra 1 2 3 4 5.'},
+ {quiz:{q:'Vòng lặp sau in ra gì?<pre class="vb-pre">for (int i = 2; i <= 10; i += 3)\n    cout << i << " ";</pre>',opts:['2 5 8','2 5 8 11','2 3 4 5 6 7 8 9 10','3 6 9'],a:0,why:'i = 2, 5, 8 (đều ≤ 10). Tiếp theo i = 11 > 10 nên dừng.'},
+  say:'Thử nhé. Lần này bước nhảy là cộng 3. Vòng lặp in ra gì?'},
+ {clear:1,board:`<div class="vb-t">Mẫu kinh điển: tính tổng</div><div class="vb-s">Biến <code>tong</code> như con heo đất:<br>bắt đầu <b>rỗng (0)</b>, mỗi vòng <b>bỏ thêm</b> i vào.</div><div class="vb-out">tong = 1+2+3+4 = 10</div>`,
+  code:['int n = 4, tong = 0;','for (int i = 1; i <= n; i++) {','    tong += i;','}','cout << tong;'],mark:[[0,'ok','tong bắt đầu bằng 0'],[2,'run','cộng dồn i vào tong']],
+  say:'Mẫu code các em sẽ gặp nhiều nhất: tính tổng. Biến `tong` giống con heo đất, bắt đầu bằng 0. Mỗi vòng ta bỏ thêm `i` vào: `tong += i`. Với `n` bằng 4, tổng là 10.'},
+ {quiz:{q:'Thiếu dòng nào thì <code>tong</code> có thể ra số rác?',opts:['tong = 0 (khởi tạo)','cout << tong','i++','dấu { }'],a:0,why:'Biến chưa gán giá trị đầu chứa số "rác" trong bộ nhớ. Tổng phải bắt đầu từ 0.'},
+  say:'Câu hỏi quan trọng: nếu quên dòng nào thì `tong` có thể ra một số rác kỳ lạ?'},
+ {clear:1,board:`<div class="vb-t">Đếm ngược & bước khác</div><div class="vb-s" style="line-height:1.9"><code>i--</code> giảm 1<br><code>i += 2</code> tăng 2</div>`,
+  code:['for (int i = 5; i >= 1; i--) cout << i << " ";','for (int i = 1; i <= 9; i += 2) cout << i << " ";'],mark:[[0,'ok','5 4 3 2 1'],[1,'ok','1 3 5 7 9 (số lẻ)']],
+  say:'Vòng lặp không nhất thiết đi lên từng bước một. Muốn đếm ngược, ta dùng `i--`. Muốn chỉ lấy số lẻ, ta bắt đầu từ 1 và nhảy mỗi lần 2 đơn vị.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Lỗi hay gặp</div><div class="vb-s" style="text-align:left;line-height:1.8">Đặt <code>;</code> ngay sau <code>for(...)</code><br>→ thân vòng lặp bị <b>rỗng</b><br><br>Điều kiện không bao giờ sai<br>→ <b>lặp vô hạn</b>, chương trình treo</div>`,
+  code:['for (int i = 1; i <= 5; i++); cout << i;','for (int i = 1; i <= 5; i--) cout << i;'],mark:[[0,'bad','dấu ; làm vòng lặp rỗng'],[1,'bad','i giảm mãi: lặp vô hạn']],
+  say:'Cẩn thận hai lỗi. Đặt dấu chấm phẩy ngay sau ngoặc `for`, vòng lặp sẽ rỗng. Và nếu bước nhảy đi sai hướng, như tăng mà lại viết `i--`, điều kiện không bao giờ sai, chương trình lặp vô hạn và bị treo.'},
+ {quiz:{q:'Vòng lặp <code>for (int i = 0; i &lt; n; i++)</code> chạy bao nhiêu lần?',opts:['n − 1','n','n + 1','Vô hạn'],a:1,why:'i chạy 0, 1, …, n−1: đúng n giá trị. Đây là mẫu duyệt mảng a[0..n−1].'},
+  say:'Câu cuối. Vòng lặp từ 0, nhỏ hơn `n`, chạy bao nhiêu lần?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>for (khởi tạo; điều kiện; bước)</code></li><li>Kiểm tra → thân → bước → kiểm tra…</li><li>Tổng: <code>tong = 0</code> rồi <code>tong += i</code></li><li><code>i--</code>, <code>i += 2</code> đều được</li><li>Không đặt <code>;</code> sau <code>for(...)</code></li></ol>`,
+  say:'Tổng kết. `for` có ba phần: khởi tạo, điều kiện, bước nhảy. Máy kiểm tra, chạy thân, rồi nhảy bước, lặp lại. Nhớ khởi tạo tổng bằng 0. Và không đặt dấu chấm phẩy sau ngoặc `for`. Các em xem mô phỏng bên dưới để thấy rõ từng vòng nhé!'}
+]},
+
+l6:{title:'Vòng lặp while và do…while',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">⏳ while · do…while</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Lặp khi chưa biết trước số lần</div>`,
+  say:'Chào các em! Với `for`, ta thường biết trước lặp bao nhiêu lần. Nhưng có lúc không biết trước, ví dụ: cứ chia đôi cho đến khi hết. Lúc đó ta dùng `while`.'},
+ {board:`<div class="vb-t">Cú pháp while</div><pre class="vb-pre">while (điều kiện) {\n    thân vòng lặp;\n}</pre><div class="vb-s">Lặp lại <b>chừng nào</b> điều kiện <b>còn đúng</b>.<br>Kiểm tra <b>trước</b>, chạy <b>sau</b>.</div>`,
+  code:['int n = 1234, dem = 0;','while (n > 0) {','    n /= 10;','    dem++;','}','cout << dem;'],mark:[[1,'run','còn chữ số thì lặp'],[2,'run','bỏ chữ số cuối'],[3,'run','đếm thêm 1']],
+  say:'`while` nghĩa là "trong khi". Vòng lặp chạy chừng nào điều kiện còn đúng. Ví dụ đếm số chữ số của 1234: chừng nào `n > 0`, ta bỏ đi chữ số cuối bằng `n /= 10`, và tăng biến đếm.'},
+ {board:`<div class="vb-t">▶ Máy chạy thế nào?</div><div class="vb-s" style="text-align:left;line-height:1.8">n = 1234 → bỏ 4 → n = 123, dem = 1<br>n = 123 → n = 12, dem = 2<br>n = 12 → n = 1, dem = 3<br>n = 1 → n = 0, dem = 4<br>n = 0 → 0 &gt; 0 <b>sai → dừng</b></div><div class="vb-out">4</div>`,
+  say:'Theo dõi nhé. 1234 thành 123, đếm 1. Thành 12, đếm 2. Thành 1, đếm 3. Thành 0, đếm 4. Lúc này `n` bằng 0, điều kiện sai, dừng lại. Máy in ra 4 chữ số.'},
+ {quiz:{q:'Đoạn code in ra gì?<pre class="vb-pre">int x = 1;\nwhile (x < 20) x *= 2;\ncout << x;</pre>',opts:['16','20','32','64'],a:2,why:'x: 1 → 2 → 4 → 8 → 16 → 32. Khi x = 32 thì 32 < 20 sai, dừng và in 32.'},
+  say:'Đến lượt em. Biến `x` cứ nhân đôi chừng nào còn nhỏ hơn 20. Cuối cùng in ra bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">⚠️ Lặp vô hạn</div><div class="vb-rule">Trong thân phải có lệnh làm điều kiện <b>dần sai đi</b></div>`,
+  code:['int i = 1;','while (i <= 5) {','    cout << i;','}'],mark:[[1,'bad','i không bao giờ đổi'],[2,'bad','in 1 mãi mãi']],
+  say:'Lỗi nguy hiểm nhất với `while`: quên thay đổi biến trong điều kiện. Ở đây `i` luôn bằng 1, điều kiện luôn đúng, máy in số 1 mãi mãi. Đi thi gặp lỗi này là bị quá thời gian.'},
+ {clear:1,board:`<div class="vb-t">Cú pháp do…while</div><pre class="vb-pre">do {\n    thân vòng lặp;\n} while (điều kiện);</pre><div class="vb-s">Chạy <b>trước</b>, kiểm tra <b>sau</b>.<br>→ Thân luôn chạy <b>ít nhất 1 lần</b>.<br>Nhớ dấu <code>;</code> ở cuối!</div>`,
+  code:['int n;','do {','    cout << "Nhap so duong: ";','    cin >> n;','} while (n <= 0);'],mark:[[1,'run','làm trước'],[4,'run','kiểm tra sau · có dấu ;']],
+  say:'Tiếp theo là `do while`. Khác biệt duy nhất: `do while` làm trước, kiểm tra sau. Vì vậy thân vòng lặp luôn chạy ít nhất một lần. Ví dụ: bắt người dùng nhập lại cho đến khi được số dương. Chú ý dấu chấm phẩy sau ngoặc `while` ở cuối.'},
+ {board:`<div class="vb-t">So sánh</div><div class="vb-two"><div><b>while</b>kiểm tra → chạy<br>có thể chạy <b>0 lần</b></div><div><b>do…while</b>chạy → kiểm tra<br>chạy <b>ít nhất 1 lần</b></div></div>`,
+  code:['int a = 10;','while (a < 5) cout << "W";','do { cout << "D"; } while (a < 5);'],mark:[[6,'meh','không in gì'],[7,'ok','vẫn in D một lần']],
+  say:'So sánh trực tiếp. `a` bằng 10, điều kiện `a` nhỏ hơn 5 sai ngay từ đầu. Vòng `while` không chạy lần nào. Còn `do while` vẫn in chữ D một lần, rồi mới kiểm tra và dừng.'},
+ {quiz:{q:'Với <code>int k = 0;</code>, đoạn nào in ra <b>đúng 1 chữ "X"</b>?',opts:['while (k > 0) cout << "X";','do { cout << "X"; } while (k > 0);','for (; k > 0; ) cout << "X";','Cả ba'],a:1,why:'k > 0 sai ngay từ đầu. Chỉ do…while chạy thân trước khi kiểm tra, nên in đúng 1 lần.'},
+  say:'Câu hỏi so sánh. Đoạn nào in ra đúng một chữ X?'},
+ {clear:1,board:`<div class="vb-t">Khi nào dùng gì?</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>for</code>: biết trước số lần (1..n, duyệt mảng)<br><code>while</code>: lặp đến khi hết (tách chữ số, chia đôi)<br><code>do…while</code>: phải làm ít nhất 1 lần (nhập lại, menu)</div>`,
+  say:'Vậy khi nào dùng gì? `for` khi biết trước số lần lặp. `while` khi lặp đến lúc hết, chưa biết bao nhiêu lần. Còn `do while` khi việc đó phải làm ít nhất một lần, như nhập dữ liệu hoặc hiện menu.'},
+ {quiz:{q:'Tính tổng các chữ số của n (ví dụ 2026 → 10). Nên dùng vòng lặp nào?',opts:['for (int i = 1; i <= 4; i++)','while (n > 0)','Không cần vòng lặp','do…while bắt buộc'],a:1,why:'Không biết trước n có mấy chữ số → dùng <code>while (n &gt; 0)</code>: lấy <code>n % 10</code>, rồi <code>n /= 10</code>.'},
+  say:'Câu cuối. Muốn tính tổng các chữ số của một số, em chọn vòng lặp nào?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>while (đk) { … }</code>: kiểm tra trước</li><li><code>do { … } while (đk);</code>: chạy trước, ít nhất 1 lần</li><li>Thân phải làm điều kiện dần sai</li><li>Biết số lần → for · chưa biết → while</li></ol>`,
+  say:'Tổng kết. `while` kiểm tra trước rồi mới chạy. `do while` chạy trước, ít nhất một lần, nhớ dấu chấm phẩy ở cuối. Trong thân vòng lặp luôn phải có lệnh làm điều kiện dần sai đi. Các em làm tiếp phần mô phỏng và bài tập bên dưới nhé. Chúc các em học tốt!'}
 ]}
 };
+Object.assign(SPK,{
+ '#include <bits/stdc++.h>':'thăng in clút bít s tê đê xê cộng cộng chấm hát','bits/stdc++.h':'bít s tê đê xê cộng cộng chấm hát','#include':'thăng in clút',
+ 'using namespace std;':'iu xing nêm s bây s tê đê','std':'s tê đê','int main()':'int mên','return 0;':'ri tơn không','{':'ngoặc nhọn mở','}':'ngoặc nhọn đóng',
+ 'iostream':'ai ô s trim','cmath':'xê mát','algorithm':'an gô rít thầm','vector':'véc tơ','pair':'pe','set':'xét','map':'máp','sort':'sót','pow':'pao','sqrt':'s qua rút',
+ '/':'chia','*':'nhân','+':'cộng','-':'trừ','7 / 2':'bảy chia hai','7 % 2':'bảy chia dư hai','7.0 / 2':'bảy chấm không chia hai','n % 10':'en chia dư mười','n / 10':'en chia mười',
+ 'a[0]':'a không','a[i]':'a i','a[n]':'a en','a[5]':'a năm','int a[5];':'int a năm','first':'phớt','second':'xê cần','push_back':'pút bách','size()':'sai','count':'cao','insert':'in xớt',
+ 'freopen':'ép ri ô pen','ifstream':'ai ép s trim','ofstream':'ô ép s trim','.INP':'chấm i en pê','.OUT':'chấm ao','true':'tru','false':'phôn','!':'phủ định',
+ 'kiemTra':'kiểm tra','laNguyenTo':'là nguyên tố','binhPhuong':'bình phương','tongChuSo':'tổng chữ số','O(n)':'ô en','O(log n)':'ô lóc en','O(n²)':'ô en bình phương','O(n log n)':'ô en lóc en','O(1)':'ô một',
+ 'mx':'em ích','dem':'đếm','tong':'tổng','dao':'đảo','x':'ích','y':'i','c':'xê','d':'đê','v':'vê','p':'pê','st':'ét tê','mp':'em pê','id':'ai đi'
+});
+Object.assign(VIDEOS,{
+l1:{title:'Cấu trúc chương trình C++ & thư viện bits/stdc++.h',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">👋 Chương trình đầu tiên</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Khung chương trình chuẩn đi thi</div>`,
+  say:'Chào các em! Đây là bài học quan trọng nhất của cả khoá: khung chương trình chuẩn. Bài nào các em viết cũng bắt đầu bằng khung này. Thuộc lòng nó là em đã đi được nửa đường.'},
+ {code:['#include <bits/stdc++.h>','using namespace std;','','int main() {','    cout << "Xin chao";','    return 0;','}'],
+  board:`<div class="vb-t">Khung chuẩn</div><div class="vb-s">7 dòng này em sẽ viết<br><b>hàng trăm lần</b>.<br>Mỗi dòng có một nhiệm vụ.</div>`,
+  say:'Đây là khung chuẩn, gồm bảy dòng. Mỗi dòng có một nhiệm vụ riêng. Thầy giải thích từng dòng nhé.'},
+ {mark:[0,'run','nạp TẤT CẢ thư viện chuẩn'],board:`<div class="vb-t">Dòng 1: thư viện</div><div class="vb-rule"><code>#include &lt;bits/stdc++.h&gt;</code></div><div class="vb-s">"Hộp đồ nghề tổng hợp": gồm cả<br><code>iostream</code> (cin, cout) · <code>cmath</code> (sqrt, pow)<br><code>algorithm</code> (sort, max) · <code>vector</code> · <code>set</code> · <code>map</code>…</div>`,
+  say:'Dòng một: `#include <bits/stdc++.h>`. Đây là hộp đồ nghề tổng hợp, nạp tất cả thư viện chuẩn của C++ chỉ trong một dòng: nhập xuất, toán học, sắp xếp, `vector`, `set`, `map`. Đi thi học sinh giỏi, các em luôn dùng dòng này để khỏi lo thiếu thư viện.'},
+ {board:`<div class="vb-t">Ghi nhớ cách viết</div><div class="vb-rule"><code>bits</code> / <code>stdc++</code> <code>.h</code></div><div class="vb-s" style="text-align:left;line-height:1.8">bits = các mảnh<br>std = standard (chuẩn)<br>c++ = ngôn ngữ C++<br>.h = file thư viện (header)</div>`,
+  say:'Cách nhớ: `bits` là các mảnh, s tê đê là chuẩn, xê cộng cộng là ngôn ngữ, chấm hát là file thư viện. Ghép lại: tất cả các mảnh thư viện chuẩn của C++. Viết sai một chữ, chương trình báo lỗi không tìm thấy file.'},
+ {quiz:{q:'Dòng nào viết <b>đúng</b>?',opts:['#include <bits/stdc++.h>','#include <bit/stdc++.h>','#include <bits/stdc.h>','include <bits/stdc++.h>'],a:0,why:'Đúng là <code>bits</code> (có s), <code>stdc++</code> (có ++), và phải có dấu <code>#</code> ở đầu.'},
+  say:'Kiểm tra trí nhớ. Dòng nào viết đúng?'},
+ {clear:1,code:['#include <bits/stdc++.h>','using namespace std;','','int main() {','    cout << "Xin chao";','    return 0;','}'],mark:[1,'run','dùng tên chuẩn, khỏi viết std::'],
+  board:`<div class="vb-t">Dòng 2</div><div class="vb-rule"><code>using namespace std;</code></div><div class="vb-s">Không có dòng này phải viết<br><code>std::cout</code>, <code>std::cin</code>… rất dài.</div>`,
+  say:'Dòng hai: `using namespace std;`. Dòng này cho phép viết gọn `cout`, `cin`. Không có nó, em phải viết `std` hai chấm hai chấm trước mỗi lệnh, rất dài.'},
+ {mark:[[3,'run','chương trình BẮT ĐẦU ở đây'],[6,'run','kết thúc main']],board:`<div class="vb-t">Hàm main</div><div class="vb-rule">Máy luôn chạy từ <code>main()</code></div><div class="vb-s">Mọi lệnh của em đặt <b>giữa</b> hai dấu ngoặc nhọn <code>{ }</code></div>`,
+  say:'Dòng bốn: `int main()`. Đây là cửa chính. Dù chương trình dài bao nhiêu, máy luôn bắt đầu chạy từ `main`. Mọi câu lệnh của em đặt giữa cặp ngoặc nhọn mở và đóng.'},
+ {mark:[[4,'ok','mỗi lệnh kết thúc bằng ;'],[5,'ok','báo: chạy xong, không lỗi']],board:`<div class="vb-t">Dấu chấm phẩy</div><div class="vb-rule">Mỗi câu lệnh kết thúc bằng <code>;</code></div><div class="vb-s">Giống dấu chấm cuối câu văn.<br><code>return 0;</code> = "em chạy xong rồi, không lỗi".</div>`,
+  say:'Mỗi câu lệnh kết thúc bằng dấu chấm phẩy, giống dấu chấm cuối câu văn. Quên dấu chấm phẩy là lỗi số một của các bạn mới học. Cuối cùng, `return 0;` báo cho máy biết chương trình đã chạy xong, không có lỗi.'},
+ {clear:1,board:`<div class="vb-t">In ra màn hình</div><div class="vb-s" style="line-height:1.9"><code>cout &lt;&lt;</code> in ra<br><code>endl</code> hoặc <code>"\\n"</code> xuống dòng<br>Chữ đặt trong nháy kép <code>" "</code></div><div class="vb-out">Xin chao<br>Toi hoc C++</div>`,
+  code:['cout << "Xin chao" << endl;','cout << "Toi hoc C++" << "\\n";'],mark:[[0,'run','in rồi xuống dòng'],[1,'run','"\\n" cũng xuống dòng']],
+  say:'Để in ra màn hình, ta dùng `cout` với hai dấu nhỏ hơn, mũi tên chỉ ra màn hình. Chữ đặt trong nháy kép. Muốn xuống dòng, thêm `endl`, hoặc ký tự gạch chéo en.'},
+ {quiz:{q:'Chương trình này bị lỗi ở đâu?<pre class="vb-pre">#include &lt;bits/stdc++.h&gt;\nusing namespace std;\nint main() {\n    cout << "Hello"\n    return 0;\n}</pre>',opts:['Thiếu ; sau cout << "Hello"','Thiếu thư viện','Sai tên main','Không có lỗi'],a:0,why:'Dòng <code>cout &lt;&lt; "Hello"</code> thiếu dấu <code>;</code>. Máy báo lỗi <i>expected ; before return</i>.'},
+  say:'Tìm lỗi nhé. Chương trình này sai ở đâu?'},
+ {clear:1,board:`<div class="vb-t">📌 Thuộc lòng</div><pre class="vb-pre">#include &lt;bits/stdc++.h&gt;\nusing namespace std;\n\nint main() {\n    // lệnh của em\n    return 0;\n}</pre>`,
+  say:'Tổng kết. Thư viện `bits/stdc++.h` nạp tất cả. `using namespace std;` để viết gọn. Chương trình chạy từ `main`. Mỗi lệnh kết thúc bằng dấu chấm phẩy. Các em chép khung này năm lần cho thuộc, rồi làm bài tập bên dưới nhé!'}
+]},
+
+n2:{title:'Các phép toán trong C++',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🧮 Phép toán</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Máy tính bỏ túi bằng code</div>`,
+  say:'Chào các em! Máy tính trước hết là để tính toán. Hôm nay mình học các phép toán trong C++, và vài cái bẫy mà toán lớp năm không có.'},
+ {board:`<div class="vb-t">5 phép toán</div><div class="vb-s" style="line-height:2"><code>+</code> cộng · <code>-</code> trừ · <code>*</code> nhân<br><code>/</code> chia · <code>%</code> chia lấy dư</div>`,
+  code:['int a = 17, b = 5;','cout << a + b;  // 22','cout << a - b;  // 12','cout << a * b;  // 85','cout << a / b;  // 3','cout << a % b;  // 2'],mark:[[3,'ok','nhân là dấu *'],[4,'meh','17 / 5 = 3, mất phần lẻ!'],[5,'ok','17 chia 5 dư 2']],
+  say:'C++ có năm phép toán. Cộng, trừ như toán. Nhân dùng dấu sao. Chia dùng dấu gạch chéo. Và phép thứ năm, chia lấy dư, dùng dấu phần trăm. Chú ý: 17 chia 5 ra 3 chứ không phải 3 phẩy 4.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Chia hai số nguyên</div><div class="vb-rule">int / int → kết quả là <b>int</b><br>(bỏ phần thập phân)</div><div class="vb-s">Muốn có số lẻ: viết <code>7.0 / 2</code></div>`,
+  code:['cout << 7 / 2;     // 3','cout << 7.0 / 2;   // 3.5'],mark:[[0,'meh','phần .5 bị bỏ'],[1,'ok','có số thực nên ra 3.5']],
+  say:'Bẫy đầu tiên: hai số nguyên chia nhau thì kết quả cũng là số nguyên, phần thập phân bị bỏ đi. Bảy chia hai ra ba. Muốn ra ba phẩy năm, em viết bảy chấm không chia hai.'},
+ {quiz:{q:'<code>cout &lt;&lt; 20 / 6 &lt;&lt; " " &lt;&lt; 20 % 6;</code> in ra?',opts:['3.33 2','3 2','3 3','2 3'],a:1,why:'20 / 6 = 3 (bỏ phần lẻ), 20 % 6 = 2 (vì 20 = 6·3 + 2).'},
+  say:'Thử nhé. 20 chia 6, và 20 chia lấy dư 6, in ra gì?'},
+ {clear:1,board:`<div class="vb-t">Thứ tự tính</div><div class="vb-rule">Nhân, chia, dư trước<br>cộng, trừ sau</div><div class="vb-s">Cùng cấp: từ <b>trái sang phải</b>.<br>Muốn khác → dùng ngoặc <code>( )</code></div>`,
+  code:['cout << 2 + 3 * 4;    // 14','cout << (2 + 3) * 4;  // 20'],mark:[[0,'run','3*4 trước'],[1,'run','ngoặc trước']],
+  say:'Thứ tự tính giống toán: nhân chia trước, cộng trừ sau. Muốn tính khác thì đặt ngoặc tròn.'},
+ {clear:1,board:`<div class="vb-t">Lũy thừa · căn</div><div class="vb-s" style="line-height:2"><code>pow(2, 10)</code> = 1024<br><code>sqrt(49)</code> = 7<br><code>abs(-5)</code> = 5</div><div class="vb-s">⚠️ <code>2^3</code> <b>không</b> phải lũy thừa!</div>`,
+  code:['cout << pow(2, 10);  // 1024','cout << sqrt(49);    // 7','cout << 2 ^ 3;       // 1 ???'],mark:[[0,'ok','2 mũ 10'],[1,'ok','căn bậc hai'],[2,'bad','^ là phép XOR, không phải mũ']],
+  say:'C++ không có dấu mũ cho lũy thừa. Muốn tính hai mũ mười, em dùng hàm `pow`. Căn bậc hai dùng `sqrt`. Cẩn thận: viết hai mũ ba bằng dấu mũ sẽ ra kết quả sai, vì đó là một phép khác.'},
+ {clear:1,board:`<div class="vb-t">Viết tắt phép gán</div><div class="vb-s" style="line-height:1.9"><code>x += 3</code> ⇔ <code>x = x + 3</code><br><code>x -= 3</code> · <code>x *= 2</code> · <code>x /= 10</code> · <code>x %= 10</code><br><code>x++</code> ⇔ <code>x = x + 1</code></div>`,
+  code:['int x = 10;','x += 5;   // 15','x *= 2;   // 30','x++;      // 31'],mark:[[1,'run','x = 15'],[2,'run','x = 30'],[3,'run','x = 31']],
+  say:'Lập trình viên thích viết tắt. `x += 5` nghĩa là x bằng x cộng 5. Tương tự cho trừ, nhân, chia. Còn `x++` là tăng x thêm 1, các em sẽ gặp rất nhiều trong vòng lặp.'},
+ {quiz:{q:'<code>int x = 7; x %= 4; x *= 3;</code> — x bằng?',opts:['9','21','3','12'],a:0,why:'7 % 4 = 3, rồi 3 * 3 = 9.'},
+  say:'Câu cuối. Sau hai dòng này, `x` bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>+ - * / %</code></li><li>int / int → bỏ phần lẻ</li><li>Nhân chia trước, cộng trừ sau</li><li><code>pow</code>, <code>sqrt</code>, không dùng <code>^</code></li><li><code>x += a</code>, <code>x++</code></li></ol>`,
+  say:'Tổng kết. Năm phép toán. Chia số nguyên thì bỏ phần lẻ. Nhân chia trước cộng trừ sau. Lũy thừa dùng `pow`. Và nhớ cách viết tắt. Các em làm bài tập bên dưới nhé!'}
+]},
+
+n3:{title:'Phép so sánh và phép logic',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">⚖️ So sánh & logic</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Đúng hay sai?</div>`,
+  say:'Chào các em! Trước khi học `if`, ta cần biết cách hỏi máy một câu đúng hay sai. Đó là phép so sánh và phép logic.'},
+ {board:`<div class="vb-t">6 phép so sánh</div><div class="vb-s" style="line-height:2"><code>&gt;</code> lớn hơn · <code>&lt;</code> nhỏ hơn<br><code>&gt;=</code> lớn hơn hoặc bằng · <code>&lt;=</code> nhỏ hơn hoặc bằng<br><code>==</code> bằng · <code>!=</code> khác</div>`,
+  code:['cout << (5 > 3);   // 1','cout << (5 == 3);  // 0','cout << (5 != 3);  // 1'],mark:[[0,'ok','đúng → 1'],[1,'meh','sai → 0'],[2,'ok','5 khác 3: đúng']],
+  say:'C++ có sáu phép so sánh. Kết quả chỉ có hai khả năng: đúng hoặc sai. Khi in ra, đúng là số 1, sai là số 0. Chú ý: so sánh bằng dùng hai dấu bằng, so sánh khác dùng chấm than bằng.'},
+ {board:`<div class="vb-t">⚠️ Đừng nhầm</div><div class="vb-rule"><code>=</code> gán · <code>==</code> so sánh</div><div class="vb-s">Viết <code>≥ ≤ ≠</code> như Toán là <b>lỗi</b>.</div>`,
+  code:['x = 5;    // cất 5 vào x','x == 5;   // hỏi: x có bằng 5?'],mark:[[3,'ok','gán'],[4,'ok','so sánh']],
+  say:'Một dấu bằng là cất giá trị vào hộp. Hai dấu bằng là đặt câu hỏi: có bằng không? Và trên bàn phím không có dấu lớn hơn hoặc bằng viết liền như Toán, em phải gõ hai ký tự.'},
+ {quiz:{q:'<code>cout &lt;&lt; (7 &gt;= 7) &lt;&lt; (3 != 3);</code> in ra?',opts:['11','10','01','00'],a:1,why:'7 ≥ 7 đúng → 1. 3 ≠ 3 sai → 0. In liền nhau: 10.'},
+  say:'Thử nhé. Đoạn này in ra gì?'},
+ {clear:1,board:`<div class="vb-t">3 phép logic</div><div class="vb-s" style="line-height:2"><code>&amp;&amp;</code> VÀ: cả hai đều đúng<br><code>||</code> HOẶC: ít nhất một đúng<br><code>!</code> KHÔNG: đảo ngược</div>`,
+  code:['bool mua = true, nang = false;','cout << (mua && nang);  // 0','cout << (mua || nang);  // 1','cout << !nang;          // 1'],mark:[[1,'meh','VÀ: một cái sai là sai'],[2,'ok','HOẶC: một cái đúng là đúng'],[3,'ok','KHÔNG nắng → đúng']],
+  say:'Ghép nhiều câu hỏi lại ta dùng phép logic. Dấu `&&` là và: cả hai cùng đúng mới đúng. Dấu `||` là hoặc: chỉ cần một cái đúng. Còn dấu chấm than là không: đảo đúng thành sai, sai thành đúng.'},
+ {clear:1,board:`<div class="vb-t">x nằm trong đoạn [10, 20]?</div><div class="vb-rule"><code>x &gt;= 10 &amp;&amp; x &lt;= 20</code></div><div class="vb-s">❌ Không viết <code>10 &lt;= x &lt;= 20</code></div>`,
+  code:['int x = 25;','cout << (10 <= x <= 20);          // 1 ???','cout << (x >= 10 && x <= 20);     // 0'],mark:[[1,'bad','sai: máy tính từ trái sang'],[2,'ok','đúng cách viết']],
+  say:'Bẫy lớn nhất. Trong Toán ta viết 10 nhỏ hơn bằng x nhỏ hơn bằng 20. Trong C++ viết vậy sẽ ra kết quả sai mà không báo lỗi. Cách đúng: tách thành hai điều kiện, nối bằng `&&`.'},
+ {quiz:{q:'Điều kiện "n là số chẵn <b>và</b> lớn hơn 10" viết thế nào?',opts:['n % 2 == 0 || n > 10','n % 2 == 0 && n > 10','n / 2 == 0 && n > 10','n % 2 = 0 && n > 10'],a:1,why:'Chẵn: <code>n % 2 == 0</code>; "và" dùng <code>&amp;&amp;</code>; so sánh dùng <code>==</code>.'},
+  say:'Câu cuối. Viết điều kiện: `n` là số chẵn và lớn hơn 10.'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>&gt; &lt; &gt;= &lt;= == !=</code></li><li>Đúng = 1, sai = 0</li><li><code>&amp;&amp;</code> và · <code>||</code> hoặc · <code>!</code> không</li><li>Đoạn [a, b]: <code>x &gt;= a &amp;&amp; x &lt;= b</code></li></ol>`,
+  say:'Tổng kết. Sáu phép so sánh, kết quả đúng là 1, sai là 0. Ba phép logic: và, hoặc, không. Và nhớ cách viết điều kiện nằm trong đoạn. Bài sau, các em dùng chúng trong câu lệnh `if`. Làm bài tập bên dưới nhé!'}
+]},
+
+l3:{title:'Phép chia nguyên và chia lấy dư',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">➗ / và %</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Hai phép thần của dân thi HSG</div>`,
+  say:'Chào các em! Phép chia nguyên và chia lấy dư là hai phép xuất hiện trong gần như mọi đề thi học sinh giỏi. Hôm nay mình học kỹ hai phép này.'},
+ {board:`<div class="vb-t">Chia kẹo</div><div class="vb-s">17 cái kẹo chia đều cho 5 bạn:</div><div class="vb-s" style="font-size:18px;line-height:1.9">mỗi bạn <b>17 / 5 = 3</b> cái<br>còn dư <b>17 % 5 = 2</b> cái</div>`,
+  code:['int keo = 17, ban = 5;','cout << keo / ban;  // 3','cout << keo % ban;  // 2'],mark:[[1,'ok','thương'],[2,'ok','số dư']],
+  say:'Hình dung chia 17 cái kẹo cho 5 bạn. Mỗi bạn được 3 cái, đó là phép chia nguyên. Còn dư 2 cái, đó là phép chia lấy dư.'},
+ {clear:1,board:`<div class="vb-t">Ứng dụng của %</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>n % 2 == 0</code> → n chẵn<br><code>n % k == 0</code> → n chia hết cho k<br><code>n % 10</code> → chữ số cuối</div>`,
+  code:['int n = 2026;','if (n % 2 == 0) cout << "chan";','cout << n % 10;  // 6'],mark:[[1,'ok','kiểm tra chẵn'],[2,'ok','chữ số hàng đơn vị']],
+  say:'Phép chia dư dùng để kiểm tra chia hết: dư bằng 0 là chia hết. Đặc biệt, `n % 10` cho ta chữ số cuối cùng của n.'},
+ {board:`<div class="vb-t">Ứng dụng của /</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>n / 10</code> → bỏ chữ số cuối<br>2026 / 10 = 202</div>`,
+  code:['cout << n / 10;  // 202'],mark:[3,'ok','xoá chữ số cuối'],
+  say:'Còn `n / 10` thì xoá đi chữ số cuối. 2026 chia 10 còn 202. Kết hợp hai phép này, ta bóc từng chữ số của một số.'},
+ {quiz:{q:'Lấy chữ số <b>hàng chục</b> của n = 4729?',opts:['n % 10','n / 10','n / 10 % 10','n % 100'],a:2,why:'n / 10 = 472 (bỏ chữ số cuối), rồi % 10 = 2: chữ số hàng chục.'},
+  say:'Thử nhé. Muốn lấy chữ số hàng chục của 4729 thì viết thế nào?'},
+ {clear:1,board:`<div class="vb-t">⚠️ Bẫy kinh điển</div><div class="vb-s" style="text-align:left;line-height:1.9">Chia cho 0 → chương trình <b>sập</b><br>Số âm: <code>-7 % 2</code> = <b>-1</b> (không phải 1)<br>→ kiểm tra lẻ: <code>n % 2 != 0</code></div>`,
+  code:['cout << 5 / 0;     // lỗi!','cout << -7 % 2;    // -1','if (n % 2 != 0) cout << "le";'],mark:[[0,'bad','chia cho 0'],[1,'meh','dư âm với số âm'],[2,'ok','an toàn cả số âm']],
+  say:'Hai cái bẫy. Một, chia cho 0 làm chương trình bị sập. Hai, với số âm, âm 7 chia dư 2 ra âm 1, không phải 1. Vì vậy kiểm tra số lẻ, em nên viết khác 0, đừng viết bằng 1.'},
+ {quiz:{q:'Đổi <b>200 giây</b> ra phút và giây?',opts:['200 / 60 phút, 200 % 60 giây','200 % 60 phút, 200 / 60 giây','200 / 60 phút, 200 - 60 giây','200 / 100 phút'],a:0,why:'200 / 60 = 3 phút, 200 % 60 = 20 giây → 3 phút 20 giây.'},
+  say:'Câu cuối. Đổi 200 giây ra phút và giây thì viết thế nào?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>/</code> thương · <code>%</code> số dư</li><li><code>n % k == 0</code> → chia hết</li><li><code>n % 10</code> chữ số cuối · <code>n / 10</code> bỏ chữ số cuối</li><li>Không chia cho 0 · lẻ: <code>n % 2 != 0</code></li></ol>`,
+  say:'Tổng kết. Chia nguyên cho thương, chia dư cho số dư. Dùng chia dư để kiểm tra chia hết và lấy chữ số cuối. Cẩn thận chia cho 0 và số âm. Các em làm thí nghiệm chia kẹo bên dưới nhé!'}
+]},
+
+l7:{title:'Mảng một chiều',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🗄️ Mảng</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Nhiều hộp xếp thành hàng</div>`,
+  say:'Chào các em! Lớp có 40 bạn, muốn lưu điểm cả lớp, chẳng lẽ khai báo 40 biến? Không cần! Ta dùng mảng.'},
+ {board:`<div class="vb-t">Mảng = dãy hộp liền nhau</div><div class="vb-arr"><span><i>7</i>0</span><span><i>3</i>1</span><span><i>9</i>2</span><span><i>4</i>3</span><span><i>6</i>4</span></div><div class="vb-s">Số nhỏ bên dưới là <b>chỉ số</b>, bắt đầu từ <b>0</b>.</div>`,
+  code:['int a[5] = {7, 3, 9, 4, 6};','cout << a[0];   // 7','cout << a[4];   // 6'],mark:[[0,'ok','5 hộp, tên chung là a'],[1,'run','hộp đầu tiên: chỉ số 0'],[2,'run','hộp cuối: chỉ số 4']],
+  say:'Mảng là một dãy hộp liền nhau, dùng chung một tên. Mỗi hộp có một số thứ tự gọi là chỉ số. Chú ý: chỉ số bắt đầu từ 0. Mảng 5 phần tử có chỉ số từ 0 đến 4.'},
+ {quiz:{q:'Mảng <code>int a[10];</code> có chỉ số hợp lệ từ đâu đến đâu?',opts:['1 đến 10','0 đến 10','0 đến 9','1 đến 9'],a:2,why:'10 phần tử: a[0], a[1], …, a[9]. Dùng a[10] là vượt mảng, rất nguy hiểm.'},
+  say:'Thử nhé. Mảng 10 phần tử có chỉ số từ đâu đến đâu?'},
+ {clear:1,board:`<div class="vb-t">Nhập & duyệt mảng</div><div class="vb-s">Dùng <code>for</code> để đi qua từng hộp.</div>`,
+  code:['int n, a[1005];','cin >> n;','for (int i = 0; i < n; i++) cin >> a[i];','for (int i = 0; i < n; i++) cout << a[i] << " ";'],mark:[[0,'ok','khai báo dư một chút cho an toàn'],[2,'run','nhập từng phần tử'],[3,'run','in từng phần tử']],
+  say:'Nhập mảng, ta dùng vòng lặp `for` đi qua từng hộp, từ 0 đến nhỏ hơn `n`. Mẹo khi đi thi: khai báo mảng dư ra một chút so với giới hạn đề bài cho an toàn.'},
+ {clear:1,board:`<div class="vb-t">Mẫu: tìm lớn nhất</div><div class="vb-s">Coi phần tử đầu là lớn nhất,<br>gặp số lớn hơn thì thay.</div>`,
+  code:['int mx = a[0];','for (int i = 1; i < n; i++)','    if (a[i] > mx) mx = a[i];','cout << mx;'],mark:[[0,'ok','đừng gán mx = 0!'],[2,'run','gặp lớn hơn thì cập nhật']],
+  say:'Mẫu kinh điển: tìm số lớn nhất. Ta coi phần tử đầu tiên là lớn nhất. Đi qua các phần tử còn lại, gặp số nào lớn hơn thì thay. Chú ý: đừng khởi tạo `mx` bằng 0, vì nếu mảng toàn số âm sẽ sai.'},
+ {quiz:{q:'Mảng toàn số âm: {−5, −2, −9}. Khởi tạo <code>mx = 0</code> thì in ra?',opts:['-2','0','-9','-5'],a:1,why:'Không số nào lớn hơn 0 nên mx giữ nguyên 0 — sai! Phải khởi tạo mx = a[0].'},
+  say:'Câu hỏi bẫy. Nếu khởi tạo `mx` bằng 0, mảng toàn số âm thì in ra gì?'},
+ {clear:1,board:`<div class="vb-t">⚠️ Vượt mảng</div><div class="vb-rule">Truy cập <code>a[n]</code> khi mảng chỉ có n phần tử</div><div class="vb-s">→ đọc rác hoặc chương trình sập.<br>Vòng lặp: <code>i &lt; n</code>, <b>không</b> phải <code>i &lt;= n</code></div>`,
+  code:['for (int i = 0; i <= n; i++) cout << a[i];'],mark:[0,'bad','i = n: vượt ra ngoài mảng'],
+  say:'Lỗi tinh vi nhất: vượt mảng. Mảng `n` phần tử chỉ có chỉ số đến n trừ 1. Viết nhỏ hơn hoặc bằng `n` là đọc ra ngoài mảng, chương trình có thể in ra rác hoặc bị sập.'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>int a[1005];</code> khai báo dư</li><li>Chỉ số từ <b>0</b> đến <b>n − 1</b></li><li>Duyệt: <code>for (i = 0; i &lt; n; i++)</code></li><li>Max: khởi tạo <code>mx = a[0]</code></li></ol>`,
+  say:'Tổng kết. Mảng là dãy hộp chung tên. Chỉ số từ 0 đến n trừ 1. Duyệt bằng `for` với điều kiện nhỏ hơn `n`. Tìm lớn nhất thì khởi tạo bằng phần tử đầu. Các em làm thí nghiệm bên dưới nhé!'}
+]},
+
+l8:{title:'Hàm — chia nhỏ chương trình',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🧰 Hàm</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Cỗ máy nhỏ: đầu vào → đầu ra</div>`,
+  say:'Chào các em! Khi chương trình dài, ta chia nhỏ thành từng cỗ máy, mỗi cỗ máy làm một việc. Cỗ máy đó gọi là hàm.'},
+ {board:`<div class="vb-t">Cú pháp hàm</div><pre class="vb-pre">kiểu_trả_về tên(tham số) {\n    ...\n    return kết_quả;\n}</pre>`,
+  code:['int binhPhuong(int x) {','    return x * x;','}','','int main() {','    cout << binhPhuong(5);  // 25','}'],mark:[[0,'ok','nhận vào x, trả ra int'],[1,'run','trả kết quả về'],[5,'run','gọi hàm với x = 5']],
+  say:'Một hàm gồm: kiểu trả về, tên hàm, các tham số trong ngoặc, và thân hàm. Lệnh `return` gửi kết quả trở lại chỗ gọi. Ở đây gọi `binhPhuong` với 5, hàm trả về 25.'},
+ {quiz:{q:'Hàm <code>int f(int a, int b) { return a * 2 + b; }</code>. <code>f(3, 4)</code> bằng?',opts:['10','11','14','7'],a:0,why:'a = 3, b = 4 → 3·2 + 4 = 10.'},
+  say:'Thử nhé. Gọi `f` với 3 và 4 thì được bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Hàm đúng / sai</div><div class="vb-s">Kiểu <code>bool</code>: trả về <code>true</code> hoặc <code>false</code>.<br>Dùng rất nhiều khi thi: kiểm tra nguyên tố, chính phương…</div>`,
+  code:['bool laChan(int n) {','    return n % 2 == 0;','}','if (laChan(8)) cout << "chan";'],mark:[[0,'ok','trả về đúng/sai'],[3,'run','dùng thẳng trong if']],
+  say:'Hàm rất hay dùng khi thi là hàm trả về đúng sai, kiểu `bool`. Ví dụ hàm kiểm tra số chẵn. Ta dùng thẳng nó trong câu lệnh `if`, đọc lên như một câu tiếng Việt.'},
+ {clear:1,board:`<div class="vb-t">Truyền giá trị vs tham chiếu</div><div class="vb-two"><div><b>int x</b>nhận <b>bản sao</b><br>sửa không ảnh hưởng</div><div><b>int &amp;x</b>nhận <b>bản gốc</b><br>sửa là đổi thật</div></div>`,
+  code:['void tang(int &x) { x++; }','int a = 5;','tang(a);','cout << a;  // 6'],mark:[[0,'ok','dấu & : làm việc trên bản gốc'],[3,'run','a đã đổi thành 6']],
+  say:'Bình thường, hàm nhận bản sao của biến, sửa bản sao không ảnh hưởng bản gốc. Muốn hàm sửa được biến thật, ta thêm dấu và trước tên tham số. Đó là truyền tham chiếu. Kiểu `void` nghĩa là hàm không trả về gì.'},
+ {quiz:{q:'Bỏ dấu <code>&amp;</code>: <code>void tang(int x) { x++; }</code>. Sau <code>tang(a)</code> với a = 5, a bằng?',opts:['5','6','0','Lỗi'],a:0,why:'Không có &, hàm chỉ tăng bản sao. a vẫn là 5.'},
+  say:'Câu cuối. Nếu bỏ dấu và đi, sau khi gọi hàm, `a` bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>kiểu tên(tham số) { return …; }</code></li><li>Viết hàm <b>trước</b> <code>main</code></li><li><code>bool</code> cho hàm đúng/sai</li><li><code>void</code>: không trả về</li><li><code>&amp;</code>: sửa biến gốc</li></ol>`,
+  say:'Tổng kết. Hàm có kiểu trả về, tên, tham số và `return`. Viết hàm phía trên `main`. Hàm đúng sai dùng `bool`. Hàm không trả về dùng `void`. Muốn sửa biến gốc thì thêm dấu và. Các em làm bài tập bên dưới nhé!'}
+]}
+});
+Object.assign(SPK,{'vector<int> v;':'véc tơ int vê','v.push_back(5);':'vê chấm pút bách năm','v.size()':'vê chấm sai','pair<string,int>':'pe string int','p.first':'pê chấm phớt','p.second':'pê chấm xê cần','set<int> st;':'xét int ét tê','st.insert(x)':'ét tê chấm in xớt ích','st.size()':'ét tê chấm sai','map<string,int> mp;':'máp string int em pê','mp[x]++':'em pê ích cộng cộng','mp.count(x)':'em pê chấm cao ích','i * i <= n':'i nhân i nhỏ hơn hoặc bằng en','sort(a, a + n)':'sót a, a cộng en','greater<int>()':'grêy tơ int','freopen':'ép ri ô pen','10^8':'mười mũ tám','n':'en','10^5':'mười mũ năm','10^6':'mười mũ sáu'});
+Object.assign(VIDEOS,{
+l13:{title:'Hàm kiểm tra số: nguyên tố, chính phương, hoàn hảo',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🔢 Kiểm tra số</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Dạng bài gần như chắc chắn có trong đề thi</div>`,
+  say:'Chào các em! Số nguyên tố, số chính phương, số hoàn hảo là ba dạng xuất hiện trong gần như mọi đề thi học sinh giỏi cấp thành phố. Hôm nay mình viết hàm cho cả ba.'},
+ {board:`<div class="vb-t">Số nguyên tố</div><div class="vb-s">Lớn hơn 1, chỉ chia hết cho 1 và chính nó.<br>2, 3, 5, 7, 11, 13…</div><div class="vb-rule">Chỉ cần thử ước đến <b>√n</b></div>`,
+  code:['bool laNguyenTo(int n) {','    if (n < 2) return false;','    for (int i = 2; i * i <= n; i++)','        if (n % i == 0) return false;','    return true;','}'],mark:[[1,'ok','0 và 1 không nguyên tố'],[2,'run','thử i từ 2 đến √n'],[3,'run','có ước → không nguyên tố']],
+  say:'Số nguyên tố là số lớn hơn 1, chỉ chia hết cho 1 và chính nó. Ta thử chia cho các số từ 2. Mẹo quan trọng: chỉ cần thử đến căn bậc hai của n, viết là `i * i <= n`. Nhờ vậy chương trình chạy nhanh hơn hàng trăm lần.'},
+ {board:`<div class="vb-t">Vì sao chỉ đến √n?</div><div class="vb-s">36 = 2·18 = 3·12 = 4·9 = <b>6·6</b><br>Ước nhỏ luôn ≤ √n.<br>Không có ước nhỏ ⇒ không có ước lớn.</div>`,
+  say:'Vì sao chỉ đến căn n? Vì ước luôn đi theo cặp, một ước nhỏ và một ước lớn. Ước nhỏ luôn không vượt quá căn n. Không tìm thấy ước nhỏ thì cũng không có ước lớn.'},
+ {quiz:{q:'Quên dòng <code>if (n &lt; 2) return false;</code> thì hàm sai với số nào?',opts:['n = 2','n = 1','n = 9','n = 97'],a:1,why:'Với n = 1, vòng lặp không chạy lần nào nên trả về true — nhưng 1 không phải số nguyên tố.'},
+  say:'Câu hỏi bẫy. Nếu quên dòng kiểm tra n nhỏ hơn 2, hàm trả lời sai với số nào?'},
+ {clear:1,board:`<div class="vb-t">Số chính phương</div><div class="vb-s">Là bình phương của một số nguyên:<br>0, 1, 4, 9, 16, 25…</div>`,
+  code:['bool chinhPhuong(int n) {','    int k = sqrt(n);','    return k * k == n;','}'],mark:[[1,'run','lấy phần nguyên của căn'],[2,'ok','bình phương lại có bằng n?']],
+  say:'Số chính phương là bình phương của một số nguyên. Cách kiểm tra: lấy phần nguyên của căn n, bình phương lại, nếu bằng đúng n thì là số chính phương.'},
+ {clear:1,board:`<div class="vb-t">Số hoàn hảo</div><div class="vb-s">Bằng tổng các ước <b>nhỏ hơn nó</b>.<br>6 = 1 + 2 + 3 · 28 = 1 + 2 + 4 + 7 + 14</div>`,
+  code:['bool hoanHao(int n) {','    int tong = 0;','    for (int i = 1; i < n; i++)','        if (n % i == 0) tong += i;','    return tong == n;','}'],mark:[[3,'run','cộng các ước'],[4,'ok','so sánh với n']],
+  say:'Số hoàn hảo bằng tổng các ước nhỏ hơn nó. Ví dụ 6 bằng 1 cộng 2 cộng 3. Ta duyệt các số nhỏ hơn n, số nào là ước thì cộng vào tổng, cuối cùng so sánh tổng với n.'},
+ {quiz:{q:'Số nào là số chính phương?',opts:['50','64','80','99'],a:1,why:'64 = 8 · 8.'},
+  say:'Thử nhanh. Số nào là số chính phương?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li>Nguyên tố: <code>n &lt; 2</code> loại · thử <code>i * i &lt;= n</code></li><li>Chính phương: <code>k = sqrt(n)</code>, <code>k * k == n</code></li><li>Hoàn hảo: tổng ước nhỏ hơn n bằng n</li><li>Viết thành hàm <code>bool</code></li></ol>`,
+  say:'Tổng kết. Nguyên tố: loại số nhỏ hơn 2, thử ước đến căn n. Chính phương: lấy căn, bình phương lại. Hoàn hảo: tổng ước bằng chính nó. Cả ba viết thành hàm `bool` để dùng lại. Làm bài tập bên dưới nhé!'}
+]},
+
+l14:{title:'Xử lý chữ số',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🔟 Xử lý chữ số</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Tách · đếm · tổng · đảo</div>`,
+  say:'Chào các em! Đề thi rất thích bài về chữ số: tổng chữ số, đảo số, số đối xứng. Tất cả chỉ dựa vào hai phép thần: chia dư mười và chia mười.'},
+ {board:`<div class="vb-t">Khung tách chữ số</div><div class="vb-s"><code>n % 10</code> lấy chữ số cuối<br><code>n /= 10</code> bỏ chữ số cuối<br>Lặp <code>while (n &gt; 0)</code></div>`,
+  code:['int n = 2026, tong = 0;','while (n > 0) {','    int d = n % 10;','    tong += d;','    n /= 10;','}','cout << tong;  // 10'],mark:[[2,'run','chữ số cuối'],[3,'run','cộng vào tổng'],[4,'run','bỏ chữ số cuối']],
+  say:'Đây là khung tách chữ số, thầy muốn các em thuộc lòng. Chừng nào n còn lớn hơn 0: lấy chữ số cuối bằng chia dư mười, xử lý nó, rồi bỏ chữ số cuối bằng chia mười. Ví dụ tổng chữ số của 2026 là 10.'},
+ {quiz:{q:'Muốn <b>đếm số chữ số</b>, thay dòng <code>tong += d;</code> bằng gì?',opts:['dem++;','dem += d;','dem = d;','dem--;'],a:0,why:'Mỗi vòng lặp bỏ đúng một chữ số, nên mỗi vòng ta đếm thêm 1.'},
+  say:'Thử nhé. Muốn đếm số chữ số thì thay dòng cộng tổng bằng gì?'},
+ {clear:1,board:`<div class="vb-t">Đảo số</div><div class="vb-s">1234 → 4321<br>Mỗi bước: <code>dao = dao * 10 + d</code></div>`,
+  code:['int n = 1234, dao = 0;','while (n > 0) {','    dao = dao * 10 + n % 10;','    n /= 10;','}','// dao = 4321'],mark:[[2,'run','đẩy sang trái, ghép chữ số mới']],
+  say:'Đảo số. Mỗi bước, ta nhân `dao` với 10 để đẩy các chữ số sang trái, rồi cộng thêm chữ số cuối của n. Sau bốn bước, 1234 thành 4321.'},
+ {board:`<div class="vb-t">Số đối xứng</div><div class="vb-s">Đọc xuôi = đọc ngược: 121, 1331<br>⇔ <b>số đảo bằng số ban đầu</b><br>⚠️ Lưu n vào biến khác trước khi phá!</div>`,
+  code:['int goc = n;  // nhớ giữ bản gốc'],mark:[6,'ok','vì vòng lặp làm n về 0'],
+  say:'Số đối xứng là số đọc xuôi đọc ngược như nhau, nghĩa là số đảo bằng chính nó. Chú ý: vòng lặp làm n về 0, nên phải lưu n vào một biến khác trước khi tách.'},
+ {clear:1,board:`<div class="vb-t">⚠️ Bẫy n = 0</div><div class="vb-s">Số 0 có <b>1</b> chữ số,<br>nhưng <code>while (n &gt; 0)</code> không chạy lần nào → đếm ra 0.</div>`,
+  code:['if (n == 0) dem = 1;'],mark:[0,'ok','xử lý riêng trường hợp 0'],
+  say:'Bẫy hay gặp: số 0 có một chữ số, nhưng vòng `while` không chạy lần nào nên đếm ra 0. Gặp đề có thể nhập 0, các em xử lý riêng trường hợp này.'},
+ {quiz:{q:'Đảo số 120 bằng code trên được gì?',opts:['021','21','120','12'],a:1,why:'dao = 0 → 0 → 2 → 21. Số nguyên không lưu được số 0 ở đầu, nên được 21.'},
+  say:'Câu cuối. Đảo số 120 thì được bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>while (n &gt; 0) { d = n % 10; …; n /= 10; }</code></li><li>Tổng · đếm · tìm chữ số lớn nhất</li><li>Đảo: <code>dao = dao * 10 + d</code></li><li>Giữ bản gốc · cẩn thận n = 0</li></ol>`,
+  say:'Tổng kết. Khung tách chữ số dùng chia dư mười và chia mười. Đảo số thì nhân mười rồi cộng. Nhớ giữ bản gốc và xử lý số 0. Làm bài tập bên dưới nhé!'}
+]},
+
+l15:{title:'Sắp xếp',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">📶 Sắp xếp</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Từ đổi chỗ hai số đến hàm sort</div>`,
+  say:'Chào các em! Sắp xếp là kỹ năng nền tảng: sắp điểm, sắp tên, tìm số lớn thứ k. Hôm nay mình đi từ đổi chỗ hai số đến hàm `sort` thần tốc.'},
+ {board:`<div class="vb-t">Đổi chỗ hai số</div><div class="vb-s">Như đổi nước hai cốc: cần <b>cốc thứ ba</b>.<br>Hoặc dùng <code>swap(a, b)</code></div>`,
+  code:['if (a > b) swap(a, b);','// giờ a <= b'],mark:[[0,'ok','swap có sẵn trong bits/stdc++.h']],
+  say:'Muốn sắp hai số tăng dần, nếu `a` lớn hơn `b` thì đổi chỗ. C++ có sẵn hàm `swap` trong thư viện bits, nên ta không cần viết cốc thứ ba.'},
+ {clear:1,board:`<div class="vb-t">Hàm sort</div><div class="vb-rule"><code>sort(a, a + n);</code></div><div class="vb-s">Sắp tăng dần a[0..n−1]<br>Nhanh: n = 10⁶ vẫn kịp giờ</div>`,
+  code:['int a[] = {5, 2, 9, 1};','sort(a, a + 4);','// a = 1 2 5 9'],mark:[[1,'run','sắp tăng dần']],
+  say:'Đi thi, các em dùng hàm `sort`. Viết `sort(a, a + n)` là mảng được sắp tăng dần. Hàm này rất nhanh, một triệu phần tử vẫn chạy kịp.'},
+ {board:`<div class="vb-t">Giảm dần</div><div class="vb-rule"><code>sort(a, a + n, greater&lt;int&gt;());</code></div><div class="vb-s">Với vector: <code>sort(v.begin(), v.end());</code></div>`,
+  code:['sort(a, a + 4, greater<int>());','// a = 9 5 2 1'],mark:[[2,'run','sắp giảm dần']],
+  say:'Muốn sắp giảm dần, thêm tham số thứ ba là `greater<int>()`. Với `vector` thì viết v chấm begin, v chấm end.'},
+ {quiz:{q:'Mảng có 6 phần tử a[0..5]. Gọi sort thế nào?',opts:['sort(a, a + 5)','sort(a, a + 6)','sort(a[0], a[5])','sort(a + 1, a + 6)'],a:1,why:'Tham số thứ hai là vị trí <b>sau</b> phần tử cuối: a + n = a + 6.'},
+  say:'Thử nhé. Mảng 6 phần tử thì gọi `sort` thế nào?'},
+ {clear:1,board:`<div class="vb-t">Mảng bắt đầu từ 1</div><div class="vb-rule"><code>sort(a + 1, a + n + 1);</code></div><div class="vb-s">Nhiều bạn nhập a[1..n] — nhớ dịch cả hai đầu.</div>`,
+  code:['for (int i = 1; i <= n; i++) cin >> a[i];','sort(a + 1, a + n + 1);'],mark:[[1,'ok','sắp a[1..n]']],
+  say:'Nếu em nhập mảng từ chỉ số 1 đến n, thì gọi `sort` từ a cộng 1 đến a cộng n cộng 1. Sai chỗ này là kết quả bị lệch.'},
+ {quiz:{q:'Sắp xếp tăng dần rồi, phần tử <b>lớn thứ 2</b> của a[0..n−1] nằm ở đâu?',opts:['a[1]','a[n−1]','a[n−2]','a[2]'],a:2,why:'Tăng dần nên lớn nhất ở a[n−1], lớn thứ hai ở a[n−2] (nếu các số khác nhau).'},
+  say:'Câu cuối. Sắp tăng dần xong, số lớn thứ hai nằm ở đâu?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>swap(a, b)</code></li><li><code>sort(a, a + n)</code> tăng dần</li><li><code>greater&lt;int&gt;()</code> giảm dần</li><li>Mảng từ 1: <code>sort(a + 1, a + n + 1)</code></li></ol>`,
+  say:'Tổng kết. Đổi chỗ dùng `swap`. Sắp tăng dần dùng `sort`. Giảm dần thêm `greater<int>()`. Và nhớ dịch chỉ số nếu mảng bắt đầu từ 1. Làm bài tập bên dưới nhé!'}
+]},
+
+l16:{title:'Đọc / ghi file khi đi thi',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">📂 Đọc ghi file</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Sai phần này = 0 điểm cả bài</div>`,
+  say:'Chào các em! Đây là bài thầy muốn các em nhớ nhất trước khi đi thi. Máy chấm đọc dữ liệu từ file và chấm file kết quả. Code đúng mà quên đọc ghi file là không điểm.'},
+ {board:`<div class="vb-t">Máy chấm làm gì?</div><div class="vb-s" style="line-height:1.9">Đặt sẵn <b>TONG.INP</b> (dữ liệu vào)<br>Chạy chương trình của em<br>So <b>TONG.OUT</b> với đáp án</div>`,
+  say:'Máy chấm như Themis làm thế này: đặt sẵn file dữ liệu đuôi INP, chạy chương trình của em, rồi so file kết quả đuôi OUT với đáp án. Tên file phải đúng y như đề bài.'},
+ {clear:1,code:['#include <bits/stdc++.h>','using namespace std;','int main() {','    freopen("TONG.INP", "r", stdin);','    freopen("TONG.OUT", "w", stdout);','    int a, b;','    cin >> a >> b;','    cout << a + b;','    return 0;','}'],
+  mark:[[3,'run','r = read: đọc từ file'],[4,'run','w = write: ghi ra file'],[6,'ok','cin vẫn như cũ'],[7,'ok','cout vẫn như cũ']],board:`<div class="vb-t">Khung chuẩn (thuộc lòng!)</div><div class="vb-s">Thêm đúng <b>2 dòng</b> đầu <code>main</code>.<br>Phần còn lại giữ nguyên <code>cin</code>, <code>cout</code>.</div>`,
+  say:'Khung chuẩn: chỉ cần thêm hai dòng `freopen` ở đầu hàm `main`. Dòng thứ nhất với chữ r, nghĩa là đọc, chuyển `cin` sang đọc từ file. Dòng thứ hai với chữ w, nghĩa là ghi, chuyển `cout` ra file. Phần còn lại giữ nguyên.'},
+ {quiz:{q:'Đề bài tên <b>CHIAKEO</b>. Dòng nào đúng?',opts:['freopen("CHIAKEO.INP", "w", stdin);','freopen("CHIAKEO.INP", "r", stdin);','freopen("chiakeo.inp", "r", stdout);','freopen("CHIAKEO.OUT", "r", stdin);'],a:1,why:'Đọc file .INP với chế độ "r" vào stdin.'},
+  say:'Thử nhé. Đề bài tên CHIA KẸO, dòng nào đọc file đúng?'},
+ {clear:1,board:`<div class="vb-t">⚠️ Lỗi mất điểm</div><div class="vb-s" style="text-align:left;line-height:1.8">Sai tên file: <code>TONG.INP</code> ≠ <code>TOMG.INP</code><br>Nhầm <code>"r"</code> và <code>"w"</code><br>Nhầm <code>stdin</code> và <code>stdout</code><br>In thêm chữ: <code>"Ket qua: "</code><br>Để <code>freopen</code> trong chú thích <code>//</code></div>`,
+  say:'Những lỗi mất điểm: gõ sai tên file. Nhầm r với w. Nhầm s tê đê in với s tê đê ao. In thêm chữ thừa như "kết quả là". Và quên bỏ dấu chú thích trước `freopen` khi nộp bài.'},
+ {quiz:{q:'Đề yêu cầu in tổng. Cách in nào <b>đúng</b> khi đi thi?',opts:['cout << "Tong = " << s;','cout << s;','cout << "Ket qua: " << s << endl;','printf("Dap an %d", s);'],a:1,why:'Máy chấm so từng ký tự. Chỉ in đúng những gì đề yêu cầu.'},
+  say:'Câu cuối. Đề yêu cầu in tổng, em in thế nào?'},
+ {clear:1,board:`<div class="vb-t">📌 Trước khi nộp bài</div><ol class="vb-ol"><li>Đúng tên file như đề</li><li><code>"r", stdin</code> · <code>"w", stdout</code></li><li>Không in chữ thừa</li><li>Không để <code>freopen</code> trong <code>//</code></li><li>Thử với file mẫu</li></ol>`,
+  say:'Trước khi nộp bài, các em kiểm tra năm điều này. Đúng tên file. Đúng r với stdin, w với stdout. Không in chữ thừa. Không để `freopen` trong chú thích. Và luôn chạy thử với file mẫu. Chúc các em thi tốt!'}
+]},
+
+l9:{title:'vector — mảng co giãn',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">📏 vector</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Mảng biết tự lớn lên</div>`,
+  say:'Chào các em! Mảng thường phải khai báo cố định kích thước. Còn `vector` là mảng biết tự lớn lên khi ta thêm phần tử.'},
+ {board:`<div class="vb-t">Thao tác cơ bản</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>vector&lt;int&gt; v;</code> tạo rỗng<br><code>v.push_back(x)</code> thêm vào cuối<br><code>v.size()</code> số phần tử<br><code>v[i]</code> truy cập như mảng</div>`,
+  code:['vector<int> v;','v.push_back(5);','v.push_back(8);','cout << v.size();  // 2','cout << v[0];      // 5'],mark:[[1,'run','v = {5}'],[2,'run','v = {5, 8}'],[3,'ok','có 2 phần tử']],
+  say:'Tạo một `vector` rỗng. Dùng `push_back` để thêm phần tử vào cuối. Dùng `size` để biết có bao nhiêu phần tử. Và truy cập từng phần tử giống hệt mảng.'},
+ {quiz:{q:'<code>vector&lt;int&gt; v; v.push_back(3); v.push_back(7); v.push_back(1);</code> — <code>v[1]</code> bằng?',opts:['3','7','1','Lỗi'],a:1,why:'v = {3, 7, 1}, chỉ số bắt đầu từ 0 nên v[1] = 7.'},
+  say:'Thử nhé. Sau ba lần thêm, `v` một bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Duyệt vector</div><div class="vb-s">Cách 1: theo chỉ số<br>Cách 2: <code>for (int x : v)</code> — lấy lần lượt từng phần tử</div>`,
+  code:['for (int i = 0; i < v.size(); i++) cout << v[i];','for (int x : v) cout << x;'],mark:[[0,'ok','theo chỉ số'],[1,'ok','gọn hơn, C++11 trở lên']],
+  say:'Duyệt `vector` có hai cách. Cách một theo chỉ số như mảng. Cách hai gọn hơn: `for` int x hai chấm v, nghĩa là lấy lần lượt từng phần tử ra biến x.'},
+ {board:`<div class="vb-t">Khởi tạo sẵn & sắp xếp</div><div class="vb-s"><code>vector&lt;int&gt; v(n);</code> n phần tử = 0<br><code>sort(v.begin(), v.end());</code></div>`,
+  code:['vector<int> a(n);','for (int &x : a) cin >> x;','sort(a.begin(), a.end());'],mark:[[3,'run','nhập vào từng phần tử'],[4,'run','sắp tăng dần']],
+  say:'Biết trước số phần tử thì tạo `vector` với n phần tử ngay từ đầu. Sắp xếp thì dùng `sort` từ begin đến end.'},
+ {quiz:{q:'Khi nào nên dùng vector thay cho mảng?',opts:['Khi không biết trước có bao nhiêu phần tử','Khi chỉ có 1 số','Không bao giờ','Khi cần số thực'],a:0,why:'vector tự lớn lên bằng push_back, hợp khi số phần tử thay đổi (ví dụ lọc các số chẵn).'},
+  say:'Câu cuối. Khi nào nên dùng `vector`?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>vector&lt;int&gt; v;</code></li><li><code>push_back</code> · <code>size()</code> · <code>v[i]</code></li><li><code>for (int x : v)</code></li><li><code>sort(v.begin(), v.end())</code></li></ol>`,
+  say:'Tổng kết. `vector` là mảng co giãn. Thêm bằng `push_back`, đếm bằng `size`, duyệt bằng `for` hai chấm, và sắp xếp bằng begin end. Làm thí nghiệm bên dưới nhé!'}
+]},
+
+l10:{title:'pair — cặp đôi',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">👫 pair</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Gói hai giá trị làm một</div>`,
+  say:'Chào các em! Có lúc ta cần giữ hai thông tin đi liền nhau, như tên và điểm của một bạn. `pair` gói hai giá trị làm một.'},
+ {board:`<div class="vb-t">Cú pháp</div><div class="vb-s"><code>pair&lt;kiểu1, kiểu2&gt; p;</code><br><code>p.first</code> giá trị thứ nhất<br><code>p.second</code> giá trị thứ hai</div>`,
+  code:['pair<string,int> p = {"An", 9};','cout << p.first;   // An','cout << p.second;  // 9'],mark:[[1,'ok','first'],[2,'ok','second']],
+  say:'Khai báo `pair` với hai kiểu trong ngoặc nhọn. Giá trị thứ nhất gọi là `first`, giá trị thứ hai gọi là `second`.'},
+ {clear:1,board:`<div class="vb-t">So sánh pair</div><div class="vb-s">So <b>first</b> trước.<br>Bằng nhau mới so <b>second</b>.</div>`,
+  code:['pair<int,int> a = {3, 9}, b = {3, 5};','cout << (a < b);  // 0'],mark:[[1,'run','first bằng → so second: 9 > 5']],
+  say:'Hai `pair` so sánh như so tên trong từ điển: so `first` trước, nếu bằng nhau mới so `second`. Nhờ vậy `sort` một mảng `pair` rất tiện.'},
+ {quiz:{q:'Sắp xếp tăng dần: {(2,8), (1,9), (2,3)} thành?',opts:['(1,9) (2,3) (2,8)','(2,3) (2,8) (1,9)','(1,9) (2,8) (2,3)','(2,8) (2,3) (1,9)'],a:0,why:'So first: 1 &lt; 2. Hai cặp first = 2 thì so second: 3 &lt; 8.'},
+  say:'Thử nhé. Ba cặp này sắp tăng dần thành gì?'},
+ {clear:1,board:`<div class="vb-t">Ứng dụng: xếp hạng</div><div class="vb-s">Lưu <code>{điểm, tên}</code> rồi <code>sort</code><br>→ tự động xếp theo điểm.</div>`,
+  code:['vector<pair<int,string>> v;','v.push_back({8, "An"});','v.push_back({10, "Binh"});','sort(v.begin(), v.end(), greater<pair<int,string>>());'],mark:[[3,'run','điểm cao xếp trước']],
+  say:'Mẹo hay dùng: muốn xếp hạng theo điểm, ta đặt điểm vào `first`, tên vào `second`, rồi sắp xếp. Danh sách tự xếp theo điểm.'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>pair&lt;A, B&gt;</code></li><li><code>.first</code> · <code>.second</code></li><li>So first trước, rồi second</li><li>Xếp theo gì → đặt nó vào first</li></ol>`,
+  say:'Tổng kết. `pair` gói hai giá trị, truy cập bằng `first` và `second`. So sánh `first` trước. Muốn sắp theo tiêu chí nào thì đặt nó vào `first`. Làm bài tập bên dưới nhé!'}
+]},
+
+l11:{title:'set — tập hợp',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🎯 set</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Hộp tự loại trùng và tự sắp xếp</div>`,
+  say:'Chào các em! `set` là chiếc hộp thần kỳ: bỏ số vào, nó tự loại bỏ số trùng và tự sắp xếp tăng dần.'},
+ {board:`<div class="vb-t">Thao tác</div><div class="vb-s" style="text-align:left;line-height:1.9"><code>set&lt;int&gt; st;</code><br><code>st.insert(x)</code> thêm<br><code>st.size()</code> số phần tử khác nhau<br><code>st.count(x)</code> có x không? (1/0)</div>`,
+  code:['set<int> st;','st.insert(5); st.insert(2);','st.insert(5); st.insert(9);','cout << st.size();  // 3'],mark:[[2,'meh','5 đã có → bỏ qua'],[3,'ok','{2, 5, 9}']],
+  say:'Thêm phần tử bằng `insert`. Thêm 5, 2, 5, 9 thì `set` chỉ giữ 2, 5, 9, vì số 5 thứ hai bị bỏ qua. Kích thước là 3.'},
+ {quiz:{q:'Thả vào set các số: 4 1 4 4 7 1. In <code>st.size()</code>?',opts:['6','3','4','2'],a:1,why:'Các số khác nhau: {1, 4, 7} → 3.'},
+  say:'Thử nhé. Thả sáu số này vào `set`, kích thước là bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Duyệt set</div><div class="vb-s">Luôn ra theo thứ tự <b>tăng dần</b>.</div><div class="vb-out">2 5 9</div>`,
+  code:['for (int x : st) cout << x << " ";'],mark:[0,'run','in tăng dần'],
+  say:'Duyệt `set` bằng `for` hai chấm, các phần tử luôn ra theo thứ tự tăng dần.'},
+ {board:`<div class="vb-t">Ứng dụng</div><div class="vb-s" style="text-align:left;line-height:1.9">Đếm số giá trị khác nhau<br>Loại trùng rồi in tăng dần<br>Kiểm tra nhanh "đã gặp chưa?"</div>`,
+  say:'Khi đi thi, `set` dùng để đếm có bao nhiêu giá trị khác nhau, loại bỏ trùng lặp, và kiểm tra rất nhanh một số đã xuất hiện hay chưa bằng `count`.'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li>Tự loại trùng · tự sắp tăng</li><li><code>insert</code> · <code>size</code> · <code>count</code></li><li><code>for (int x : st)</code></li></ol>`,
+  say:'Tổng kết. `set` tự loại trùng và sắp tăng dần. Dùng `insert`, `size`, `count`. Làm thí nghiệm thả số bên dưới nhé!'}
+]},
+
+l12:{title:'map — từ điển',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🗺️ map</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Tra cứu theo khoá</div>`,
+  say:'Chào các em! `map` giống quyển từ điển: mỗi từ khoá đi kèm một giá trị. Ví dụ tên học sinh đi kèm điểm.'},
+ {board:`<div class="vb-t">Cú pháp</div><div class="vb-s"><code>map&lt;khoá, giá trị&gt; mp;</code><br><code>mp[khoá] = giá trị;</code></div>`,
+  code:['map<string,int> diem;','diem["An"] = 9;','diem["Binh"] = 7;','cout << diem["An"];  // 9'],mark:[[1,'run','khoá An → 9'],[3,'ok','tra theo tên']],
+  say:'Khai báo `map` với kiểu khoá và kiểu giá trị. Gán bằng ngoặc vuông với khoá bên trong. Tra cứu cũng bằng ngoặc vuông.'},
+ {clear:1,board:`<div class="vb-t">Đếm số lần xuất hiện</div><div class="vb-rule"><code>mp[x]++</code></div><div class="vb-s">Khoá chưa có → tự tạo với giá trị 0.</div>`,
+  code:['map<int,int> mp;','int a[] = {3, 1, 3, 3, 1};','for (int x : a) mp[x]++;','// mp[3] = 3, mp[1] = 2'],mark:[[2,'run','gặp x thì tăng đếm']],
+  say:'Ứng dụng số một của `map`: đếm số lần xuất hiện. Mỗi lần gặp x, ta viết `mp[x]++`. Khoá chưa có thì tự tạo với giá trị 0, nên không cần khởi tạo.'},
+ {quiz:{q:'Dãy 5 2 5 8 5. Sau khi đếm bằng map, <code>mp[5]</code> bằng?',opts:['1','2','3','5'],a:2,why:'Số 5 xuất hiện 3 lần.'},
+  say:'Thử nhé. Sau khi đếm, `mp` năm bằng bao nhiêu?'},
+ {clear:1,board:`<div class="vb-t">Duyệt map</div><div class="vb-s">Mỗi phần tử là một <code>pair</code>: khoá ở <code>first</code>, giá trị ở <code>second</code>. Khoá ra theo thứ tự <b>tăng dần</b>.</div>`,
+  code:['for (auto p : mp)','    cout << p.first << ": " << p.second << "\\n";'],mark:[[0,'run','khoá tăng dần']],
+  say:'Duyệt `map`, mỗi phần tử là một `pair`: khoá ở `first`, giá trị ở `second`. Các khoá ra theo thứ tự tăng dần.'},
+ {board:`<div class="vb-t">⚠️ Kiểm tra khoá</div><div class="vb-s">Dùng <code>mp.count(x)</code>, đừng dùng <code>mp[x]</code><br>vì <code>mp[x]</code> sẽ <b>tự tạo</b> khoá mới.</div>`,
+  say:'Cẩn thận: muốn hỏi khoá có tồn tại không, dùng `count`. Nếu dùng ngoặc vuông, `map` sẽ tự tạo thêm khoá mới, làm sai kích thước.'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li><code>map&lt;K, V&gt; mp;</code></li><li><code>mp[x]++</code> để đếm</li><li>Duyệt: <code>p.first</code>, <code>p.second</code></li><li>Kiểm tra: <code>mp.count(x)</code></li></ol>`,
+  say:'Tổng kết. `map` lưu cặp khoá và giá trị. Đếm bằng `mp[x]++`. Duyệt theo khoá tăng dần. Kiểm tra bằng `count`. Làm thí nghiệm đếm chữ bên dưới nhé!'}
+]},
+
+l17:{title:'Độ phức tạp thuật toán',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">⏱️ Độ phức tạp</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Chương trình có chạy kịp không?</div>`,
+  say:'Chào các em! Đi thi, đúng thôi chưa đủ, chương trình còn phải chạy kịp, thường là trong một giây. Độ phức tạp giúp ta đoán trước điều đó.'},
+ {board:`<div class="vb-t">Quy tắc vàng</div><div class="vb-rule">Máy chạy khoảng <b>10⁸</b> phép tính / giây</div><div class="vb-s">Đếm số phép tính theo n → so với 10⁸</div>`,
+  say:'Quy tắc vàng: máy tính chạy được khoảng một trăm triệu phép tính mỗi giây. Ta ước lượng chương trình cần bao nhiêu phép tính theo n, rồi so với con số đó.'},
+ {clear:1,board:`<div class="vb-t">Các mức thường gặp</div><div class="vb-s" style="text-align:left;line-height:1.9"><b>O(1)</b> công thức<br><b>O(log n)</b> chia đôi<br><b>O(n)</b> một vòng lặp<br><b>O(n log n)</b> sort<br><b>O(n²)</b> hai vòng lồng nhau</div>`,
+  code:['for (int i = 1; i <= n; i++) ...           // O(n)','for (i...) for (j...) ...                   // O(n²)','while (n > 0) n /= 2;                       // O(log n)'],mark:[[0,'ok','n bước'],[1,'meh','n × n bước'],[2,'ok','rất ít bước']],
+  say:'Một vòng lặp n lần là ô en. Hai vòng lồng nhau là ô en bình phương. Mỗi bước chia đôi là ô lóc en, cực nhanh: một tỷ chỉ cần khoảng ba mươi bước.'},
+ {quiz:{q:'n = 10⁵. Thuật toán O(n²) cần khoảng bao nhiêu phép tính?',opts:['10⁵','10¹⁰ — quá chậm','10⁸','100'],a:1,why:'(10⁵)² = 10¹⁰, gấp 100 lần giới hạn 10⁸ phép/giây → không kịp.'},
+  say:'Thử nhé. n bằng mười mũ năm, thuật toán ô en bình phương cần bao nhiêu phép tính?'},
+ {clear:1,board:`<div class="vb-t">Đọc đề → chọn thuật toán</div><div class="vb-s" style="text-align:left;line-height:1.9">n ≤ 10³ → O(n²) được<br>n ≤ 10⁵ → cần O(n log n)<br>n ≤ 10⁶ → cần O(n)<br>n ≤ 10¹⁸ → O(log n) hoặc O(1)</div>`,
+  say:'Mẹo đọc đề: nhìn giới hạn n để đoán thuật toán cần dùng. n đến một nghìn thì hai vòng lồng được. Đến mười mũ năm thì cần sắp xếp hoặc cỡ ô en lóc en. Đến một triệu thì một vòng lặp. Còn n rất lớn thì phải có công thức hoặc chia đôi.'},
+ {quiz:{q:'n ≤ 10⁶, cần đếm số chẵn trong dãy. Cách nào kịp?',opts:['Một vòng lặp O(n)','Hai vòng lồng O(n²)','Thử mọi tập con','Không cách nào kịp'],a:0,why:'10⁶ phép tính, dư sức trong 1 giây.'},
+  say:'Câu cuối. n đến một triệu, đếm số chẵn trong dãy, cách nào kịp giờ?'},
+ {clear:1,board:`<div class="vb-t">📌 Tổng kết</div><ol class="vb-ol"><li>≈ 10⁸ phép tính / giây</li><li>1 vòng: O(n) · 2 vòng lồng: O(n²)</li><li>Chia đôi: O(log n) · sort: O(n log n)</li><li>Nhìn giới hạn n để chọn cách</li></ol>`,
+  say:'Tổng kết. Máy chạy khoảng mười mũ tám phép mỗi giây. Đếm vòng lặp để biết độ phức tạp. Và luôn nhìn giới hạn n trong đề để chọn thuật toán kịp giờ. Chúc các em thi tốt!'}
+]}
+});
+Object.assign(VIDEOS,{
+d1:{title:'5 bước đọc hiểu và phân tích đề bài',audio:1,scenes:[
+ {clear:1,board:`<div class="vb-t">🔎 Đọc đề</div><div class="vb-big">Mr. Lương C++</div><div class="vb-s">Hiểu đề là đã làm được một nửa</div>`,
+  say:'Chào các em! Rất nhiều bạn biết code nhưng vẫn mất điểm, vì đọc đề chậm và hiểu sai đề. Hôm nay thầy dạy các em 5 bước đọc đề, áp dụng cho mọi bài thi.'},
+ {board:`<div class="vb-t">Đề thi = câu chuyện</div><div class="vb-s" style="text-align:left;line-height:1.8">Đầu năm học, mẹ cho An <span style="color:#60a5fa;font-weight:800">m đồng</span> để mua vở. Mỗi quyển giá <span style="color:#60a5fa;font-weight:800">a đồng</span>. <span style="color:#9ca3af">Cửa hàng mở cửa từ 7 giờ sáng.</span> Hỏi An mua được <span style="color:#4ade80;font-weight:800">nhiều nhất bao nhiêu quyển</span>?<br><span style="color:#fbbf24;font-weight:800">1 ≤ a ≤ m ≤ 10⁹</span></div>`,
+  say:'Đề thi thường kể một câu chuyện. Việc của em là bóc câu chuyện ra, tìm ba thứ: đề cho gì, đề hỏi gì, và số lớn cỡ nào. Phần còn lại chỉ là chuyện kể cho vui.'},
+ {board:`<div class="vb-t">Bước 1–2</div><div class="vb-rule">Đọc lướt, rồi tô <span style="color:#60a5fa">📥 Dữ liệu vào</span></div><div class="vb-s">Tìm các con số, các chữ cái như <b>n, m, a, k</b>: đó là thứ máy sẽ nhập vào.</div>`,
+  say:'Bước một: đọc lướt cả đề, đừng sợ đề dài. Bước hai: tô màu xanh dương cho dữ liệu vào. Mẹo: tìm các chữ cái như n, m, a, k, đó chính là những thứ máy sẽ nhập.'},
+ {board:`<div class="vb-t">Bước 3</div><div class="vb-rule">Tô <span style="color:#4ade80">🎯 Yêu cầu</span></div><div class="vb-s">Tìm các chữ: <b>hỏi, tính, đếm, in ra, tìm, bao nhiêu, nhỏ nhất, lớn nhất</b>.</div>`,
+  say:'Bước ba: tô màu xanh lá cho yêu cầu. Tìm những chữ như hỏi, tính, đếm, in ra, bao nhiêu, nhỏ nhất, lớn nhất. Đọc thật kỹ từng chữ: lớn hơn khác với lớn hơn hoặc bằng.'},
+ {quiz:{q:'Trong câu "Hãy đếm số ngày có nhiệt độ <b>lớn hơn 30</b>", điều kiện đúng là?',opts:['t > 30','t >= 30','t < 30','t == 30'],a:0,why:'"Lớn hơn" là &gt;. Ngày đúng 30 độ không được tính.'},
+  say:'Thử nhé. Đếm ngày có nhiệt độ lớn hơn 30, điều kiện viết thế nào?'},
+ {board:`<div class="vb-t">Bước 4</div><div class="vb-rule">Tô <span style="color:#fbbf24">📏 Giới hạn</span></div><div class="vb-s" style="text-align:left;line-height:1.8">Số tới ~2·10⁹ → <code>int</code><br>Lớn hơn, hoặc có nhân → <code>long long</code><br>n ≤ 10⁵ → không dùng 2 vòng lồng nhau</div>`,
+  say:'Bước bốn: tô màu vàng cho giới hạn. Giới hạn cho em biết hai điều. Một, chọn kiểu `int` hay `long long`. Hai, chọn cách làm đủ nhanh. Rất nhiều bạn bỏ qua dòng này và mất điểm ở các test lớn.'},
+ {board:`<div class="vb-t">Bước 5</div><div class="vb-rule">Làm tay ví dụ<br>rồi mới viết code</div><div class="vb-s">m = 50000, a = 7000<br>7 quyển, thừa 1000 → <code>m / a</code>, <code>m % a</code></div>`,
+  say:'Bước năm, quan trọng nhất: lấy giấy bút làm tay ví dụ trước. Khi tự tính ra 7 quyển, thừa 1000 đồng, em sẽ thấy ngay phép toán cần dùng là chia nguyên và chia lấy dư. Làm tay được thì mới dịch sang code.'},
+ {quiz:{q:'Xe chở tối đa k bạn, có n bạn. n = 45, k = 16 thì cần mấy xe?',opts:['2','3','45','16'],a:1,why:'2 xe chở 32 bạn, còn 13 bạn cần thêm 1 xe → 3 xe. Làm tay giúp phát hiện: chỉ dùng n / k là sai!'},
+  say:'Làm tay nhé. 45 bạn, mỗi xe chở 16 bạn, cần mấy xe?'},
+ {board:`<div class="vb-t">⚠️ Đừng mắc bẫy</div><div class="vb-s" style="text-align:left;line-height:1.8">Chuyện kể (trời nắng, ăn kem…) → bỏ qua<br>"ít nhất / nhiều nhất" → tìm min / max<br>"đầu tiên / cuối cùng" → chú ý &gt; hay &gt;=<br>Trường hợp đặc biệt: n = 1, số 0, chia hết</div>`,
+  say:'Vài cái bẫy hay gặp. Phần chuyện kể thì bỏ qua. Chữ ít nhất, nhiều nhất là tìm nhỏ nhất, lớn nhất. Chữ đầu tiên hay cuối cùng quyết định dùng lớn hơn hay lớn hơn hoặc bằng. Và luôn thử trường hợp đặc biệt như n bằng 1, số 0, hay chia hết.'},
+ {clear:1,board:`<div class="vb-t">📌 5 bước</div><ol class="vb-ol"><li>Đọc lướt</li><li>📥 Dữ liệu vào</li><li>🎯 Yêu cầu</li><li>📏 Giới hạn</li><li>✍️ Làm tay → code</li></ol>`,
+  say:'Tổng kết năm bước: đọc lướt, tô dữ liệu vào, tô yêu cầu, tô giới hạn, làm tay rồi mới code. Bây giờ các em thực hành gắn nhãn cho bốn đề bài bên dưới nhé. Chúc các em học tốt!'}
+]}
+});
+/* END VIDEOS */
 
 const VID_CSS=`
 .vp{border-radius:18px;overflow:hidden;background:#0f1220;color:#e6e8ee;box-shadow:var(--sh);user-select:none}
-.vp-st{display:grid;grid-template-columns:1.25fr 1fr;min-height:300px;position:relative}
-.vp-code{background:#14171F;padding:14px 0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;border-right:1px solid #252a3a;position:relative}
+.vp-st{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:300px;position:relative}
+.vp-code{overflow-x:auto;min-width:0;background:#14171F;padding:14px 0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;border-right:1px solid #252a3a;position:relative}
 .vp-code .wb{position:absolute;top:8px;right:12px;font:700 11px Inter,sans-serif;color:#6b7280;letter-spacing:.05em}
 .vp-ln{padding:2px 14px;white-space:pre;display:flex;gap:10px;align-items:center;transition:background .3s}
 .vp-ln .no{color:#4b5563;width:18px;text-align:right;flex:none}
+.vp-ln.run{background:rgba(99,102,241,.28)} .vp-ln.run .tag{background:#6366f1;color:#fff}
+.vb-out{margin-top:12px;background:#000;color:#a7f3d0;font:600 16px "JetBrains Mono",monospace;padding:8px 14px;border-radius:8px;text-align:left;min-width:60%}
+.vb-out:before{content:'Màn hình ▸ ';color:#6b7280;font-size:12px}
+.vp-sub code{background:#2b3150;color:#fde68a;padding:0 5px;border-radius:5px;font-size:.92em}
+.vb-arr{display:flex;gap:4px;margin:8px 0}.vb-arr span{display:flex;flex-direction:column;align-items:center;font:600 12px "JetBrains Mono",monospace;color:#9aa0b8}.vb-arr i{font-style:normal;width:40px;height:40px;border:2px solid #a5b4fc;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fde68a;margin-bottom:3px}
 .vp-ln.ok{background:rgba(22,163,74,.18)} .vp-ln.bad{background:rgba(220,38,38,.22);animation:vshake .45s} .vp-ln.meh{background:rgba(245,158,11,.16)}
 .vp-ln .tag{font:700 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap;animation:vpop .3s}
 .vp-ln.ok .tag{background:#16a34a;color:#fff} .vp-ln.bad .tag{background:#dc2626;color:#fff} .vp-ln.meh .tag{background:#f59e0b;color:#111}
 .vp-cur{display:inline-block;width:8px;height:1.1em;background:#a5b4fc;vertical-align:-2px;animation:vblink 1s steps(1) infinite}
-.vp-bd{padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle at 30% 20%,#262c52,#151829);animation:vfade .5s}
+.vp-bd{min-width:0;overflow-wrap:anywhere;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle at 30% 20%,#262c52,#151829);animation:vfade .5s}
 .vb-t{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a5b4fc;margin-bottom:8px}
 .vb-big{font-size:30px;font-weight:800;color:#fff}
 .vb-rule{font-size:19px;font-weight:700;line-height:1.4;color:#fff}
@@ -1964,7 +2532,7 @@ function mountVideo(el,vid,onDone){
     <button class="vo" title="Bật/tắt giọng đọc">${voiceOn?'🔊':'🔇'}</button><span class="tm"></span></div></div>`;
   const $$=s=>el.querySelector(s),lines=$$('.lines'),bd=$$('.vp-bd'),tx=$$('.tx'),st=$$('.vp-st');
   let codeArr=[];
-  const drawCode=(typing)=>{lines.innerHTML=codeArr.map((c,i)=>`<div class="vp-ln ${c.m||''}"><span class="no">${i+1}</span><span>${hl(c.s)}${typing===i?'<span class="vp-cur"></span>':''}</span>${c.m&&c.note?`<span class="tag">${c.m==='ok'?'✓':c.m==='bad'?'✗':'~'} ${esc(c.note)}</span>`:''}</div>`).join('')||'<div class="vp-ln"><span class="no">1</span><span><span class="vp-cur"></span></span></div>';};
+  const drawCode=(typing)=>{lines.innerHTML=codeArr.map((c,i)=>`<div class="vp-ln ${c.m||''}"><span class="no">${i+1}</span><span>${hl(c.s)}${typing===i?'<span class="vp-cur"></span>':''}</span>${c.m&&c.note?`<span class="tag">${c.m==='ok'?'✓':c.m==='bad'?'✗':c.m==='run'?'▶':'~'} ${esc(c.note)}</span>`:''}</div>`).join('')||'<div class="vp-ln"><span class="no">1</span><span><span class="vp-cur"></span></span></div>';};
   const marks=s=>{if(!s.mark)return;const L=Array.isArray(s.mark[0])?s.mark:[s.mark];L.forEach(([i,m,note])=>{if(codeArr[i]){codeArr[i].m=m;codeArr[i].note=note;}});};
   const applyInstant=s=>{if(s.clear)codeArr=[];(s.code||[]).forEach(c=>codeArr.push({s:c}));marks(s);if(s.board)bd.innerHTML=s.board;};
   const rebuild=i=>{codeArr=[];bd.innerHTML='';for(let j=0;j<i;j++)applyInstant(sc[j]);for(let j=i;j>=0;j--)if(sc[j].board){bd.innerHTML=sc[j].board;break;}drawCode();};
@@ -1992,7 +2560,7 @@ function mountVideo(el,vid,onDone){
     if(k>=sc.length){setPlay(false);tx.textContent='🎉 Hết video! Em có thể xem lại bất kỳ cảnh nào, hoặc bấm “Tiếp tục” để làm bài.';bar();tm();if(!reached){reached=true;onDone&&onDone();}return;}
     const t=++token,s=sc[k];bar();tm();
     if(s.clear)codeArr=[];if(s.board)bd.innerHTML=s.board;drawCode();
-    tx.textContent=s.say;const talk=say(s.say,k,t);
+    tx.innerHTML=toSub(s.say);const talk=say(toSpeech(s.say),k,t);
     for(const c of (s.code||[])){codeArr.push({s:''});const idx=codeArr.length-1;
       for(let j=1;j<=c.length;j++){codeArr[idx].s=c.slice(0,j);drawCode(idx);if(!await sleep(38/rate,t))return;}
       drawCode();if(!await sleep(250/rate,t))return;}
@@ -2042,7 +2610,7 @@ const REC={db:null,
 const recKey=(vid,i)=>vid+'-'+String(i+1).padStart(2,'0');
 async function sceneAudio(vid,i){
   const b=await REC.get(recKey(vid.id,i));if(b)return URL.createObjectURL(b);
-  if(vid.audio)return `audio/${vid.id}/${String(i+1).padStart(2,'0')}.mp3`;
+  if(vid.audio)return `audio/${vid.id}/${String(i+1).padStart(2,'0')}.mp3?v=${vid.audio}`;
   return null;}
 
 /* gói nhiều file thành một .zip (không nén) để thầy tải về một lần */
@@ -2073,7 +2641,7 @@ async function renderRecorder(){
     <p class="muted" style="font-size:14px">Mẹo: ngồi chỗ yên tĩnh, để micro cách miệng khoảng một gang tay. Đọc tự nhiên như đang giảng, có thể nói khác chữ một chút cũng được. Thu lại bao nhiêu lần cũng được.</p></div>
    ${sc.map((s,i)=>`<div class="card" style="animation:none;margin-top:10px" data-sc="${i}">
      <div class="row" style="justify-content:space-between;margin:0"><b>Đoạn ${i+1}${s.quiz?' · có câu hỏi':''}</b><span class="st">${have[i]?'✅ Đã thu':'⚪ Chưa thu'}</span></div>
-     <p style="font-size:17px;line-height:1.6;margin:8px 0">${esc(s.say)}</p>
+     <p style="font-size:17px;line-height:1.6;margin:8px 0">${toSub(s.say)}</p>
      <div class="row" style="margin:0"><button type="button" class="btn-pri rc">🎙️ Thu</button><button type="button" class="pl"${have[i]?'':' disabled'}>▶ Nghe lại</button><button type="button" class="dl"${have[i]?'':' disabled'}>🗑️</button><span class="tmr muted"></span></div></div>`).join('')}
    <div class="card" style="animation:none;margin-top:12px"><div class="row" style="margin:0;flex-wrap:wrap">
      <button type="button" class="btn-pri" id="rz"${nHave?'':' disabled'}>⬇️ Tải tất cả (.zip)</button>
@@ -2105,6 +2673,57 @@ async function renderRecorder(){
     q('.dl').onclick=async()=>{if(!confirm('Xoá đoạn ghi âm này?'))return;await REC.put(key,null);renderRecorder();};
   });
   window.scrollTo(0,0);
+}
+
+
+/* ================= THẺ PHÂN TÍCH ĐỀ =================
+   story: đoạn đề, phần cần tô viết [[chữ|vai]] với vai: in (dữ liệu vào), out (yêu cầu/kết quả), lim (giới hạn), x (chuyện kể, không cần cho code)
+   steps: [{t:'mcq',q,opts,a,why} | {t:'num',q,a,why} | {t:'code',html}] */
+const ROLE={in:['📥 Dữ liệu vào','#2563eb'],out:['🎯 Yêu cầu','#16a34a'],lim:['📏 Giới hạn','#d97706'],x:['💬 Chuyện kể','#6b7280']};
+const ROLE_ORDER=['','in','out','lim','x'];
+const AZ_CSS=`.az-story{font-size:17px;line-height:2.1;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.az-chip{border:2px dashed #94a3b8;border-radius:8px;padding:1px 6px;cursor:pointer;transition:all .15s;background:transparent;font:inherit;color:inherit;line-height:1.5}
+.az-chip[data-r]:not([data-r=""]){border-style:solid;color:#fff}
+.az-chip.wrong{animation:vshake .45s;outline:3px solid #dc2626}
+.az-leg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:14px}
+.az-leg span{padding:3px 10px;border-radius:99px;color:#fff;font-weight:700}
+.az-step{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px;animation:vfade .4s}
+.az-step h4{margin:0 0 8px}
+.az-sum{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px;background:var(--pri-bg);border-radius:12px;padding:10px 14px;margin-top:10px}`;
+(()=>{const st=document.createElement('style');st.textContent=AZ_CSS;document.head.appendChild(st);})();
+function mountAnalyze(el,c,onDone){
+  const parts=[];let html=esc(c.story).replace(/\[\[(.+?)\|(\w+)\]\]/g,(m,t,r)=>{parts.push(r);return `<button type="button" class="az-chip" data-i="${parts.length-1}" data-r="">${t}</button>`;}).replace(/\n/g,'<br>');
+  el.innerHTML=`<p class="muted" style="margin-top:0">① Chạm vào từng cụm chữ có viền để <b>gắn nhãn</b> (chạm nhiều lần để đổi nhãn):</p>
+   <div class="az-leg">${Object.values(ROLE).map(([n,col])=>`<span style="background:${col}">${n}</span>`).join('')}</div>
+   <div class="az-story">${html}</div>
+   <div class="row"><button type="button" class="btn-pri" id="azChk">Kiểm tra nhãn</button><span class="fb" id="azMsg" style="margin:0"></span></div><div id="azSteps"></div>`;
+  const chips=[...el.querySelectorAll('.az-chip')];
+  chips.forEach(ch=>ch.onclick=()=>{const r=ROLE_ORDER[(ROLE_ORDER.indexOf(ch.dataset.r)+1)%ROLE_ORDER.length];ch.dataset.r=r;ch.style.background=r?ROLE[r][1]:'';ch.style.borderColor=r?ROLE[r][1]:'';ch.title=r?ROLE[r][0]:'';ch.classList.remove('wrong');FX.tick&&FX.tick();});
+  let tries=0;
+  el.querySelector('#azChk').onclick=()=>{tries++;let bad=0,empty=0;
+    chips.forEach((ch,i)=>{if(!ch.dataset.r)empty++;else if(ch.dataset.r!==parts[i]){bad++;ch.classList.add('wrong');}});
+    const m=el.querySelector('#azMsg');
+    if(empty){m.className='fb info';m.textContent=`Còn ${empty} cụm chưa gắn nhãn.`;return;}
+    if(bad){m.className='fb no';m.textContent=`Có ${bad} nhãn chưa đúng (viền đỏ). Đọc lại câu đó nhé!`;if(tries===1)logAns(0);react('bad');
+      if(tries>=3){chips.forEach((ch,i)=>{ch.dataset.r=parts[i];ch.style.background=ROLE[parts[i]][1];ch.style.borderColor=ROLE[parts[i]][1];ch.classList.remove('wrong');});m.className='fb info';m.textContent='Thầy tô giúp em rồi — xem kỹ màu từng cụm rồi bấm Kiểm tra.';}
+      return;}
+    m.className='fb ok';m.textContent='✅ Gắn nhãn chính xác!';if(tries===1)logAns(1);react('ok');el.querySelector('#azChk').disabled=true;chips.forEach(ch=>ch.onclick=null);
+    const g=r=>chips.filter((ch,i)=>parts[i]===r).map(ch=>ch.textContent);
+    el.querySelector('#azSteps').insertAdjacentHTML('beforeend',`<div class="az-sum"><b style="color:${ROLE.in[1]}">Vào:</b><span>${g('in').map(esc).join(' · ')}</span><b style="color:${ROLE.out[1]}">Ra:</b><span>${g('out').map(esc).join(' · ')}</span><b style="color:${ROLE.lim[1]}">Giới hạn:</b><span>${g('lim').map(esc).join(' · ')||'—'}</span></div>`);
+    step(0);};
+  const step=k=>{const box=el.querySelector('#azSteps');if(k>=c.steps.length){onDone();return;}const s=c.steps[k],d=document.createElement('div');d.className='az-step';box.appendChild(d);
+    const nx=()=>setTimeout(()=>step(k+1),500);
+    if(s.t==='mcq'){d.innerHTML=`<h4>${k+2}. ${s.q}</h4><div class="opts">${s.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div><div class="fb"></div>`;let n=0;
+      d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{n++;const ok=+b.dataset.i===s.a;b.classList.add(ok?'ok':'no');const f=d.querySelector('.fb');
+        if(ok){f.className='fb ok';f.innerHTML='✅ '+s.why;if(n===1)logAns(1);react('ok');d.querySelectorAll('.opt').forEach(x=>x.disabled=true);nx();}
+        else{f.className='fb no';f.textContent='Chưa đúng, thử lại nhé.';if(n===1)logAns(0);react('bad');b.disabled=true;}});}
+    else if(s.t==='num'){d.innerHTML=`<h4>${k+2}. ${s.q}</h4><div class="row"><input type="text" inputmode="numeric" style="width:160px;font-size:18px"><button type="button" class="btn-pri">Trả lời</button></div><div class="fb"></div>`;let n=0;
+      const go2=()=>{const v=d.querySelector('input').value.trim();if(!v)return;n++;const f=d.querySelector('.fb');
+        if(v.replace(/\s+/g,' ')===String(s.a)){f.className='fb ok';f.innerHTML='✅ '+s.why;if(n===1)logAns(1);react('ok');d.querySelector('button').disabled=true;d.querySelector('input').disabled=true;nx();}
+        else{f.className='fb no';f.innerHTML=n>=3?'Đáp án: <b>'+esc(String(s.a))+'</b>. '+s.why:'Chưa đúng. Làm tay lại từng bước nhé.';if(n===1)logAns(0);react('bad');if(n>=3){d.querySelector('button').disabled=true;nx();}}};
+      d.querySelector('button').onclick=go2;d.querySelector('input').onkeydown=e=>{if(e.key==='Enter')go2();};}
+    else if(s.t==='code'){d.innerHTML=`<h4>${k+2}. Dịch đề thành code</h4>${s.html}`;nx();}
+    d.scrollIntoView({behavior:'smooth',block:'nearest'});};
 }
 
 /* ================= ĐIỀU HƯỚNG ================= */
