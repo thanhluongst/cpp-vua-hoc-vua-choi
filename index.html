@@ -2460,9 +2460,10 @@ d1:{title:'5 bước đọc hiểu và phân tích đề bài',audio:1,scenes:[
 const VID_CSS=`
 .vp{border-radius:18px;overflow:hidden;background:#0f1220;color:#e6e8ee;box-shadow:var(--sh);user-select:none}
 .vp-st{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:300px;position:relative}
-.vp-code{overflow-x:auto;min-width:0;background:#14171F;padding:14px 0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;border-right:1px solid #252a3a;position:relative}
-.vp-code .wb{position:absolute;top:8px;right:12px;font:700 11px Inter,sans-serif;color:#6b7280;letter-spacing:.05em}
-.vp-ln{padding:2px 14px;white-space:pre;display:flex;gap:10px;align-items:center;transition:background .3s}
+.vp-code{overflow:hidden;min-width:0;background:#14171F;padding:24px 0 14px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;border-right:1px solid #252a3a;position:relative}
+.vp-code .wb{position:absolute;top:4px;right:12px;font:700 11px Inter,sans-serif;color:#6b7280;letter-spacing:.05em}
+.vp-ln{padding:2px 14px;white-space:pre;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;transition:background .3s}
+.vp-ln .tag{white-space:normal}
 .vp-ln .no{color:#4b5563;width:18px;text-align:right;flex:none}
 .vp-ln.run{background:rgba(99,102,241,.28)} .vp-ln.run .tag{background:#6366f1;color:#fff}
 .vb-out{margin-top:12px;background:#000;color:#a7f3d0;font:600 16px "JetBrains Mono",monospace;padding:8px 14px;border-radius:8px;text-align:left;min-width:60%}
@@ -2532,7 +2533,9 @@ function mountVideo(el,vid,onDone){
     <button class="vo" title="Bật/tắt giọng đọc">${voiceOn?'🔊':'🔇'}</button><span class="tm"></span></div></div>`;
   const $$=s=>el.querySelector(s),lines=$$('.lines'),bd=$$('.vp-bd'),tx=$$('.tx'),st=$$('.vp-st');
   let codeArr=[];
-  const drawCode=(typing)=>{lines.innerHTML=codeArr.map((c,i)=>`<div class="vp-ln ${c.m||''}"><span class="no">${i+1}</span><span>${hl(c.s)}${typing===i?'<span class="vp-cur"></span>':''}</span>${c.m&&c.note?`<span class="tag">${c.m==='ok'?'✓':c.m==='bad'?'✗':c.m==='run'?'▶':'~'} ${esc(c.note)}</span>`:''}</div>`).join('')||'<div class="vp-ln"><span class="no">1</span><span><span class="vp-cur"></span></span></div>';};
+  const fit=()=>{/* thu nhỏ chữ cho vừa khung, không cần kéo ngang */let f=15;lines.style.fontSize=f+'px';const box=lines.parentElement;
+    while(f>10.5&&[...lines.querySelectorAll('.vp-ln > span:nth-child(2)')].some(sp=>sp.offsetLeft+sp.scrollWidth>box.clientWidth-8)){f-=.5;lines.style.fontSize=f+'px';}};
+  const drawCode=(typing)=>{lines.innerHTML=codeArr.map((c,i)=>`<div class="vp-ln ${c.m||''}"><span class="no">${i+1}</span><span>${hl(c.s)}${typing===i?'<span class="vp-cur"></span>':''}</span>${c.m&&c.note?`<span class="tag">${c.m==='ok'?'✓':c.m==='bad'?'✗':c.m==='run'?'▶':'~'} ${esc(c.note)}</span>`:''}</div>`).join('')||'<div class="vp-ln"><span class="no">1</span><span><span class="vp-cur"></span></span></div>';fit();};
   const marks=s=>{if(!s.mark)return;const L=Array.isArray(s.mark[0])?s.mark:[s.mark];L.forEach(([i,m,note])=>{if(codeArr[i]){codeArr[i].m=m;codeArr[i].note=note;}});};
   const applyInstant=s=>{if(s.clear)codeArr=[];(s.code||[]).forEach(c=>codeArr.push({s:c}));marks(s);if(s.board)bd.innerHTML=s.board;};
   const rebuild=i=>{codeArr=[];bd.innerHTML='';for(let j=0;j<i;j++)applyInstant(sc[j]);for(let j=i;j>=0;j--)if(sc[j].board){bd.innerHTML=sc[j].board;break;}drawCode();};
